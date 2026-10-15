@@ -18,3 +18,9 @@ export function saveFilters(f: Filters): void {
     /* storage unavailable: filters just won't be remembered */
   }
 }
+
+/** Jump to the Roles tab searching for a company (used by the Companies tab). */
+export function openRolesFor(q: string): void {
+  saveFilters({ ...loadFilters(), q, view: 'open', categories: [], location: '', remote: false, onlyNew: false })
+  window.location.hash = 'roles'
+}

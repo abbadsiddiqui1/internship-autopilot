@@ -20,14 +20,30 @@ SUFFIX = re.compile(
 class Successors:
     false_matches: dict[str, str]
     successors: dict[str, tuple[str, list[str]]]  # name -> (note, Simplify names)
+    careers: dict[str, str]  # name -> successor's careers page
 
 
 def load_successors(path: Path) -> Successors:
     raw = yaml.safe_load(path.read_text())
+    entries = raw.get("successors") or {}
     return Successors(
         false_matches=raw.get("false_matches") or {},
-        successors={k: (v["note"], list(v.get("simplify_names") or [])) for k, v in (raw.get("successors") or {}).items()},
+        successors={k: (v["note"], list(v.get("simplify_names") or [])) for k, v in entries.items()},
+        careers={k: v["careers_url"] for k, v in entries.items() if v.get("careers_url")},
     )
+
+
+def direct_hits(name: str, by_norm: dict[str, list[Listing]], succ: Successors) -> list[Listing]:
+    """Simplify listings for an easy-application company (name match minus known false matches)."""
+    return [l for l in by_norm.get(norm(name), []) if l["company_name"] != succ.false_matches.get(name)]
+
+
+def index_by_norm(listings: list[Listing]) -> dict[str, list[Listing]]:
+    out: dict[str, list[Listing]] = {}
+    for l in listings:
+        if l["is_visible"]:
+            out.setdefault(norm(l["company_name"]), []).append(l)
+    return out
 
 
 def norm(name: str) -> str:
@@ -53,7 +69,7 @@ def refresh(conn: sqlite3.Connection, listings: list[Listing], open_ids: set[str
     on_list: set[str] = set()
     rows = []
     for (name,) in conn.execute("SELECT name FROM companies ORDER BY name"):
-        hits = [l for l in by_norm.get(norm(name), []) if l["company_name"] != succ.false_matches.get(name)]
+        hits = direct_hits(name, by_norm, succ)
         open_hits = [l for l in hits if l["id"] in open_ids]
         active_hits = [l for l in hits if l["active"]]
         on_list.update(l["id"] for l in open_hits)
@@ -104,3 +120,59 @@ def refresh(conn: sqlite3.Connection, listings: list[Listing], open_ids: set[str
 
 def summary(conn: sqlite3.Connection) -> dict[str, Any]:
     return dict(conn.execute("SELECT hiring_status, COUNT(*) FROM companies GROUP BY 1 ORDER BY 2 DESC").fetchall())
+
+
+# --- Companies tab (SPEC §6.3) ------------------------------------------------------------------
+
+GROUPS = ("Hiring interns now", "Acquired or renamed", "Careers page, no internships listed",
+          "No careers page found", "Company gone")
+
+
+def group_of(co: dict[str, Any]) -> str:
+    if (co["summer2027_open"] or 0) > 0 or (co["ats_interns_open"] or 0) > 0:
+        return GROUPS[0]
+    if co["successor_note"] or co["link_status"] in ("Acquired or renamed - new link", "Acquired - no careers link found"):
+        return GROUPS[1]
+    if co["link_status"] == "Company gone":
+        return GROUPS[4]
+    if co["link_status"] == "Site up, no careers page" or not co["working_link"]:
+        return GROUPS[3]
+    return GROUPS[2]
+
+
+def list_for_tab(conn: sqlite3.Connection, easy_systems: set[str], succ: Successors) -> list[dict[str, Any]]:
+    import json
+
+    out = []
+    for r in conn.execute("SELECT * FROM companies"):
+        co = dict(r)
+        systems = [s.strip() for s in (co["system_now"] or "").split(",") if s.strip()]
+        if not systems and co["ats_system"]:
+            systems = [co["ats_system"]]
+        co["systems"] = systems
+        co["is_easy"] = bool(systems) and any(s in easy_systems for s in systems)
+        co["still_easy"] = ("Yes" if systems and all(s in easy_systems for s in systems)
+                            else "Partly" if co["is_easy"] else "No" if systems else "")
+        co["group"] = group_of(co)
+        co["watch"] = bool(co["watch"])
+        co["ats_intern_titles"] = json.loads(co["ats_intern_titles"] or "[]")
+        co["successor_names"] = succ.successors.get(co["name"], ("", []))[1]
+        co["blocked"] = co["verdict"] == "BLOCKED"
+        out.append(co)
+    order = {g: i for i, g in enumerate(GROUPS)}
+    out.sort(key=lambda c: (order[c["group"]], not c["is_easy"], -(c["summer2027_open"] or 0), c["name"].lower()))
+    return out
+
+
+def update_company(conn: sqlite3.Connection, name: str, watch: bool | None = None, notes: str | None = None) -> bool:
+    sets, args = [], []
+    if watch is not None:
+        sets.append("watch = ?")
+        args.append(int(watch))
+    if notes is not None:
+        sets.append("notes = ?")
+        args.append(notes)
+    if not sets:
+        return True
+    cur = conn.execute(f"UPDATE companies SET {', '.join(sets)} WHERE name = ?", [*args, name])
+    return cur.rowcount == 1

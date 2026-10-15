@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, type Role, type Status } from './api'
 import { Modal, ToastProvider, btnCls, cx, primaryBtnCls, useToast } from './components/ui'
 import { ApplicationsTab } from './applications/ApplicationsTab'
+import { CompaniesTab } from './companies/CompaniesTab'
 import { RolesTab } from './roles/RolesTab'
 
 const TABS = [
@@ -213,7 +214,8 @@ function Shell() {
       <main className="flex min-h-0 flex-1 flex-col">
         {tab === 'roles' && <RolesTab reloadToken={reloadToken} onApply={onApply} onPrep={onPrep} />}
         {tab === 'applications' && <ApplicationsTab reloadToken={reloadToken} />}
-        {!['roles', 'applications'].includes(tab) && <p className="p-6 text-sm text-zinc-500">Coming up.</p>}
+        {tab === 'companies' && <CompaniesTab />}
+        {!['roles', 'applications', 'companies'].includes(tab) && <p className="p-6 text-sm text-zinc-500">Coming up.</p>}
       </main>
 
       {askSubmit && pending && (

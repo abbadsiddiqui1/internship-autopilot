@@ -1,0 +1,734 @@
+{
+ "_source": "https://apply.workable.com/api/v1/widget/accounts/scout-clean-energy?details=true",
+ "_fetched": "2026-10-15T22:09:17+00:00",
+ "data": {
+  "name": "Scout Clean Energy",
+  "jobs": [
+   {
+    "title": "Accounting Intern - Summer 2027",
+    "shortcode": "DFBEEB7A59",
+    "code": "",
+    "employment_type": "Temporary",
+    "telecommuting": false,
+    "department": "Accounting",
+    "url": "https://apply.workable.com/j/DFBEEB7A59",
+    "shortlink": "https://apply.workable.com/j/DFBEEB7A59",
+    "application_url": "https://apply.workable.com/j/DFBEEB7A59/apply",
+    "published_on": "2026-10-07",
+    "created_at": "2024-08-30",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Some College Coursework Completed",
+    "experience": "Internship",
+    "function": "Accounting/Auditing",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Assistant Controller",
+    "shortcode": "108E401B9B",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Accounting",
+    "url": "https://apply.workable.com/j/108E401B9B",
+    "shortlink": "https://apply.workable.com/j/108E401B9B",
+    "application_url": "https://apply.workable.com/j/108E401B9B/apply",
+    "published_on": "2026-09-09",
+    "created_at": "2026-09-09",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Mid-Senior level",
+    "function": "Accounting/Auditing",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Associate Engineer, Interconnection",
+    "shortcode": "101F5FEAEE",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Interconnection",
+    "url": "https://apply.workable.com/j/101F5FEAEE",
+    "shortlink": "https://apply.workable.com/j/101F5FEAEE",
+    "application_url": "https://apply.workable.com/j/101F5FEAEE/apply",
+    "published_on": "2026-09-18",
+    "created_at": "2024-08-27",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Entry level",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Associate, Strategic Contracts",
+    "shortcode": "2A5C5D0511",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Engineering, Procurement and Construction",
+    "url": "https://apply.workable.com/j/2A5C5D0511",
+    "shortlink": "https://apply.workable.com/j/2A5C5D0511",
+    "application_url": "https://apply.workable.com/j/2A5C5D0511/apply",
+    "published_on": "2026-10-09",
+    "created_at": "2026-10-09",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Associate",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Associate/Senior Associate - M&A Group",
+    "shortcode": "192248970B",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Acquisitions",
+    "url": "https://apply.workable.com/j/192248970B",
+    "shortlink": "https://apply.workable.com/j/192248970B",
+    "application_url": "https://apply.workable.com/j/192248970B/apply",
+    "published_on": "2026-09-17",
+    "created_at": "2026-09-16",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Associate",
+    "function": "Financial Analyst",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Associate/Senior Associate Project Developer- New Projects",
+    "shortcode": "440DC62725",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Development",
+    "url": "https://apply.workable.com/j/440DC62725",
+    "shortlink": "https://apply.workable.com/j/440DC62725",
+    "application_url": "https://apply.workable.com/j/440DC62725/apply",
+    "published_on": "2026-09-25",
+    "created_at": "2026-09-22",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Associate",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Associate/Senior Associate, Origination",
+    "shortcode": "44EB0C1002",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Origination",
+    "url": "https://apply.workable.com/j/44EB0C1002",
+    "shortlink": "https://apply.workable.com/j/44EB0C1002",
+    "application_url": "https://apply.workable.com/j/44EB0C1002/apply",
+    "published_on": "2026-08-05",
+    "created_at": "2026-08-04",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Associate",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Corporate Counsel",
+    "shortcode": "761A524F57",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Legal",
+    "url": "https://apply.workable.com/j/761A524F57",
+    "shortlink": "https://apply.workable.com/j/761A524F57",
+    "application_url": "https://apply.workable.com/j/761A524F57/apply",
+    "published_on": "2026-03-11",
+    "created_at": "2026-03-11",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Professional",
+    "experience": "Mid-Senior level",
+    "function": "Legal",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Director, Interconnection",
+    "shortcode": "A1EF2E7CBA",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Interconnection",
+    "url": "https://apply.workable.com/j/A1EF2E7CBA",
+    "shortlink": "https://apply.workable.com/j/A1EF2E7CBA",
+    "application_url": "https://apply.workable.com/j/A1EF2E7CBA/apply",
+    "published_on": "2026-08-24",
+    "created_at": "2026-08-24",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Director",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Director, West Region Development",
+    "shortcode": "B0688654E0",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Development",
+    "url": "https://apply.workable.com/j/B0688654E0",
+    "shortlink": "https://apply.workable.com/j/B0688654E0",
+    "application_url": "https://apply.workable.com/j/B0688654E0/apply",
+    "published_on": "2026-10-13",
+    "created_at": "2026-10-13",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Mid-Senior level",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "East Region Development Intern - Summer 2027",
+    "shortcode": "E75C2C93CB",
+    "code": "",
+    "employment_type": "Temporary",
+    "telecommuting": false,
+    "department": "Development",
+    "url": "https://apply.workable.com/j/E75C2C93CB",
+    "shortlink": "https://apply.workable.com/j/E75C2C93CB",
+    "application_url": "https://apply.workable.com/j/E75C2C93CB/apply",
+    "published_on": "2026-10-12",
+    "created_at": "2024-11-14",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Some College Coursework Completed",
+    "experience": "Internship",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Geospatial Intern - Summer 2027",
+    "shortcode": "56C8F2E503",
+    "code": "",
+    "employment_type": "Temporary",
+    "telecommuting": false,
+    "department": "Engineering, Procurement and Construction",
+    "url": "https://apply.workable.com/j/56C8F2E503",
+    "shortlink": "https://apply.workable.com/j/56C8F2E503",
+    "application_url": "https://apply.workable.com/j/56C8F2E503/apply",
+    "published_on": "2026-10-12",
+    "created_at": "2024-09-20",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Some College Coursework Completed",
+    "experience": "Internship",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Land and Real Estate Management Intern - Summer 2027",
+    "shortcode": "EC27E34D20",
+    "code": "",
+    "employment_type": "Temporary",
+    "telecommuting": false,
+    "department": "Development",
+    "url": "https://apply.workable.com/j/EC27E34D20",
+    "shortlink": "https://apply.workable.com/j/EC27E34D20",
+    "application_url": "https://apply.workable.com/j/EC27E34D20/apply",
+    "published_on": "2026-10-12",
+    "created_at": "2025-01-15",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "",
+    "experience": "Internship",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Manager, Government and Regulatory Affairs - SPP and ERCOT",
+    "shortcode": "B3048E792F",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Development",
+    "url": "https://apply.workable.com/j/B3048E792F",
+    "shortlink": "https://apply.workable.com/j/B3048E792F",
+    "application_url": "https://apply.workable.com/j/B3048E792F/apply",
+    "published_on": "2026-09-08",
+    "created_at": "2026-08-04",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Mid-Senior level",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Manager, Transmission Market Analysis",
+    "shortcode": "0ACE129446",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Power Marketing",
+    "url": "https://apply.workable.com/j/0ACE129446",
+    "shortlink": "https://apply.workable.com/j/0ACE129446",
+    "application_url": "https://apply.workable.com/j/0ACE129446/apply",
+    "published_on": "2026-03-16",
+    "created_at": "2026-03-16",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Mid-Senior level",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Manager/Senior Manager, Interconnection",
+    "shortcode": "262059C802",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Interconnection",
+    "url": "https://apply.workable.com/j/262059C802",
+    "shortlink": "https://apply.workable.com/j/262059C802",
+    "application_url": "https://apply.workable.com/j/262059C802/apply",
+    "published_on": "2026-07-21",
+    "created_at": "2026-07-21",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Mid-Senior level",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Operations Engineering Intern - Summer 2027",
+    "shortcode": "7BF0CEDF9F",
+    "code": "",
+    "employment_type": "Temporary",
+    "telecommuting": false,
+    "department": "Asset Management and Operations",
+    "url": "https://apply.workable.com/j/7BF0CEDF9F",
+    "shortlink": "https://apply.workable.com/j/7BF0CEDF9F",
+    "application_url": "https://apply.workable.com/j/7BF0CEDF9F/apply",
+    "published_on": "2026-10-02",
+    "created_at": "2024-09-06",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Some College Coursework Completed",
+    "experience": "Internship",
+    "function": "Engineering",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Procurement Manager - Battery Energy Storage and Solar",
+    "shortcode": "99D1AAFF22",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Engineering, Procurement and Construction",
+    "url": "https://apply.workable.com/j/99D1AAFF22",
+    "shortlink": "https://apply.workable.com/j/99D1AAFF22",
+    "application_url": "https://apply.workable.com/j/99D1AAFF22/apply",
+    "published_on": "2026-04-16",
+    "created_at": "2026-04-16",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Mid-Senior level",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Project Engineer",
+    "shortcode": "6DE7F5A6F1",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Engineering, Procurement and Construction",
+    "url": "https://apply.workable.com/j/6DE7F5A6F1",
+    "shortlink": "https://apply.workable.com/j/6DE7F5A6F1",
+    "application_url": "https://apply.workable.com/j/6DE7F5A6F1/apply",
+    "published_on": "2026-08-05",
+    "created_at": "2026-08-04",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "",
+    "function": "Engineering",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Real Estate Paralegal",
+    "shortcode": "BFD16EA87F",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Legal",
+    "url": "https://apply.workable.com/j/BFD16EA87F",
+    "shortlink": "https://apply.workable.com/j/BFD16EA87F",
+    "application_url": "https://apply.workable.com/j/BFD16EA87F/apply",
+    "published_on": "2026-10-15",
+    "created_at": "2026-03-11",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Mid-Senior level",
+    "function": "Legal",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Renewable Energy Project Manager, West Region Development",
+    "shortcode": "CD5C8745A1",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Development",
+    "url": "https://apply.workable.com/j/CD5C8745A1",
+    "shortlink": "https://apply.workable.com/j/CD5C8745A1",
+    "application_url": "https://apply.workable.com/j/CD5C8745A1/apply",
+    "published_on": "2026-09-21",
+    "created_at": "2026-09-21",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "",
+    "experience": "Mid-Senior level",
+    "function": "",
+    "industry": "",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Renewable Energy Senior Project Developer, East Region",
+    "shortcode": "08DEDF3702",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Development",
+    "url": "https://apply.workable.com/j/08DEDF3702",
+    "shortlink": "https://apply.workable.com/j/08DEDF3702",
+    "application_url": "https://apply.workable.com/j/08DEDF3702/apply",
+    "published_on": "2026-08-18",
+    "created_at": "2026-08-18",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Mid-Senior level",
+    "function": "",
+    "industry": "",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "SCADA & Commissioning Engineer",
+    "shortcode": "444E89ABE5",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Engineering, Procurement and Construction",
+    "url": "https://apply.workable.com/j/444E89ABE5",
+    "shortlink": "https://apply.workable.com/j/444E89ABE5",
+    "application_url": "https://apply.workable.com/j/444E89ABE5/apply",
+    "published_on": "2026-08-05",
+    "created_at": "2026-08-05",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Mid-Senior level",
+    "function": "Engineering",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Senior Associate Wind Technician / Assistant Facility Manager - Bitter Ridge",
+    "shortcode": "2F99723180",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Asset Management and Operations",
+    "url": "https://apply.workable.com/j/2F99723180",
+    "shortlink": "https://apply.workable.com/j/2F99723180",
+    "application_url": "https://apply.workable.com/j/2F99723180/apply",
+    "published_on": "2026-09-23",
+    "created_at": "2026-09-21",
+    "country": "United States",
+    "city": "Redkey",
+    "state": "Indiana",
+    "education": "",
+    "experience": "",
+    "function": "",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Redkey",
+      "region": "Indiana",
+      "hidden": false
+     }
+    ]
+   },
+   {
+    "title": "Senior Associate, Capital Markets",
+    "shortcode": "85D5827755",
+    "code": "",
+    "employment_type": "Full-time",
+    "telecommuting": false,
+    "department": "Project Finance / Capital Markets",
+    "url": "https://apply.workable.com/j/85D5827755",
+    "shortlink": "https://apply.workable.com/j/85D5827755",
+    "application_url": "https://apply.workable.com/j/85D5827755/apply",
+    "published_on": "2026-10-15",
+    "created_at": "2026-07-28",
+    "country": "United States",
+    "city": "Boulder",
+    "state": "Colorado",
+    "education": "Bachelor's Degree",
+    "experience": "Associate",
+    "function": "Financial Analyst",
+    "industry": "Renewables & Environment",
+    "locations": [
+     {
+      "country": "United States",
+      "countryCode": "US",
+      "city": "Boulder",
+      "region": "Colorado",
+      "hidden": false
+     }
+    ]
+   }
+  ]
+ }
+}

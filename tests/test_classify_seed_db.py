@@ -1,4 +1,5 @@
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -40,7 +41,7 @@ def test_tiers_follow_config():
 def test_migrations_apply_once(tmp_path):
     path = tmp_path / "x.db"
     conn = connect(path)
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 1
+    assert conn.execute("PRAGMA user_version").fetchone()[0] == len(list((Path(__file__).parents[1] / "src/internship_autopilot/migrations").glob("*.sql")))
     conn.close()
     conn = connect(path)  # second connect is a no-op
     tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}

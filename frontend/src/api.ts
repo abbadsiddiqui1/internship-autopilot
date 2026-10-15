@@ -125,3 +125,41 @@ export async function api<T>(path: string, init?: RequestInit & { json?: unknown
   }
   return res.status === 204 ? (undefined as T) : ((await res.json()) as T)
 }
+
+export interface Company {
+  name: string
+  link_2018: string
+  location_2018: string | null
+  link_status: string
+  working_link: string | null
+  link_note: string | null
+  checked_by: string | null
+  checked_at: string | null
+  verdict: string | null
+  hiring_status: string | null
+  summer2027_open: number | null
+  summer2027_easy_apply: number | null
+  open_any_term: number | null
+  best_posting: string | null
+  best_posting_url: string | null
+  successor_note: string | null
+  successor_summer2027_open: number | null
+  successor_names: string[]
+  ats_system: string | null
+  ats_interns_open: number | null
+  ats_intern_titles: string[]
+  systems: string[]
+  is_easy: boolean
+  still_easy: string
+  group: string
+  watch: boolean
+  notes: string | null
+  blocked: boolean
+  problem: string | null
+}
+
+export interface CompaniesResponse {
+  companies: Company[]
+  groups: string[]
+  last_verified_at: string | null
+}

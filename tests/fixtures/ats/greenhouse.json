@@ -1,0 +1,408 @@
+{
+ "_source": "https://boards-api.greenhouse.io/v1/boards/point72/jobs",
+ "_fetched": "2026-10-15T22:09:15+00:00",
+ "data": {
+  "jobs": [
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8491055002?gh_jid=8491055002",
+    "education": "education_required",
+    "internal_job_id": 6391692002,
+    "location": {
+     "name": "Hong Kong"
+    },
+    "id": 8491055002,
+    "updated_at": "2026-09-15T17:33:58-04:00",
+    "requisition_id": "2117",
+    "title": "2027 Point72 Academy Investment Analyst Summer Internship Program - Hong Kong",
+    "company_name": "Point72 ",
+    "first_published": "2026-04-02T06:24:01-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8491138002?gh_jid=8491138002",
+    "education": "education_required",
+    "internal_job_id": 6391717002,
+    "location": {
+     "name": "Japan"
+    },
+    "id": 8491138002,
+    "updated_at": "2026-09-15T17:33:58-04:00",
+    "requisition_id": "2119",
+    "title": "2027 Point72 Academy Investment Analyst Summer Internship Program - Japan",
+    "company_name": "Point72 ",
+    "first_published": "2026-04-02T06:37:22-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8729717002?gh_jid=8729717002",
+    "education": "education_required",
+    "internal_job_id": 6490215002,
+    "location": {
+     "name": "Japan"
+    },
+    "id": 8729717002,
+    "updated_at": "2026-09-15T17:33:58-04:00",
+    "requisition_id": "2241",
+    "title": "2027 Point72 Academy Investment Analyst Summer Internship Program - Japan (BCF)",
+    "company_name": "Point72 ",
+    "first_published": "2026-08-23T22:18:21-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8491128002?gh_jid=8491128002",
+    "education": "education_required",
+    "internal_job_id": 6391711002,
+    "location": {
+     "name": "Singapore"
+    },
+    "id": 8491128002,
+    "updated_at": "2026-09-15T17:33:58-04:00",
+    "requisition_id": "2118",
+    "title": "2027 Point72 Academy Investment Analyst Summer Internship Program - Singapore",
+    "company_name": "Point72 ",
+    "first_published": "2026-04-02T06:32:50-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8845395002?gh_jid=8845395002",
+    "education": "education_required",
+    "internal_job_id": 6541208002,
+    "location": {
+     "name": "London, UK"
+    },
+    "id": 8845395002,
+    "updated_at": "2026-09-29T10:41:39-04:00",
+    "requisition_id": "7878",
+    "title": "2027 Point72 Academy Spring Insight Programme – UK",
+    "company_name": "Point72 ",
+    "first_published": "2026-09-29T10:41:39-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8885693002?gh_jid=8885693002",
+    "education": "education_optional",
+    "internal_job_id": 6558595002,
+    "location": {
+     "name": "New York, NY"
+    },
+    "id": 8885693002,
+    "updated_at": "2026-10-15T11:53:18-04:00",
+    "requisition_id": "2288",
+    "title": "2027 Summer Internship - Fundamental Researcher, Canvas",
+    "company_name": "Point72 ",
+    "first_published": "2026-10-14T10:19:03-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8811167002?gh_jid=8811167002",
+    "education": "education_required",
+    "internal_job_id": 6526276002,
+    "location": {
+     "name": "New York, New York, United States, Stamford, Connecticut, United States"
+    },
+    "id": 8811167002,
+    "updated_at": "2026-10-13T16:04:57-04:00",
+    "requisition_id": "2261",
+    "title": "2027 Summer Internship - Investment Services",
+    "company_name": "Point72 ",
+    "first_published": "2026-09-18T17:01:15-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8885299002?gh_jid=8885299002",
+    "education": "education_required",
+    "internal_job_id": 6558420002,
+    "location": {
+     "name": "New York, NY"
+    },
+    "id": 8885299002,
+    "updated_at": "2026-10-15T11:53:12-04:00",
+    "requisition_id": "2283",
+    "title": "2027 Summer Internship - MS/PhD Data Scientist, Proprietary Research",
+    "company_name": "Point72 ",
+    "first_published": "2026-10-14T10:13:20-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8885715002?gh_jid=8885715002",
+    "education": "education_required",
+    "internal_job_id": 6558599002,
+    "location": {
+     "name": "New York, NY"
+    },
+    "id": 8885715002,
+    "updated_at": "2026-10-15T11:52:48-04:00",
+    "requisition_id": "2289",
+    "title": "2027 Summer Internship - Sector Analyst, Proprietary Research",
+    "company_name": "Point72 ",
+    "first_published": "2026-10-14T10:19:56-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8885733002?gh_jid=8885733002",
+    "education": "education_required",
+    "internal_job_id": 6558608002,
+    "location": {
+     "name": "New York, NY"
+    },
+    "id": 8885733002,
+    "updated_at": "2026-10-15T11:52:30-04:00",
+    "requisition_id": "2290",
+    "title": "2027 Summer Internship – Software Engineer ",
+    "company_name": "Point72 ",
+    "first_published": "2026-10-14T10:20:41-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8250290002?gh_jid=8250290002",
+    "education": "education_optional",
+    "internal_job_id": 6270906002,
+    "location": {
+     "name": "New York, NY"
+    },
+    "id": 8250290002,
+    "updated_at": "2026-09-15T17:33:58-04:00",
+    "requisition_id": "Senior Academy Recruiter_9948_3187",
+    "title": "Academy Senior Recruiter",
+    "company_name": "Point72 ",
+    "first_published": "2025-11-07T16:52:31-05:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8560137002?gh_jid=8560137002",
+    "education": "education_optional",
+    "internal_job_id": 6419232002,
+    "location": {
+     "name": "Bengaluru, India "
+    },
+    "id": 8560137002,
+    "updated_at": "2026-10-12T12:46:44-04:00",
+    "requisition_id": "Access and Identity Management - Business Analyst_4789",
+    "title": "Access and Identity Management - Business Analyst",
+    "company_name": "Point72 ",
+    "first_published": "2026-05-27T10:17:46-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8634189002?gh_jid=8634189002",
+    "education": "education_optional",
+    "internal_job_id": 6448393002,
+    "location": {
+     "name": "Hong Kong"
+    },
+    "id": 8634189002,
+    "updated_at": "2026-09-29T04:46:07-04:00",
+    "requisition_id": "PM Administrative Assistant_2340_001",
+    "title": "Administrative Assistant",
+    "company_name": "Point72 ",
+    "first_published": "2026-07-15T05:02:26-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8877613002?gh_jid=8877613002",
+    "internal_job_id": 6554947002,
+    "location": {
+     "name": "New York"
+    },
+    "id": 8877613002,
+    "updated_at": "2026-10-08T12:04:58-04:00",
+    "requisition_id": "2278",
+    "title": "Administrative Assistant ",
+    "company_name": "Point72 ",
+    "first_published": "2026-10-08T12:04:58-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8658618002?gh_jid=8658618002",
+    "internal_job_id": 6457461002,
+    "location": {
+     "name": "Hong Kong, Singapore "
+    },
+    "id": 8658618002,
+    "updated_at": "2026-09-15T17:33:58-04:00",
+    "requisition_id": "2219",
+    "title": "AI Data Scientist",
+    "company_name": "Point72 ",
+    "first_published": "2026-07-30T11:38:49-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8729688002?gh_jid=8729688002",
+    "education": "education_optional",
+    "internal_job_id": 6490200002,
+    "location": {
+     "name": "New York, NY"
+    },
+    "id": 8729688002,
+    "updated_at": "2026-09-15T17:33:58-04:00",
+    "requisition_id": "AI Investment Research Instructor and Technology Lead _5376",
+    "title": "AI Instructor, Point72 Academy",
+    "company_name": "Point72 ",
+    "first_published": "2026-08-25T16:21:34-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8649431002?gh_jid=8649431002",
+    "education": "education_optional",
+    "internal_job_id": 6454320002,
+    "location": {
+     "name": "United Kingdom"
+    },
+    "id": 8649431002,
+    "updated_at": "2026-10-14T20:18:00-04:00",
+    "requisition_id": "AI Solutions Architect_5236",
+    "title": "AI Solutions Architect",
+    "company_name": "Point72 ",
+    "first_published": "2026-07-30T05:46:37-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8222788002?gh_jid=8222788002",
+    "education": "education_optional",
+    "internal_job_id": 6258696002,
+    "location": {
+     "name": "Hong Kong"
+    },
+    "id": 8222788002,
+    "updated_at": "2026-09-23T04:47:46-04:00",
+    "requisition_id": "HK Analyst Coach IPD_9961_001",
+    "title": "Analyst Coach, Investment Professional Development",
+    "company_name": "Point72 ",
+    "first_published": "2025-10-23T12:29:06-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8375256002?gh_jid=8375256002",
+    "education": "education_optional",
+    "internal_job_id": 6343866002,
+    "location": {
+     "name": "Bengaluru, India"
+    },
+    "id": 8375256002,
+    "updated_at": "2026-10-15T12:04:23-04:00",
+    "requisition_id": "Payroll Senior Associate_9804_3785",
+    "title": "Associate, Payroll  ",
+    "company_name": "Point72 ",
+    "first_published": "2026-01-30T10:13:06-05:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8660807002?gh_jid=8660807002",
+    "internal_job_id": 6458240002,
+    "location": {
+     "name": "Hong Kong, Japan, Singapore, Central, Singapore"
+    },
+    "id": 8660807002,
+    "updated_at": "2026-09-15T17:33:58-04:00",
+    "requisition_id": "2220",
+    "title": "AV Support Specialist",
+    "company_name": "Point72 ",
+    "first_published": "2026-08-03T07:35:16-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8760806002?gh_jid=8760806002",
+    "education": "education_optional",
+    "internal_job_id": 6504439002,
+    "location": {
+     "name": "Bengaluru, India"
+    },
+    "id": 8760806002,
+    "updated_at": "2026-10-01T15:01:25-04:00",
+    "requisition_id": "Back Office Operations Sr Associate_5475",
+    "title": "Back Office Operations Senior Associate",
+    "company_name": "Point72 ",
+    "first_published": "2026-09-01T10:49:09-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8582756002?gh_jid=8582756002",
+    "education": "education_optional",
+    "internal_job_id": 6428184002,
+    "location": {
+     "name": "New York, New York"
+    },
+    "id": 8582756002,
+    "updated_at": "2026-09-23T04:48:02-04:00",
+    "requisition_id": "Business Manager CDS_4956",
+    "title": "Business Manager, Technology",
+    "company_name": "Point72 ",
+    "first_published": "2026-07-09T16:26:21-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8603172002?gh_jid=8603172002",
+    "education": "education_optional",
+    "internal_job_id": 6436144002,
+    "location": {
+     "name": "London, UK"
+    },
+    "id": 8603172002,
+    "updated_at": "2026-10-14T20:17:58-04:00",
+    "requisition_id": "Canvas Compliance Officer_5038",
+    "title": "Canvas Compliance Officer",
+    "company_name": "Point72 ",
+    "first_published": "2026-06-30T10:01:37-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8545515002?gh_jid=8545515002",
+    "education": "education_optional",
+    "internal_job_id": 6413301002,
+    "location": {
+     "name": "Singapore"
+    },
+    "id": 8545515002,
+    "updated_at": "2026-09-25T04:14:41-04:00",
+    "requisition_id": "2157",
+    "title": "Canvas Fundamental Researcher",
+    "company_name": "Point72 ",
+    "first_published": "2026-05-12T10:30:05-04:00",
+    "language": "en",
+    "application_deadline": null
+   },
+   {
+    "absolute_url": "https://boards.greenhouse.io/point72/jobs/8402417002?gh_jid=8402417002",
+    "education": "education_optional",
+    "internal_job_id": 6354449002,
+    "location": {
+     "name": "New York, NY"
+    },
+    "id": 8402417002,
+    "updated_at": "2026-10-14T13:39:36-04:00",
+    "requisition_id": "CF App Delivery Manager_9536_001",
+    "title": "Central Funding Application Delivery Manager",
+    "company_name": "Point72 ",
+    "first_published": "2026-02-09T15:56:20-05:00",
+    "language": "en",
+    "application_deadline": null
+   }
+  ],
+  "meta": {
+   "total": 221
+  }
+ }
+}

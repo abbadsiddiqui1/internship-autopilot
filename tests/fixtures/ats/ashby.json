@@ -1,0 +1,555 @@
+{
+ "_source": "https://api.ashbyhq.com/posting-api/job-board/skydio",
+ "_fetched": "2026-10-15T22:09:16+00:00",
+ "data": {
+  "jobs": [
+   {
+    "id": "134f29cc-da9f-4214-9d9c-d044f93af39e",
+    "title": "Senior Autonomy Engineer, Data Curation",
+    "department": "R&D",
+    "team": "Autonomy",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-06-04T17:36:23.056+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/134f29cc-da9f-4214-9d9c-d044f93af39e",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/134f29cc-da9f-4214-9d9c-d044f93af39e/application"
+   },
+   {
+    "id": "b038183a-63fa-452e-9964-a121ca28888f",
+    "title": "Field Readiness Lead, Solutions Engineering",
+    "department": "Operations",
+    "team": "Solutions Engineering",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-10-02T00:24:26.405+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/b038183a-63fa-452e-9964-a121ca28888f",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/b038183a-63fa-452e-9964-a121ca28888f/application"
+   },
+   {
+    "id": "c3a4256a-4525-443c-81d0-6f69e7c24805",
+    "title": "Senior/Staff Technical Recruiter",
+    "department": "Operations",
+    "team": "People & Recruiting",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-08-18T15:36:30.564+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/c3a4256a-4525-443c-81d0-6f69e7c24805",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/c3a4256a-4525-443c-81d0-6f69e7c24805/application"
+   },
+   {
+    "id": "0cb43260-c0d6-410d-8631-9b2017546b23",
+    "title": "Business Recruiter ",
+    "department": "Operations",
+    "team": "People & Recruiting",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-08-31T20:23:30.516+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/0cb43260-c0d6-410d-8631-9b2017546b23",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/0cb43260-c0d6-410d-8631-9b2017546b23/application"
+   },
+   {
+    "id": "611a7f87-bc4c-468f-976f-ecd33b731fa3",
+    "title": "PhD Autonomy Engineer Intern - Computer Vision / Deep Learning Summer 2027",
+    "department": "R&D",
+    "team": "Autonomy",
+    "employmentType": "Intern",
+    "location": "Zurich, Switzerland",
+    "secondaryLocations": [],
+    "publishedAt": "2026-09-03T23:26:05.937+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "Zurich",
+      "addressCountry": "Switzerland",
+      "addressLocality": "Zurich"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/611a7f87-bc4c-468f-976f-ecd33b731fa3",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/611a7f87-bc4c-468f-976f-ecd33b731fa3/application"
+   },
+   {
+    "id": "f0c26a3c-d999-4dc2-8812-b3835f633ded",
+    "title": "Electrical Engineer (all levels)",
+    "department": "R&D",
+    "team": "Hardware",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2020-09-15T22:11:44.379+00:00",
+    "isListed": true,
+    "isRemote": false,
+    "workplaceType": "OnSite",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/f0c26a3c-d999-4dc2-8812-b3835f633ded",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/f0c26a3c-d999-4dc2-8812-b3835f633ded/application"
+   },
+   {
+    "id": "849ae77c-5ca2-42b5-812b-8b3ad4524a89",
+    "title": "Engineering Manager - Autonomy",
+    "department": "R&D",
+    "team": "Autonomy",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2022-12-08T20:28:03.224+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/849ae77c-5ca2-42b5-812b-8b3ad4524a89",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/849ae77c-5ca2-42b5-812b-8b3ad4524a89/application"
+   },
+   {
+    "id": "b00f626d-d88c-49b1-8868-7cc8a1aaf579",
+    "title": "Drone Platform Integration & Network Support Engineer",
+    "department": "Operations",
+    "team": "Customer Support",
+    "employmentType": "FullTime",
+    "location": "US Remote",
+    "secondaryLocations": [],
+    "publishedAt": "2026-07-15T22:56:25.092+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Remote",
+    "address": {
+     "postalAddress": {
+      "addressCountry": "United States"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/b00f626d-d88c-49b1-8868-7cc8a1aaf579",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/b00f626d-d88c-49b1-8868-7cc8a1aaf579/application"
+   },
+   {
+    "id": "3ac81a34-b7fe-4142-9d29-12bcc1376182",
+    "title": "Technical Support Specialist",
+    "department": "Operations",
+    "team": "Customer Support",
+    "employmentType": "FullTime",
+    "location": "US Remote",
+    "secondaryLocations": [],
+    "publishedAt": "2026-10-02T03:27:48.716+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Remote",
+    "address": {
+     "postalAddress": {
+      "addressCountry": "United States"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/3ac81a34-b7fe-4142-9d29-12bcc1376182",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/3ac81a34-b7fe-4142-9d29-12bcc1376182/application"
+   },
+   {
+    "id": "16b0647d-a470-4917-9bb9-a95967828edc",
+    "title": "Technical Recruiter",
+    "department": "Operations",
+    "team": "People & Recruiting",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2025-08-28T21:14:13.188+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/16b0647d-a470-4917-9bb9-a95967828edc",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/16b0647d-a470-4917-9bb9-a95967828edc/application"
+   },
+   {
+    "id": "c0496d8d-8354-4c30-828d-76b86be51bd9",
+    "title": "Senior Global Supply Manager, EE",
+    "department": "Operations",
+    "team": "Supply Chain & Logistics",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-06-09T01:43:19.199+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/c0496d8d-8354-4c30-828d-76b86be51bd9",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/c0496d8d-8354-4c30-828d-76b86be51bd9/application"
+   },
+   {
+    "id": "afb32890-10b7-4e44-bf7a-8363ea77ab98",
+    "title": "Senior Supplier Quality Engineer PCB/PCBA",
+    "department": "Operations",
+    "team": "Supply Chain & Logistics",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-06-12T21:25:32.626+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/afb32890-10b7-4e44-bf7a-8363ea77ab98",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/afb32890-10b7-4e44-bf7a-8363ea77ab98/application"
+   },
+   {
+    "id": "f92c03a6-d636-4082-8f3a-0866a71310ee",
+    "title": "Staff Supplier Quality Engineer PCB/PCBA",
+    "department": "Operations",
+    "team": "Supply Chain & Logistics",
+    "employmentType": "FullTime",
+    "location": "Singapore",
+    "secondaryLocations": [],
+    "publishedAt": "2026-06-24T19:40:20.345+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Remote",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "Singapore",
+      "addressCountry": "Singapore",
+      "addressLocality": "Singapore"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/f92c03a6-d636-4082-8f3a-0866a71310ee",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/f92c03a6-d636-4082-8f3a-0866a71310ee/application"
+   },
+   {
+    "id": "82512092-2488-46fc-81cf-ab2a68b8f552",
+    "title": "Senior Business Recruiter",
+    "department": "Operations",
+    "team": "People & Recruiting",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-08-31T20:28:39.736+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/82512092-2488-46fc-81cf-ab2a68b8f552",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/82512092-2488-46fc-81cf-ab2a68b8f552/application"
+   },
+   {
+    "id": "5655fbe3-66b0-4951-afdc-3b67f71e6938",
+    "title": "Senior Software Engineer, Full Stack",
+    "department": "R&D",
+    "team": "Software",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-03-17T20:05:18.560+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/5655fbe3-66b0-4951-afdc-3b67f71e6938",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/5655fbe3-66b0-4951-afdc-3b67f71e6938/application"
+   },
+   {
+    "id": "a5fb3aca-e6b7-4169-8362-41e9b8269281",
+    "title": "Senior Supplier Quality Engineer - Camera",
+    "department": "Operations",
+    "team": "Supply Chain & Logistics",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-10-06T01:04:25.405+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/a5fb3aca-e6b7-4169-8362-41e9b8269281",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/a5fb3aca-e6b7-4169-8362-41e9b8269281/application"
+   },
+   {
+    "id": "847c1abe-b3b6-4e97-bc0e-e3f46437287a",
+    "title": "Senior Electric Motor Propulsion Engineer",
+    "department": "R&D",
+    "team": "Hardware",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-10-09T07:46:12.201+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/847c1abe-b3b6-4e97-bc0e-e3f46437287a",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/847c1abe-b3b6-4e97-bc0e-e3f46437287a/application"
+   },
+   {
+    "id": "cc83824e-a1cd-4bc7-9206-7264da9fbd61",
+    "title": "Autonomy Engineer - Deep Learning",
+    "department": "R&D",
+    "team": "Autonomy",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2025-12-16T15:11:42.869+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/cc83824e-a1cd-4bc7-9206-7264da9fbd61",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/cc83824e-a1cd-4bc7-9206-7264da9fbd61/application"
+   },
+   {
+    "id": "a6421d3e-fdd0-48d6-8d8f-3fd605cdf09f",
+    "title": "Senior Autonomy Engineer - Deep Learning",
+    "department": "R&D",
+    "team": "Autonomy",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2025-12-15T23:29:42.231+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/a6421d3e-fdd0-48d6-8d8f-3fd605cdf09f",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/a6421d3e-fdd0-48d6-8d8f-3fd605cdf09f/application"
+   },
+   {
+    "id": "dcb04687-9b4f-425d-8c37-1111cf3ccf3d",
+    "title": "Autonomy Engineer - Deep Learning Infrastructure",
+    "department": "R&D",
+    "team": "Autonomy",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2025-12-15T23:29:50.292+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/dcb04687-9b4f-425d-8c37-1111cf3ccf3d",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/dcb04687-9b4f-425d-8c37-1111cf3ccf3d/application"
+   },
+   {
+    "id": "d5e0daff-ea01-43e4-ad9d-b43f61a0f79d",
+    "title": "Factory Planning and Expansion Lead",
+    "department": "Operations",
+    "team": "Manufacturing",
+    "employmentType": "FullTime",
+    "location": "Hayward, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-06-15T05:14:13.044+00:00",
+    "isListed": true,
+    "isRemote": false,
+    "workplaceType": "OnSite",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "Hayward"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/d5e0daff-ea01-43e4-ad9d-b43f61a0f79d",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/d5e0daff-ea01-43e4-ad9d-b43f61a0f79d/application"
+   },
+   {
+    "id": "a48fe41b-030b-4f11-bf25-df7446151854",
+    "title": "Autonomy Software Engineer",
+    "department": "R&D",
+    "team": "Autonomy",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2025-12-15T18:18:58.869+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/a48fe41b-030b-4f11-bf25-df7446151854",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/a48fe41b-030b-4f11-bf25-df7446151854/application"
+   },
+   {
+    "id": "cd6d8410-419b-4713-8d4d-7eb72b134d5a",
+    "title": "Autonomy Engineer - Deep Learning Model Acceleration",
+    "department": "R&D",
+    "team": "Autonomy",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2025-12-15T23:29:36.757+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/cd6d8410-419b-4713-8d4d-7eb72b134d5a",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/cd6d8410-419b-4713-8d4d-7eb72b134d5a/application"
+   },
+   {
+    "id": "2ffe6453-4a2f-4dfb-94f8-882f731a11ae",
+    "title": "Staff Global Supply Manager, Mechanicals",
+    "department": "Operations",
+    "team": "Supply Chain & Logistics",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2025-12-16T20:50:31.969+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/2ffe6453-4a2f-4dfb-94f8-882f731a11ae",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/2ffe6453-4a2f-4dfb-94f8-882f731a11ae/application"
+   },
+   {
+    "id": "c9e40dab-ae7d-4034-a335-b3e05d419672",
+    "title": "Full Stack Product Counsel",
+    "department": "Operations",
+    "team": "Legal",
+    "employmentType": "FullTime",
+    "location": "San Mateo, California, United States",
+    "secondaryLocations": [],
+    "publishedAt": "2026-05-13T18:24:21.383+00:00",
+    "isListed": true,
+    "isRemote": true,
+    "workplaceType": "Hybrid",
+    "address": {
+     "postalAddress": {
+      "addressRegion": "California",
+      "addressCountry": "United States",
+      "addressLocality": "San Mateo"
+     }
+    },
+    "jobUrl": "https://jobs.ashbyhq.com/skydio/c9e40dab-ae7d-4034-a335-b3e05d419672",
+    "applyUrl": "https://jobs.ashbyhq.com/skydio/c9e40dab-ae7d-4034-a335-b3e05d419672/application"
+   }
+  ],
+  "apiVersion": "1"
+ }
+}

@@ -78,9 +78,37 @@ def seed() -> None:
 
 
 @app.command("verify-easy")
-def verify_easy() -> None:
+def verify_easy(
+    limit: int = typer.Option(None, help="Only check the first N companies (for testing)."),
+    no_llm: bool = typer.Option(False, "--no-llm", help="Skip the Claude web-search step."),
+) -> None:
     """Re-check every easy-application company link and find replacements."""
-    _not_built(4)
+    import asyncio
+
+    from .verify import run_verify
+
+    cfg = load_config()
+    conn = connect(cfg.path("database"))
+    if not conn.execute("SELECT COUNT(*) FROM companies").fetchone()[0]:
+        typer.secho("No companies yet; run `intern sync` first (it imports the seed).", fg="red", err=True)
+        raise typer.Exit(1)
+
+    def progress(done: int, total: int, name: str, status: str) -> None:
+        if done % 25 == 0 or done == total:
+            typer.echo(f"  {done}/{total} checked (last: {name}: {status})")
+
+    try:
+        s = asyncio.run(run_verify(cfg, conn, limit=limit, use_llm=False if no_llm else None, progress=progress))
+    except SyncError as e:
+        typer.secho(f"VERIFY FAILED: {e}", fg="red", err=True)
+        raise typer.Exit(1) from e
+    typer.echo(f"Checked {s['companies']} companies: {s['http_requests']} HTTP requests, "
+               f"{s['cache_hits']} cached results reused, {s['llm_calls']} Claude web searches")
+    typer.echo("Verdicts: " + ", ".join(f"{k} {v}" for k, v in s["verdicts"].items()))
+    typer.echo("Link status: " + ", ".join(f"{k} {v}" for k, v in s["link_status"].items()))
+    if s["blocked"]:
+        typer.echo(f"Blocked automated checks (check by hand, {len(s['blocked'])}): " + ", ".join(s["blocked"]))
+    typer.echo(f"Rows that differ from the seed file: {s['report']}")
 
 
 @schedule.command()

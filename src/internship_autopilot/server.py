@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import applications, roles
+from . import applications, companies, roles
 from .config import PROJECT_ROOT, Config, load_config
 from .db import connect, now_iso
 from .simplify import SyncError
@@ -59,6 +59,11 @@ class SyncState:
 
     def _progress(self, step: str) -> None:
         self.step = step
+
+
+class CompanyPatch(BaseModel):
+    watch: bool | None = None
+    notes: str | None = None
 
 
 class RoleState(BaseModel):
@@ -161,6 +166,21 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     @app.delete("/api/applications/{app_id}", status_code=204)
     def delete_application(app_id: int, conn: sqlite3.Connection = Depends(db)) -> None:
         applications.delete(conn, app_id)
+
+    # --- companies -----------------------------------------------------------------------------------
+
+    @app.get("/api/companies")
+    def list_companies(conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        succ = companies.load_successors(cfg.path("successors"))
+        last = conn.execute("SELECT finished_at FROM runs WHERE kind = 'verify' AND ok = 1 ORDER BY id DESC LIMIT 1").fetchone()
+        return {"companies": companies.list_for_tab(conn, cfg.easy_systems, succ), "groups": companies.GROUPS,
+                "last_verified_at": last["finished_at"] if last else None}
+
+    @app.patch("/api/companies/{name}")
+    def patch_company(name: str, body: CompanyPatch, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        if not companies.update_company(conn, name, **body.model_dump(exclude_unset=True)):
+            raise HTTPException(404, f"No company {name}")
+        return {"ok": True}
 
     # --- sync and status ---------------------------------------------------------------------------
 

@@ -4,7 +4,8 @@
 #   different company; those listings are not counted for the old-list company.
 # successors: old-list companies acquired, renamed or shut down since 2018. `note` is shown in
 #   the Companies tab; `simplify_names` are the Simplify company names whose Summer 2027 roles
-#   count as the successor's (empty when the successor isn't on Simplify).
+#   count as the successor's (empty when the successor isn't on Simplify);
+#   `careers_url` is the successor's careers page (verify-easy falls back to it).
 
 false_matches:
   Seamless: Seamless.AI
@@ -15,6 +16,7 @@ successors:
     note: Folded into Amazon (Amazon Search)
     simplify_names:
     - Amazon
+    careers_url: https://www.amazon.jobs/
   AltSchool:
     note: Became Altitude Learning (2019)
     simplify_names: []
@@ -22,31 +24,38 @@ successors:
     note: Acquired by AT&T as Xandr (2018); Xandr acquired by Microsoft (2022)
     simplify_names:
     - Microsoft
+    careers_url: https://careers.microsoft.com/
   Apptio:
     note: Acquired by IBM (2023)
     simplify_names:
     - IBM
+    careers_url: https://www.ibm.com/careers
   Bitnami:
     note: Acquired by VMware (2019); VMware acquired by Broadcom (2023)
     simplify_names: []
+    careers_url: https://www.broadcom.com/company/careers
   Clustrix:
     note: Acquired by MariaDB (2018)
     simplify_names: []
+    careers_url: https://mariadb.com/about-us/careers/
   Codecademy:
     note: Acquired by Skillsoft (2022)
     simplify_names: []
   Codefights:
     note: Renamed CodeSignal
     simplify_names: []
+    careers_url: https://codesignal.com/about/
   CoreOS:
     note: Acquired by Red Hat (2018)
     simplify_names:
     - Red Hat
     - IBM
+    careers_url: https://www.redhat.com/en/jobs
   Counsyl:
     note: Acquired by Myriad Genetics (2018)
     simplify_names:
     - Myriad Genetics
+    careers_url: https://myriad.com/careers/
   CreditKarma:
     note: Acquired by Intuit (2020)
     simplify_names:
@@ -61,10 +70,12 @@ successors:
     note: Acquired by ServiceNow (2020)
     simplify_names:
     - ServiceNow
+    careers_url: https://careers.servicenow.com/early-careers/
   Elemental Technologies:
     note: Acquired by Amazon Web Services (2015)
     simplify_names:
     - Amazon
+    careers_url: https://www.amazon.jobs/
   Evernote:
     note: Acquired by Bending Spoons (2023)
     simplify_names: []
@@ -72,10 +83,12 @@ successors:
     note: Renamed Meta (2021)
     simplify_names:
     - Meta
+    careers_url: https://www.metacareers.com/careerprograms/students/
   Fitbit:
     note: Acquired by Google (2021)
     simplify_names:
     - Google
+    careers_url: https://careers.google.com/students/
   Hipmunk:
     note: Shut down (2020)
     simplify_names: []
@@ -83,17 +96,21 @@ successors:
     note: Now Vrbo, part of Expedia Group
     simplify_names:
     - Expedia Group
+    careers_url: https://careers.expediagroup.com/emerging-talent-and-careers/
   Hulu:
     note: Owned by Disney
     simplify_names:
     - The Walt Disney Company
+    careers_url: https://www.disneycareers.com/en/internships-united-states
   Infinera:
     note: Acquired by Nokia (2025)
     simplify_names:
     - Nokia
+    careers_url: https://www.nokia.com/careers/our-locations/united-states/students-and-graduates/
   Interactive Intelligence:
     note: Acquired by Genesys (2016)
     simplify_names: []
+    careers_url: https://www.genesys.com/company/your-potential-is-waiting
   Jawbone:
     note: Liquidated (2017)
     simplify_names: []
@@ -101,6 +118,7 @@ successors:
     note: Acquired by Walmart (2016); Jet.com shut down (2020)
     simplify_names:
     - Walmart
+    careers_url: https://careers.walmart.com/
   LinkedIn:
     note: Owned by Microsoft
     simplify_names:
@@ -109,25 +127,31 @@ successors:
     note: Acquired by Akamai (2022)
     simplify_names:
     - Akamai Technologies
+    careers_url: https://www.akamai.com/careers/students-and-recent-graduates
   Looker:
     note: Acquired by Google (2020)
     simplify_names:
     - Google
+    careers_url: https://careers.google.com/students/
   Machine Zone:
     note: Acquired by AppLovin (2020)
     simplify_names: []
+    careers_url: https://www.applovin.com/en/careers
   Marketo:
     note: Acquired by Adobe (2018)
     simplify_names:
     - Adobe
+    careers_url: https://careers.adobe.com/
   MLab:
     note: Acquired by MongoDB (2018)
     simplify_names:
     - MongoDB
+    careers_url: https://www.mongodb.com/company/careers
   MuleSoft:
     note: Acquired by Salesforce (2018)
     simplify_names:
     - Salesforce
+    careers_url: https://careers.salesforce.com/
   Munchery:
     note: Shut down (2019)
     simplify_names: []
@@ -135,61 +159,77 @@ successors:
     note: Acquired by Salesforce / Tableau (2021)
     simplify_names:
     - Salesforce
+    careers_url: https://careers.salesforce.com/
   Nervana Systems:
     note: Acquired by Intel (2016)
     simplify_names:
     - Intel
+    careers_url: https://jobs.intel.com/
   Nest:
     note: Part of Google
     simplify_names:
     - Google
+    careers_url: https://careers.google.com/students/
   Niantic:
     note: Games sold to Scopely (2025); Niantic Spatial spun out
     simplify_names:
     - Niantic Spatial
+    careers_url: https://www.nianticspatial.com/en/careers
   Pandora:
     note: Acquired by SiriusXM (2019)
     simplify_names: []
+    careers_url: https://careers.siriusxm.com/earlycareer
   Pivotal:
     note: Acquired by VMware (2019); VMware acquired by Broadcom (2023)
     simplify_names: []
+    careers_url: https://www.broadcom.com/company/careers
   Postmates:
     note: Acquired by Uber (2020)
     simplify_names:
     - Uber
+    careers_url: https://www.uber.com/us/en/careers/
   Quip:
     note: Acquired by Salesforce (2016)
     simplify_names:
     - Salesforce
+    careers_url: https://careers.salesforce.com/
   Redis-Labs:
     note: Renamed Redis
     simplify_names: []
+    careers_url: https://redis.io/company/careers/
   Seamless:
     note: Part of Grubhub
     simplify_names: []
+    careers_url: https://careers.grubhub.com/
   Segment:
     note: Acquired by Twilio (2020)
     simplify_names:
     - Twilio
+    careers_url: https://jobs.twilio.com/careers
   SendGrid:
     note: Acquired by Twilio (2019)
     simplify_names:
     - Twilio
+    careers_url: https://jobs.twilio.com/careers
   Shazam:
     note: Acquired by Apple (2018)
     simplify_names:
     - Apple
+    careers_url: https://www.apple.com/careers/us/
   Sift Science:
     note: Renamed Sift
     simplify_names: []
+    careers_url: https://sift.com/careers/
   Slack:
     note: Acquired by Salesforce (2021)
     simplify_names:
     - Salesforce
+    careers_url: https://careers.salesforce.com/
   SmartThings:
     note: Owned by Samsung
     simplify_names:
     - Samsung
+    careers_url: https://www.samsung.com/us/careers/internships/
   Snapchat:
     note: Company is Snap Inc.
     simplify_names:
@@ -198,16 +238,20 @@ successors:
     note: Parent company renamed Block (2021)
     simplify_names:
     - Block
+    careers_url: https://block.xyz/careers
   Tableau:
     note: Acquired by Salesforce (2019)
     simplify_names:
     - Salesforce
+    careers_url: https://careers.salesforce.com/
   The Climate Corporation:
     note: Owned by Bayer (Climate FieldView)
     simplify_names: []
+    careers_url: https://www.bayer.com/en-us/united-states/careers/howtojoinus/studentsandgraduates
   Tumblr:
     note: Acquired by Automattic (2019)
     simplify_names: []
+    careers_url: https://automattic.com/work-with-us/
   Twitch:
     note: Owned by Amazon
     simplify_names:
@@ -215,14 +259,17 @@ successors:
   Twitter:
     note: Rebranded as X (2023)
     simplify_names: []
+    careers_url: https://careers.x.com/en
   Venmo:
     note: Owned by PayPal
     simplify_names:
     - PayPal
+    careers_url: https://careers.pypl.com/
   Weebly:
     note: Acquired by Square / Block (2018)
     simplify_names:
     - Block
+    careers_url: https://block.xyz/careers
   Zappos:
     note: Owned by Amazon
     simplify_names:
@@ -230,6 +277,7 @@ successors:
   Zenefits:
     note: Acquired by TriNet (2022)
     simplify_names: []
+    careers_url: https://www.trinet.com/about-us/careers
   Zynga:
     note: Acquired by Take-Two Interactive (2022)
     simplify_names: []

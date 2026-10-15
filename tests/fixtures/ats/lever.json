@@ -1,0 +1,139 @@
+{
+ "_source": "https://api.lever.co/v0/postings/rhombus-systems?mode=json&skip=0&limit=100",
+ "_fetched": "2026-10-15T22:09:16+00:00",
+ "data": [
+  {
+   "categories": {
+    "commitment": "Full-Time",
+    "department": "Sales",
+    "location": "Denver, CO",
+    "team": "Commercial",
+    "allLocations": [
+     "Denver, CO"
+    ]
+   },
+   "createdAt": 1790719396559,
+   "id": "29201135-8b69-4dd6-a711-ac4394bd4de1",
+   "text": "Commercial Account Executive - Central",
+   "country": "US",
+   "workplaceType": "remote",
+   "hostedUrl": "https://jobs.lever.co/rhombus-systems/29201135-8b69-4dd6-a711-ac4394bd4de1",
+   "applyUrl": "https://jobs.lever.co/rhombus-systems/29201135-8b69-4dd6-a711-ac4394bd4de1/apply"
+  },
+  {
+   "categories": {
+    "commitment": "Full-Time",
+    "department": "Sales",
+    "location": "Sacramento, CA",
+    "team": "Commercial",
+    "allLocations": [
+     "Sacramento, CA",
+     "San Francisco, CA"
+    ]
+   },
+   "createdAt": 1686587554043,
+   "id": "c46da236-ca8b-4651-ad96-bdc03a1b9530",
+   "text": "Commercial Account Executive - HQ",
+   "country": "US",
+   "workplaceType": "hybrid",
+   "hostedUrl": "https://jobs.lever.co/rhombus-systems/c46da236-ca8b-4651-ad96-bdc03a1b9530",
+   "applyUrl": "https://jobs.lever.co/rhombus-systems/c46da236-ca8b-4651-ad96-bdc03a1b9530/apply"
+  },
+  {
+   "categories": {
+    "commitment": "Full-Time",
+    "department": "Sales",
+    "location": "Chicago, IL",
+    "team": "Enterprise",
+    "allLocations": [
+     "Chicago, IL",
+     "Austin, TX",
+     "Dallas, TX"
+    ]
+   },
+   "createdAt": 1786150349507,
+   "id": "1f4480e2-f9da-46af-bac1-fd1e84e18fbc",
+   "text": "Enterprise Account Executive",
+   "country": "US",
+   "workplaceType": "remote",
+   "hostedUrl": "https://jobs.lever.co/rhombus-systems/1f4480e2-f9da-46af-bac1-fd1e84e18fbc",
+   "applyUrl": "https://jobs.lever.co/rhombus-systems/1f4480e2-f9da-46af-bac1-fd1e84e18fbc/apply"
+  },
+  {
+   "categories": {
+    "commitment": "Full-Time",
+    "department": "Sales",
+    "location": "Charlotte, NC",
+    "team": "Channel",
+    "allLocations": [
+     "Charlotte, NC",
+     "Tampa, FL",
+     "Buffalo, NY"
+    ]
+   },
+   "createdAt": 1786142179792,
+   "id": "a765f49c-ea6f-4ee7-b3b4-2c4e3b55b929",
+   "text": "Head of Channel - East",
+   "country": "US",
+   "workplaceType": "remote",
+   "hostedUrl": "https://jobs.lever.co/rhombus-systems/a765f49c-ea6f-4ee7-b3b4-2c4e3b55b929",
+   "applyUrl": "https://jobs.lever.co/rhombus-systems/a765f49c-ea6f-4ee7-b3b4-2c4e3b55b929/apply"
+  },
+  {
+   "categories": {
+    "commitment": "Full-Time",
+    "department": "Sales",
+    "location": "Sacramento, CA",
+    "team": "SLED",
+    "allLocations": [
+     "Sacramento, CA",
+     "San Francisco, CA"
+    ]
+   },
+   "createdAt": 1690665259983,
+   "id": "b92826c9-96ba-477b-9d25-6cf4222ea796",
+   "text": "SLED Account Executive - HQ",
+   "country": "US",
+   "workplaceType": "hybrid",
+   "hostedUrl": "https://jobs.lever.co/rhombus-systems/b92826c9-96ba-477b-9d25-6cf4222ea796",
+   "applyUrl": "https://jobs.lever.co/rhombus-systems/b92826c9-96ba-477b-9d25-6cf4222ea796/apply"
+  },
+  {
+   "categories": {
+    "commitment": "Full-Time",
+    "department": "Sales",
+    "location": "Salt Lake City, UT",
+    "team": "SLED",
+    "allLocations": [
+     "Salt Lake City, UT",
+     "Seattle, WA"
+    ]
+   },
+   "createdAt": 1790192269356,
+   "id": "7b18273c-71d0-46b6-ae20-37794162a77c",
+   "text": "SLED Account Executive - West",
+   "country": "US",
+   "workplaceType": "remote",
+   "hostedUrl": "https://jobs.lever.co/rhombus-systems/7b18273c-71d0-46b6-ae20-37794162a77c",
+   "applyUrl": "https://jobs.lever.co/rhombus-systems/7b18273c-71d0-46b6-ae20-37794162a77c/apply"
+  },
+  {
+   "categories": {
+    "commitment": "Full-Time",
+    "department": "Engineering",
+    "location": "Sacramento, CA",
+    "team": "Intern",
+    "allLocations": [
+     "Sacramento, CA"
+    ]
+   },
+   "createdAt": 1791909023403,
+   "id": "59e7a5f3-b457-491d-af08-b629ad35e380",
+   "text": "Software Engineering Intern - Summer 2027",
+   "country": "US",
+   "workplaceType": "onsite",
+   "hostedUrl": "https://jobs.lever.co/rhombus-systems/59e7a5f3-b457-491d-af08-b629ad35e380",
+   "applyUrl": "https://jobs.lever.co/rhombus-systems/59e7a5f3-b457-491d-af08-b629ad35e380/apply"
+  }
+ ]
+}
