@@ -3,6 +3,8 @@ import { api, type Role, type Status } from './api'
 import { Modal, ToastProvider, btnCls, cx, primaryBtnCls, useToast } from './components/ui'
 import { ApplicationsTab } from './applications/ApplicationsTab'
 import { CompaniesTab } from './companies/CompaniesTab'
+import { PrepPanel } from './prep/PrepPanel'
+import { ProfileTab } from './profile/ProfileTab'
 import type { Filters } from './roles/filters'
 import { RolesTab } from './roles/RolesTab'
 import { TodayTab } from './today/TodayTab'
@@ -227,8 +229,10 @@ function Shell() {
         {tab === 'applications' && <ApplicationsTab reloadToken={reloadToken} />}
         {tab === 'companies' && <CompaniesTab />}
         {tab === 'today' && <TodayTab onApply={onApply} />}
-        {tab === 'profile' && <p className="p-6 text-sm text-zinc-500">Coming up.</p>}
+        {tab === 'profile' && <ProfileTab />}
       </main>
+
+      <PrepPanel />
 
       {askSubmit && pending && (
         <Modal title="Did you submit?" onClose={() => setAskSubmit(false)}>

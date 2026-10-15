@@ -1,0 +1,377 @@
+{
+ "_source": "https://boards-api.greenhouse.io/v1/boards/muonspace/jobs/5266679007?questions=true",
+ "data": {
+  "absolute_url": "https://job-boards.greenhouse.io/muonspace/jobs/5266679007",
+  "data_compliance": [
+   {
+    "type": "gdpr",
+    "requires_consent": false,
+    "requires_processing_consent": false,
+    "requires_retention_consent": false,
+    "retention_period": null,
+    "demographic_data_consent_applies": false
+   }
+  ],
+  "internal_job_id": 4694252007,
+  "location": {
+   "name": "San Jose, CA"
+  },
+  "metadata": null,
+  "id": 5266679007,
+  "updated_at": "2026-10-15T13:34:14-04:00",
+  "requisition_id": "553",
+  "title": "Ground Software Engineering Intern (Summer 2027)",
+  "company_name": "Muon Space",
+  "first_published": "2026-10-15T13:34:14-04:00",
+  "language": "en",
+  "application_deadline": null,
+  "content": "&lt;h1&gt;About the role&lt;/h1&gt;\n&lt;p&gt;Muon is seeking Ground Software Engineering Interns to help build the software that powers high-performance satellite constellations. The Software Engineering team at Muon is responsible for software on the spacecraft, at ground stations, in the cloud, and visualization and simulation. As an intern, you won&#39;t be on the sidelines, you can look forward to owning a project from start to finish which could involve enabling a new type of task for the spacecraft, simulating a new component, writing the software for a new piece of hardware, or deploying new algorithms for processing images and other sensor data from the spacecraft.&lt;/p&gt;\n&lt;p&gt;Muon is a fast growing company which offers interns the experience to get direct mentorship and have real impact on our programs. You&#39;ll collaborate with a dynamic team in a startup environment and have the chance to learn from some of the most accomplished and experienced aerospace professionals in the industry, in an experience where your decisions and contributions play a pivotal role in driving Muon&#39;s success. Summer internships will range between the months of May and September depending on university schedules, and the internship is full-time and on-site in Mountain View or San Jose, CA.&lt;/p&gt;\n&lt;h2&gt;Responsibilities&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Own a well-scoped software project from design through implementation and testing, with mentorship from experienced engineers at each stage.&lt;/li&gt;\n&lt;li&gt;Develop and contribute to software for ground software, or supporting development and test tools.&lt;/li&gt;\n&lt;li&gt;Propose and iterate on software designs with guidance from the team.&lt;/li&gt;\n&lt;li&gt;Participate in code reviews and document your work so other engineers can use and maintain it.&lt;/li&gt;\n&lt;li&gt;Collaborate with software and hardware engineers and gain hands-on experience building reliable software for spacecraft.&lt;/li&gt;\n&lt;li&gt;Debug and troubleshoot across unfamiliar tools and systems, testing assumptions and working through issues to deliver a working result.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;Qualifications&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Currently pursuing a Bachelor’s or Master&#39;s degree in Computer Science, Computer Engineering, Aerospace, Systems, or a related technical field.&lt;/li&gt;\n&lt;li&gt;Coursework or practical experience in data structures, algorithms, and software development fundamentals.&lt;/li&gt;\n&lt;li&gt;Demonstrated proficiency in a programming language (e.g., Python, C++, Rust).&lt;/li&gt;\n&lt;li&gt;Excellent problem-solving skills and the ability to break down problems, test assumptions, and work through bugs.&lt;/li&gt;\n&lt;li&gt;Strong communication and interpersonal skills, with an ability to work effectively in a fast-paced, collaborative team environment.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;Nice-to-have Skills&lt;/h2&gt;\n&lt;ul&gt;\n&lt;li&gt;Previous internship or co-op experience or experience on a software engineering team&amp;nbsp;&lt;/li&gt;\n&lt;li&gt;Knowledge of a specific satellite subsystem or domain, such as orbital mechanics, RF communications, or power systems&lt;/li&gt;\n&lt;li&gt;Previous experience building and deploying SaaS applications on IaaS platforms&lt;/li&gt;\n&lt;li&gt;Previous experience building or training ML models&lt;/li&gt;\n&lt;li&gt;Experience with hardware-in-the-loop (HIL/HITL) testing or system integration.&lt;/li&gt;\n&lt;/ul&gt;\n&lt;h2&gt;&lt;strong&gt;Pay range&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;Bachelor&#39;s students $40/hour&lt;/p&gt;\n&lt;p&gt;Master&#39;s $45/hour&lt;/p&gt;\n&lt;p&gt;PhD $50/hour&lt;/p&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;&lt;div class=&quot;content-conclusion&quot;&gt;&lt;h2&gt;&lt;strong&gt;About Muon Space&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;&lt;span style=&quot;font-size: 12pt;&quot;&gt;Founded in 2021, Muon Space is an end-to-end Space Systems Provider that designs, builds, and operates LEO satellite constellations delivering mission-critical data. Our revolutionary, integrated technology stack enables customers to optimize every dimension of their missions for faster time-to-orbit and superior constellation remote sensing performance. Our state-of-the-art facility in the heart of Silicon Valley is optimized for manufacturing spacecraft and rapid, flexible payload integration at scale. From climate monitoring to national security, Muon Space is dedicated to delivering Earth Intelligence for a safer and more resilient world.&lt;/span&gt;&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;Taking Care of Our Team&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;&lt;span style=&quot;font-size: 12pt;&quot;&gt;At Muon salary is only part of our total compensation package. In addition to salary, full-time employees receive equity compensation as well as benefits including medical, dental, and vision insurance, a 401k retirement plan, short &amp;amp; long term disability and life insurance. We also offer three weeks paid vacation for new employees, along with 12 paid holidays, unlimited sick time and paid parental leave.&amp;nbsp;&lt;/span&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-size: 12pt;&quot;&gt;Our mission embraces the entire planet and we believe our team should too.&amp;nbsp; Muon is dedicated to creating a diverse and dynamic company and workforce. We believe in equal employment opportunity regardless of race, color, ancestry, religion, sex, age, national origin, citizenship, sexual orientation, marital status, disability, or gender identity. We value diversity in the workplace, and that starts with our applicants. We encourage you to apply, even if you don&#39;t check all the boxes, and we look forward to reviewing your application! In addition, if you need a reasonable accommodation as part of your application for employment or interviews with us, please let us know.&lt;/span&gt;&lt;/p&gt;\n&lt;p&gt;&lt;span style=&quot;font-size: 12pt;&quot;&gt;Muon is currently registered and able to hire in the following states:&lt;br&gt;AL, AZ, CA, CO, CT, DC, FL, GA, IL, IA, ID, MD, MA, MI, MN, MO, NJ, NY, NC, OH, OR, PA, TN, TX, VT, VA, WA&lt;/span&gt;&lt;/p&gt;\n&lt;h2&gt;&lt;strong&gt;ITAR/EAR Requirements&lt;/strong&gt;&lt;/h2&gt;\n&lt;p&gt;&lt;span style=&quot;font-size: 12pt;&quot;&gt;This position requires access to export controlled information. To conform to U.S. Government export regulations applicable to that information, applicant must either be (A) a U.S. person, defined as a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (green card holder), (iii) refugee under 8 U.S.C. § 1157, or (iv) asylee under 8 U.S.C. § 1158, (B) eligible to access the export controlled information without a required export authorization, or (C) eligible and reasonably likely to obtain the required export authorization from the applicable U.S. government agency. The Company may, for legitimate business reasons, decline to pursue any export licensing process.&lt;/span&gt;&lt;/p&gt;\n&lt;p&gt;&amp;nbsp;&lt;/p&gt;&lt;/div&gt;",
+  "departments": [
+   {
+    "id": 4006619007,
+    "name": "Engineering - Software",
+    "child_ids": [],
+    "parent_id": null
+   }
+  ],
+  "offices": [
+   {
+    "id": 4053073007,
+    "name": "Muon San Jose",
+    "location": "San Jose, California, United States",
+    "child_ids": [],
+    "parent_id": null
+   }
+  ],
+  "ai_disclaimer": "<p>We use Greenhouse’s AI-powered Talent Matching tool to compare your application against our job requirements.</p>",
+  "include_ai_disclaimer": true,
+  "ai_opt_out_request_url": "http://app7.greenhouse.io/ai_opt_out_request/job_post/5266679007/ai_opt_out",
+  "compliance": [
+   {
+    "type": "eeoc",
+    "questions": [
+     {
+      "required": false,
+      "label": "VeteranStatus",
+      "fields": [
+       {
+        "name": "veteran_status",
+        "type": "multi_value_single_select",
+        "values": [
+         {
+          "label": "I don't wish to answer",
+          "value": "3"
+         },
+         {
+          "label": "I identify as one or more of the classifications of a protected veteran",
+          "value": "2"
+         },
+         {
+          "label": "I am not a protected veteran",
+          "value": "1"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "description": "&lt;p&gt;\n  If you believe you belong to any of the categories of protected veterans listed below, please indicate by making the appropriate selection.\n  As a government contractor subject to the Vietnam Era Veterans&#39; Readjustment Assistance Act (VEVRAA), we request this information in order to measure\n  the effectiveness of the outreach and positive recruitment efforts we undertake pursuant to VEVRAA. Classification of protected categories\n  is as follows:\n&lt;/p&gt;\n&lt;p&gt;A &quot;disabled veteran&quot; is one of the following: a veteran of the U.S. military, ground, naval or air service who is entitled to compensation (or who but for the receipt of military retired pay would be entitled to compensation) under laws administered by the Secretary of Veterans Affairs; or a person who was discharged or released from active duty because of a service-connected disability.&lt;/p&gt;\n&lt;p&gt;A &quot;recently separated veteran&quot; means any veteran during the three-year period beginning on the date of such veteran&#39;s discharge or release from active duty in the U.S. military, ground, naval, or air service.&lt;/p&gt;\n&lt;p&gt;An &quot;active duty wartime or campaign badge veteran&quot; means a veteran who served on active duty in the U.S. military, ground, naval or air service during a war, or in a campaign or expedition for which a campaign badge has been authorized under the laws administered by the Department of Defense.&lt;/p&gt;\n&lt;p&gt;An &quot;Armed forces service medal veteran&quot; means a veteran who, while serving on active duty in the U.S. military, ground, naval or air service, participated in a United States military operation for which an Armed Forces service medal was awarded pursuant to Executive Order 12985.&lt;/p&gt;\n"
+   },
+   {
+    "type": "eeoc",
+    "questions": [
+     {
+      "required": false,
+      "label": "Race",
+      "fields": [
+       {
+        "name": "race",
+        "type": "multi_value_single_select",
+        "values": [
+         {
+          "label": "Decline To Self Identify",
+          "value": "8"
+         },
+         {
+          "label": "Two or More Races",
+          "value": "7"
+         },
+         {
+          "label": "Native Hawaiian or Other Pacific Islander",
+          "value": "6"
+         },
+         {
+          "label": "White",
+          "value": "5"
+         },
+         {
+          "label": "Hispanic or Latino",
+          "value": "4"
+         },
+         {
+          "label": "Black or African American",
+          "value": "3"
+         },
+         {
+          "label": "Asian",
+          "value": "2"
+         },
+         {
+          "label": "American Indian or Alaskan Native",
+          "value": "1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "required": false,
+      "label": "Gender",
+      "fields": [
+       {
+        "name": "gender",
+        "type": "multi_value_single_select",
+        "values": [
+         {
+          "label": "Decline To Self Identify",
+          "value": "3"
+         },
+         {
+          "label": "Female",
+          "value": "2"
+         },
+         {
+          "label": "Male",
+          "value": "1"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "description": "&lt;h3&gt;&lt;strong&gt;Voluntary Self-Identification&lt;/strong&gt;&lt;/h3&gt;&lt;br/&gt;&lt;p&gt;For government reporting purposes, we ask candidates to respond to the below self-identification survey.\nCompletion of the form is entirely voluntary. Whatever your decision, it will not be considered in the hiring\nprocess or thereafter. Any information that you do provide will be recorded and maintained in a\nconfidential file.&lt;/p&gt;\n\n&lt;p&gt;As set forth in Muon Space’s Equal Employment Opportunity policy,\nwe do not discriminate on the basis of any protected group status under any applicable law.&lt;/p&gt;\n"
+   }
+  ],
+  "demographic_questions": null,
+  "questions": [
+   {
+    "description": null,
+    "label": "First Name",
+    "required": true,
+    "fields": [
+     {
+      "name": "first_name",
+      "type": "input_text",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Last Name",
+    "required": true,
+    "fields": [
+     {
+      "name": "last_name",
+      "type": "input_text",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Email",
+    "required": true,
+    "fields": [
+     {
+      "name": "email",
+      "type": "input_text",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Phone",
+    "required": true,
+    "fields": [
+     {
+      "name": "phone",
+      "type": "input_text",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Resume/CV",
+    "required": true,
+    "fields": [
+     {
+      "name": "resume",
+      "type": "input_file",
+      "values": []
+     },
+     {
+      "name": "resume_text",
+      "type": "textarea",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Cover Letter",
+    "required": false,
+    "fields": [
+     {
+      "name": "cover_letter",
+      "type": "input_file",
+      "values": []
+     },
+     {
+      "name": "cover_letter_text",
+      "type": "textarea",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "LinkedIn Profile",
+    "required": false,
+    "fields": [
+     {
+      "name": "question_13164062007",
+      "type": "input_text",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Website",
+    "required": false,
+    "fields": [
+     {
+      "name": "question_13164063007",
+      "type": "input_text",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Please provide your permanent address (city, state, zip code). We use this information to determine eligibility for relocation assistance for the internship.\nA permanent address is your long-term, stable home base used for legal identity, government records, and official mail.",
+    "required": true,
+    "fields": [
+     {
+      "name": "question_13164064007",
+      "type": "input_text",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Please confirm you are willing to be on-site for the duration of the internship in San Jose, CA.",
+    "required": true,
+    "fields": [
+     {
+      "name": "question_13164065007",
+      "type": "multi_value_single_select",
+      "values": [
+       {
+        "label": "Yes",
+        "value": 1
+       },
+       {
+        "label": "No",
+        "value": 0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "U.S. Export Control laws require that access to certain technical information be limited to U.S. Persons (U.S. Citizens and Lawful Permanent Residents/Green Card Holders) and individuals granted appropriate authorization. Please indicate your current Immigration and Work Authorization status. Verification will be required upon hire.*",
+    "required": true,
+    "fields": [
+     {
+      "name": "question_13164066007",
+      "type": "multi_value_single_select",
+      "values": [
+       {
+        "label": "US Citizen",
+        "value": 35844039007
+       },
+       {
+        "label": "Lawful Permanent Resident",
+        "value": 35844040007
+       },
+       {
+        "label": "Protected Person",
+        "value": 35844041007
+       },
+       {
+        "label": "None",
+        "value": 35844042007
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Anticipated Graduation Date",
+    "required": false,
+    "fields": [
+     {
+      "name": "question_13164067007",
+      "type": "input_text",
+      "values": []
+     }
+    ]
+   }
+  ],
+  "location_questions": [
+   {
+    "description": null,
+    "label": "Longitude",
+    "required": true,
+    "fields": [
+     {
+      "name": "longitude",
+      "type": "input_hidden",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Latitude",
+    "required": true,
+    "fields": [
+     {
+      "name": "latitude",
+      "type": "input_hidden",
+      "values": []
+     }
+    ]
+   },
+   {
+    "description": null,
+    "label": "Location",
+    "required": true,
+    "fields": [
+     {
+      "name": "location",
+      "type": "input_text",
+      "values": []
+     }
+    ]
+   }
+  ]
+ }
+}

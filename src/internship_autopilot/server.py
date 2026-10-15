@@ -14,7 +14,8 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import applications, companies, notify, roles, today
+from . import applications, companies, notify, prep, roles, today
+from . import profile as profile_mod
 from .config import PROJECT_ROOT, Config, load_config
 from .db import connect, now_iso
 from .simplify import SyncError
@@ -184,6 +185,65 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         if not companies.update_company(conn, name, **body.model_dump(exclude_unset=True)):
             raise HTTPException(404, f"No company {name}")
         return {"ok": True}
+
+    # --- profile, answers and prep (SPEC §6.5, §10) ----------------------------------------------------
+
+    def profile_payload() -> dict[str, Any]:
+        prof, ans = profile_mod.load_profile(cfg), profile_mod.load_answers(cfg)
+        return {"profile": prof, "answers": ans, "missing": profile_mod.missing(prof, ans),
+                "checklist": [{"path": p, "label": l} for p, l in profile_mod.CHECKLIST],
+                "answer_checklist": [{"path": p, "label": l} for p, l in profile_mod.ANSWER_CHECKLIST],
+                "llm_available": _llm_available()}
+
+    def _llm_available() -> bool:
+        from . import llm
+
+        return llm.available(cfg)
+
+    @app.get("/api/profile")
+    def get_profile() -> dict[str, Any]:
+        return profile_payload()
+
+    @app.put("/api/profile")
+    def put_profile(body: dict[str, Any]) -> dict[str, Any]:
+        profile_mod.save_profile(cfg, body.get("profile", body))
+        return profile_payload()
+
+    @app.get("/api/answers")
+    def get_answers() -> dict[str, Any]:
+        return {"answers": profile_mod.load_answers(cfg)}
+
+    @app.put("/api/answers")
+    def put_answers(body: dict[str, Any]) -> dict[str, Any]:
+        profile_mod.save_answers(cfg, body.get("answers", body))
+        return profile_payload()
+
+    @app.post("/api/profile/upload/{kind}")
+    async def upload(kind: str, request: Request) -> dict[str, Any]:
+        try:
+            path = profile_mod.save_upload(cfg, kind, await request.body())
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+        return {"path": path, **profile_payload()}
+
+    @app.get("/api/prep/{role_id}")
+    def get_prep(role_id: str, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        if (p := prep.load_prep(conn, role_id)) is None:
+            raise HTTPException(404, "No prep yet")
+        return p
+
+    @app.post("/api/prep/{role_id}")
+    def make_prep(role_id: str, body: dict[str, Any] | None = None,
+                  conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        import asyncio
+
+        from . import llm
+
+        role = roles.get_role(conn, role_id)
+        if role is None:
+            raise HTTPException(404, f"No role {role_id}")
+        model = llm.ClaudePrep(cfg) if llm.available(cfg) else None
+        return asyncio.run(prep.prepare(cfg, conn, role, model, note=(body or {}).get("note", "")))
 
     # --- today and settings ----------------------------------------------------------------------------
 

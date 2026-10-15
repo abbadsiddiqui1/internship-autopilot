@@ -1,15 +1,15 @@
 # Source lists (each is its own git repo; SPEC §3)
-sources/
+/sources/
 
 # Personal data: never commit (CLAUDE.md hard rules)
-profile/
+/profile/
 data/*.db
 data/*.db-*
 data/*.lock
 data/backups/
-prep/
-logs/
-.env
+/prep/
+/logs/
+/.env
 
 # Python
 __pycache__/

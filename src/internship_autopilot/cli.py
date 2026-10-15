@@ -64,6 +64,41 @@ def sync(fetch: bool = typer.Option(True, help="Fast-forward the fork from upstr
         typer.echo(f"Notification sent: {notify.headline(sent['total'], sent['easy'])}")
 
 
+@app.command("prep")
+def prep_cmd(role_id: str, note: str = typer.Option("", help="Extra instruction, e.g. 'mention my robotics project'.")) -> None:
+    """Fetch a role's questions and draft answers (SPEC §10). Never submits anything."""
+    import asyncio
+
+    from . import llm, prep, roles
+
+    cfg = load_config()
+    conn = connect(cfg.path("database"))
+    role = roles.get_role(conn, role_id)
+    if role is None:
+        typer.secho(f"No role {role_id}", fg="red", err=True)
+        raise typer.Exit(1)
+    model = llm.ClaudePrep(cfg) if llm.available(cfg) else None
+    if model is None:
+        typer.secho("No ANTHROPIC_API_KEY in .env: copying standard answers only, no drafts.", fg="yellow")
+    r = asyncio.run(prep.prepare(cfg, conn, role, model, note=note))
+    typer.echo(f"{r['company']}: {r['title']} ({r['source']}{'; ' + r['note'] if r['note'] else ''})")
+    for f in r["facts"]:
+        typer.echo(f"  fact: {f['fact']}  [{f['source']}]")
+    for a in r["answers"]:
+        val = a.get("draft") if a.get("draft") is not None else a.get("value") or a.get("status")
+        tag = f"[REVIEW] " if a.get("draft") else ""
+        typer.echo(f"\n- {a['label']} ({a['kind']}{', required' if a['required'] else ''})\n  {tag}{val}")
+        if a.get("draft"):
+            typer.echo(f"  {a['chars']}/{a['limit']} chars; saved answer: {a.get('used_answer_key') or '-'}; "
+                       f"facts: {len(a['used_facts'])}" + (f"; SIMILAR to {a['similar']['company']}" if a.get("similar") else ""))
+    if r["resume_bullets"]:
+        typer.echo("\nResume bullets for this job:\n  " + "\n  ".join(r["resume_bullets"]))
+    if r["missing_keywords"]:
+        typer.echo("Keywords from the posting not in your profile: " + ", ".join(r["missing_keywords"]))
+    if r["missing"]:
+        typer.echo("Needs your input: " + "; ".join(r["missing"]))
+
+
 @app.command()
 def backup() -> None:
     """Back up the database to data/backups/ (keeps the newest 30)."""

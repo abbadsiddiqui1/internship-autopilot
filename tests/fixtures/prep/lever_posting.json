@@ -1,0 +1,43 @@
+{
+ "_source": "https://api.lever.co/v0/postings/rhombus-systems/59e7a5f3-b457-491d-af08-b629ad35e380",
+ "data": {
+  "additional": "",
+  "additionalPlain": "",
+  "categories": {
+   "commitment": "Full-Time",
+   "department": "Engineering",
+   "location": "Sacramento, CA",
+   "team": "Intern",
+   "allLocations": [
+    "Sacramento, CA"
+   ]
+  },
+  "createdAt": 1791909023403,
+  "description": "",
+  "descriptionPlain": "",
+  "id": "59e7a5f3-b457-491d-af08-b629ad35e380",
+  "lists": [
+   {
+    "text": "What You'll Do",
+    "content": "<div>\n<ul type=\"disc\">\n<li>Develop a scoped engineering project that contributes to Rhombus products or the systems behind them.</li>\n<li>Collaborate with engineers, product managers, and designers to understand user needs and translate them into technical solutions.</li>\n<li>Write readable, maintainable code; participate in code reviews; and incorporate feedback from teammates.</li>\n<li>Test and debug your work, with attention to reliability, performance, security, and the user experience.</li>\n<li>Document your approach, communicate progress, and present your results and learnings at the end of the program.</li>\n\n</ul></div>"
+   },
+   {
+    "text": "What You Bring",
+    "content": "<ul type=\"disc\">\n<li>Ability to work at Rhombus HQ during Summer 2027 (June-August).</li>\n<li>Actively pursuing a Bachelor's degree in Computer Science, Computer Engineering, Electrical Engineering, or similar technical field of study and graduating by June 2028.</li>\n<li>A foundation in programming, data structures, algorithms, and problem-solving.</li>\n<li>Experience using at least one programming language through coursework, personal projects, research, or a previous internship.</li>\n<li>Evidence of something you’ve built, tested, or improved—and the ability to explain your approach.</li>\n<li>Curiosity, initiative, and a willingness to ask questions, learn new tools, and act on feedback.</li>\n<li>Clear communication and the ability to collaborate with teammates.</li>\n<li>Prior professional internship experience is preferred.</li>\n<li>Prior internship experience developing and launching product is a plus.</li>\n</ul>"
+   },
+   {
+    "text": "What You’ll Gain",
+    "content": "<ul type=\"disc\">\n<li>Ownership of a meaningful project with clear goals and tangible outcomes.</li>\n<li>Mentorship, code reviews, and practical feedback from experienced engineers.</li>\n<li>Exposure to how engineering, product, design, and hardware teams build connected products.</li>\n<li>Experience balancing technical decisions with customer needs.</li>\n<li>A final project presentation that demonstrates your work and growth.</li>\n</ul>"
+   }
+  ],
+  "text": "Software Engineering Intern - Summer 2027",
+  "country": "US",
+  "workplaceType": "onsite",
+  "opening": "",
+  "openingPlain": "",
+  "descriptionBody": "",
+  "descriptionBodyPlain": "",
+  "hostedUrl": "https://jobs.lever.co/rhombus-systems/59e7a5f3-b457-491d-af08-b629ad35e380",
+  "applyUrl": "https://jobs.lever.co/rhombus-systems/59e7a5f3-b457-491d-af08-b629ad35e380/apply"
+ }
+}
