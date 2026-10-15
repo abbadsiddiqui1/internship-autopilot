@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, type Role, type Status } from './api'
 import { Modal, ToastProvider, btnCls, cx, primaryBtnCls, useToast } from './components/ui'
 import { ApplicationsTab } from './applications/ApplicationsTab'
 import { CompaniesTab } from './companies/CompaniesTab'
+import type { Filters } from './roles/filters'
 import { RolesTab } from './roles/RolesTab'
+import { TodayTab } from './today/TodayTab'
 
 const TABS = [
   { id: 'roles', label: 'Roles' },
@@ -157,6 +159,15 @@ function Shell() {
     }
   }
 
+  // Save the Roles filters on the server too, so notifications use the same filters.
+  const saveTimer = useRef<number>(undefined)
+  const onFiltersChange = useCallback((f: Filters) => {
+    window.clearTimeout(saveTimer.current)
+    saveTimer.current = window.setTimeout(() => {
+      api('/api/settings/roles.filters', { method: 'PUT', json: { value: f } }).catch(() => {})
+    }, 500)
+  }, [])
+
   const startSync = async () => {
     await api('/api/sync', { method: 'POST' })
     window.dispatchEvent(new Event('sync-started'))
@@ -212,10 +223,11 @@ function Shell() {
       ))}
 
       <main className="flex min-h-0 flex-1 flex-col">
-        {tab === 'roles' && <RolesTab reloadToken={reloadToken} onApply={onApply} onPrep={onPrep} />}
+        {tab === 'roles' && <RolesTab reloadToken={reloadToken} onApply={onApply} onPrep={onPrep} onFiltersChange={onFiltersChange} />}
         {tab === 'applications' && <ApplicationsTab reloadToken={reloadToken} />}
         {tab === 'companies' && <CompaniesTab />}
-        {!['roles', 'applications', 'companies'].includes(tab) && <p className="p-6 text-sm text-zinc-500">Coming up.</p>}
+        {tab === 'today' && <TodayTab onApply={onApply} />}
+        {tab === 'profile' && <p className="p-6 text-sm text-zinc-500">Coming up.</p>}
       </main>
 
       {askSubmit && pending && (

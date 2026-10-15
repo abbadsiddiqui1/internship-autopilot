@@ -15,11 +15,6 @@ schedule = typer.Typer(help="Manage the launchd background jobs.", no_args_is_he
 app.add_typer(schedule, name="schedule")
 
 
-def _not_built(phase: int) -> None:
-    typer.echo(f"Not built yet (SPEC §12 Phase {phase}).", err=True)
-    raise typer.Exit(1)
-
-
 @app.command()
 def serve() -> None:
     """Run the web app at http://localhost:8765."""
@@ -40,11 +35,15 @@ def sync(fetch: bool = typer.Option(True, help="Fast-forward the fork from upstr
 
     cfg = load_config()
     conn = connect(cfg.path("database"))
+    from . import notify
+
     try:
         r = run_sync(cfg, conn, fetch=fetch)
     except SyncError as e:
         typer.secho(f"SYNC FAILED: {e}", fg="red", err=True)
+        notify.sync_failed(cfg, str(e))
         raise typer.Exit(1) from e
+    sent = notify.after_sync(cfg, conn, r)
     if r.seeded:
         typer.echo(f"First launch: imported seed files ({r.seeded['roles']:,} roles, {r.seeded['companies']} companies)")
     typer.echo(f"Upstream {r.upstream_sha[:9]} ({r.upstream_time.astimezone(PT):%b %d %H:%M %Z})")
@@ -61,6 +60,16 @@ def sync(fetch: bool = typer.Option(True, help="Fast-forward the fork from upstr
     ev = r.events
     typer.echo(f"Events: {ev['new']} new, {ev['closed']} closed, {ev['reopened']} reopened, {ev['changed']} changed")
     typer.echo("Companies: " + ", ".join(f"{k} {v}" for k, v in r.company_status.items()))
+    if sent:
+        typer.echo(f"Notification sent: {notify.headline(sent['total'], sent['easy'])}")
+
+
+@app.command()
+def backup() -> None:
+    """Back up the database to data/backups/ (keeps the newest 30)."""
+    from .backup import backup as run_backup
+
+    typer.echo(f"Backed up to {run_backup(load_config())}")
 
 
 @app.command()
@@ -113,17 +122,28 @@ def verify_easy(
 
 @schedule.command()
 def install() -> None:
-    """Install the LaunchAgents."""
-    _not_built(5)
+    """Install the LaunchAgents (server always on; sync, weekly verify and daily backup on a schedule)."""
+    from . import schedule as sched
+
+    for label in sched.install(load_config()):
+        typer.echo(f"Installed {label}")
+    typer.echo("The app is at http://localhost:8765")
 
 
 @schedule.command()
 def uninstall() -> None:
     """Remove the LaunchAgents."""
-    _not_built(5)
+    from . import schedule as sched
+
+    for label in sched.uninstall(load_config()) or ["(none installed)"]:
+        typer.echo(f"Removed {label}")
 
 
 @schedule.command()
 def status() -> None:
     """Show the LaunchAgents' state."""
-    _not_built(5)
+    from . import schedule as sched
+
+    for s in sched.status(load_config()):
+        typer.echo(f"{s['label']:38} loaded={s['loaded']:3} state={s['state'] or '-':12} "
+                   f"pid={s['pid'] or '-':7} last exit={s['last exit'] or '-'}")

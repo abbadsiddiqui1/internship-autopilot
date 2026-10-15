@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import applications, companies, roles
+from . import applications, companies, notify, roles, today
 from .config import PROJECT_ROOT, Config, load_config
 from .db import connect, now_iso
 from .simplify import SyncError
@@ -50,6 +50,9 @@ class SyncState:
             notify.after_sync(cfg, conn, result)
         except SyncError as e:
             self.last_error = str(e)
+            from . import notify
+
+            notify.sync_failed(cfg, str(e))
         except Exception as e:  # noqa: BLE001 - shown in the banner, also recorded in runs
             self.last_error = f"{type(e).__name__}: {e}"
         finally:
@@ -180,6 +183,33 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     def patch_company(name: str, body: CompanyPatch, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
         if not companies.update_company(conn, name, **body.model_dump(exclude_unset=True)):
             raise HTTPException(404, f"No company {name}")
+        return {"ok": True}
+
+    # --- today and settings ----------------------------------------------------------------------------
+
+    @app.get("/api/today")
+    def get_today(conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        r = cfg.raw.get("roles", {})
+        return today.digest(conn, new_days=new_days, stale_warning_weeks=int(r.get("stale_warning_weeks", 6)))
+
+    @app.post("/api/today/seen")
+    def today_seen(conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        today.mark_seen(conn)
+        return {"ok": True}
+
+    SETTINGS_ALLOWED = {notify.FILTERS_KEY}
+
+    @app.get("/api/settings/{key}")
+    def get_setting(key: str, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        if key not in SETTINGS_ALLOWED:
+            raise HTTPException(404, f"Unknown setting {key}")
+        return {"key": key, "value": notify.get_setting(conn, key)}
+
+    @app.put("/api/settings/{key}")
+    def put_setting(key: str, body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        if key not in SETTINGS_ALLOWED:
+            raise HTTPException(404, f"Unknown setting {key}")
+        notify.set_setting(conn, key, body.get("value"))
         return {"ok": True}
 
     # --- sync and status ---------------------------------------------------------------------------
