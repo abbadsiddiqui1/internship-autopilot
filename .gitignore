@@ -26,3 +26,6 @@ frontend/playwright-report/
 
 # macOS
 .DS_Store
+
+# Playwright environment
+.e2e/

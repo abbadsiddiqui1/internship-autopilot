@@ -1,4 +1,5 @@
 """Load config.yaml and resolve its paths against the project root."""
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -28,7 +29,9 @@ class Config:
         return set(self.raw["systems"]["easy_apply"])
 
 
-def load_config(path: Path = CONFIG_PATH) -> Config:
+def load_config(path: Path | None = None) -> Config:
+    """config.yaml, or the file named by INTERN_CONFIG (tests and the Playwright server use their own)."""
+    path = path or Path(os.environ.get("INTERN_CONFIG") or CONFIG_PATH).resolve()
     raw = yaml.safe_load(path.read_text())
     missing = [k for k in REQUIRED_KEYS if k not in raw]
     if missing:

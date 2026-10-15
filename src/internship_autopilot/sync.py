@@ -115,13 +115,17 @@ def apply_listings(conn: sqlite3.Connection, run_id: int, listings: list[Listing
     return Counter(e[2] for e in events)
 
 
-def run_sync(cfg: Config, conn: sqlite3.Connection, *, fetch: bool = True, now: datetime | None = None) -> SyncResult:
+Progress = Callable[[str], None]
+
+
+def run_sync(cfg: Config, conn: sqlite3.Connection, *, fetch: bool = True, now: datetime | None = None,
+             progress: Progress | None = None) -> SyncResult:
     now = now or datetime.now(UTC)
     run_id = conn.execute("INSERT INTO runs (kind, started_at, ok) VALUES ('sync', ?, 0)", (now_iso(),)).lastrowid
     assert run_id is not None
     try:
         with _lock(cfg):
-            return _sync(cfg, conn, run_id, fetch, now)
+            return _sync(cfg, conn, run_id, fetch, now, progress or (lambda _: None))
     except Exception as e:
         msg = str(e) if isinstance(e, SyncError) else f"Unexpected {type(e).__name__}: {e}"
         conn.execute("UPDATE runs SET finished_at = ?, ok = 0, notes = ? WHERE id = ?",
@@ -129,16 +133,20 @@ def run_sync(cfg: Config, conn: sqlite3.Connection, *, fetch: bool = True, now: 
         raise
 
 
-def _sync(cfg: Config, conn: sqlite3.Connection, run_id: int, fetch: bool, now: datetime) -> SyncResult:
+def _sync(cfg: Config, conn: sqlite3.Connection, run_id: int, fetch: bool, now: datetime,
+          progress: Progress) -> SyncResult:
     repo = cfg.path("simplify_repo")
     if fetch:
+        progress("Fetching upstream")
         simplify.fast_forward(repo, cfg.raw["simplify_branch"])
+    progress("Validating listings.json")
     sha, upstream_time = simplify.head(repo)
     listings = simplify.load_listings(repo)
     rules = simplify.read_rules(repo)
     simplify.check_categories(listings, rules)
     check = simplify.self_check(repo, rules, sha, listings, now)
     open_now = simplify.open_listings(listings, rules, now)
+    progress("Updating roles")
 
     seeded = None
     if not has_roles(conn) and (cfg.path("seed_dir") / ROLES_JSON).exists():

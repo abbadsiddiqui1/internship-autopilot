@@ -23,7 +23,9 @@ def _not_built(phase: int) -> None:
 @app.command()
 def serve() -> None:
     """Run the web app at http://localhost:8765."""
-    _not_built(2)
+    from .server import serve as run_server
+
+    run_server(load_config())
 
 
 def _by_system(counts: Counter[tuple[str, str]], tier: str) -> str:

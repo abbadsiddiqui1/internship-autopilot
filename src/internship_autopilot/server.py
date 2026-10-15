@@ -1,0 +1,237 @@
+"""The local web app: JSON API (SPEC §7) plus the built frontend, on 127.0.0.1 only."""
+import json
+import sqlite3
+import subprocess
+import threading
+from collections.abc import Iterator
+from datetime import UTC, datetime
+from typing import Any
+from urllib.parse import urlparse
+
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from . import applications, roles
+from .config import PROJECT_ROOT, Config, load_config
+from .db import connect, now_iso
+from .simplify import SyncError
+
+FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
+
+
+class SyncState:
+    """One background sync at a time; the app polls /api/status for progress."""
+
+    def __init__(self) -> None:
+        self.lock = threading.Lock()
+        self.running = False
+        self.step = ""
+        self.last_error: str | None = None
+
+    def start(self, cfg: Config) -> bool:
+        with self.lock:
+            if self.running:
+                return False
+            self.running, self.step, self.last_error = True, "Starting", None
+        threading.Thread(target=self._run, args=(cfg,), daemon=True).start()
+        return True
+
+    def _run(self, cfg: Config) -> None:
+        from .sync import run_sync
+
+        conn = connect(cfg.path("database"))
+        try:
+            result = run_sync(cfg, conn, progress=self._progress)
+            from . import notify
+
+            notify.after_sync(cfg, conn, result)
+        except SyncError as e:
+            self.last_error = str(e)
+        except Exception as e:  # noqa: BLE001 - shown in the banner, also recorded in runs
+            self.last_error = f"{type(e).__name__}: {e}"
+        finally:
+            conn.close()
+            with self.lock:
+                self.running, self.step = False, ""
+
+    def _progress(self, step: str) -> None:
+        self.step = step
+
+
+class RoleState(BaseModel):
+    priority: int | None = None
+    notes: str | None = None
+    skipped: bool | None = None
+
+
+def create_app(cfg: Config | None = None) -> FastAPI:
+    cfg = cfg or load_config()
+    app = FastAPI(title="Internship Autopilot", docs_url="/api/docs", openapi_url="/api/openapi.json")
+    # Only answer to localhost names (blocks DNS-rebinding pages from reaching the API).
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
+    app.state.cfg = cfg
+    app.state.sync = SyncState()
+    new_days = int(cfg.raw.get("roles", {}).get("new_badge_days", 3))
+
+    def db() -> Iterator[sqlite3.Connection]:
+        conn = connect(cfg.path("database"))
+        try:
+            yield conn
+        finally:
+            conn.close()
+
+    @app.exception_handler(applications.ApplicationError)
+    async def _app_error(_: Request, e: applications.ApplicationError) -> JSONResponse:
+        return JSONResponse({"detail": str(e)}, status_code=400)
+
+    # --- roles -----------------------------------------------------------------------------------
+
+    @app.get("/api/roles")
+    def list_roles(
+        conn: sqlite3.Connection = Depends(db),
+        tier: str | None = None,
+        category: list[str] = Query(default=[]),
+        q: str = "",
+        location: str = "",
+        remote: bool = False,
+        degree: str = "any",
+        posted_within: int | None = None,
+        sponsorship: str | None = None,
+        hide_applied: bool = False,
+        hide_skipped: bool = False,
+        only_new: bool = False,
+        view: str = "all",
+    ) -> dict[str, Any]:
+        rows = roles.all_roles(conn)
+        now = datetime.now(UTC)
+        for r in rows:
+            r["is_new"] = roles.is_new(r, now, new_days)
+        if view != "all":  # view=all returns everything; the app filters locally for instant counts
+            f = roles.Filters(tier=tier, categories=category, q=q, location=location, remote=remote, degree=degree,
+                              posted_within=posted_within, sponsorship=sponsorship, hide_applied=hide_applied,
+                              hide_skipped=hide_skipped, only_new=only_new, view=view)
+            rows = roles.filter_roles(rows, f, now, new_days)
+        return {"roles": rows, "new_badge_days": new_days,
+                "stale_warning_weeks": cfg.raw.get("roles", {}).get("stale_warning_weeks", 6)}
+
+    @app.patch("/api/roles/{role_id}/state")
+    def patch_role_state(role_id: str, body: RoleState, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        if roles.get_role(conn, role_id) is None:
+            raise HTTPException(404, f"No role {role_id}")
+        try:
+            roles.set_state(conn, role_id, **body.model_dump(exclude_unset=True))
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+        return roles.get_role(conn, role_id)
+
+    @app.post("/api/roles/{role_id}/open")
+    def open_role(role_id: str, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        role = roles.get_role(conn, role_id)
+        if role is None:
+            raise HTTPException(404, f"No role {role_id}")
+        open_url(cfg, role["url"])
+        roles.set_state(conn, role_id, opened_at=now_iso())
+        return roles.get_role(conn, role_id)
+
+    # --- applications ------------------------------------------------------------------------------
+
+    @app.get("/api/applications")
+    def list_applications(conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return {"applications": applications.list_all(conn), "stats": applications.stats(conn),
+                "stages": applications.STAGES, "side_lane": applications.SIDE_LANE}
+
+    @app.post("/api/applications", status_code=201)
+    def create_application(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return applications.create(conn, body)
+
+    @app.get("/api/applications/{app_id}")
+    def get_application(app_id: int, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        if (a := applications.get(conn, app_id)) is None:
+            raise HTTPException(404, f"No application {app_id}")
+        return a
+
+    @app.patch("/api/applications/{app_id}")
+    def patch_application(app_id: int, body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        note = body.pop("_note", None)
+        return applications.update(conn, app_id, body, note=note)
+
+    @app.delete("/api/applications/{app_id}", status_code=204)
+    def delete_application(app_id: int, conn: sqlite3.Connection = Depends(db)) -> None:
+        applications.delete(conn, app_id)
+
+    # --- sync and status ---------------------------------------------------------------------------
+
+    @app.post("/api/sync", status_code=202)
+    def start_sync() -> dict[str, Any]:
+        started = app.state.sync.start(cfg)
+        return {"started": started, "running": True}
+
+    @app.get("/api/status")
+    def status(conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return status_payload(conn, app.state.sync)
+
+    # --- frontend ----------------------------------------------------------------------------------
+
+    if (FRONTEND_DIST / "assets").exists():
+        app.mount("/assets", StaticFiles(directory=FRONTEND_DIST / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> FileResponse:
+        if path.startswith("api/"):
+            raise HTTPException(404)
+        candidate = (FRONTEND_DIST / path).resolve()
+        if path and candidate.is_file() and candidate.is_relative_to(FRONTEND_DIST.resolve()):
+            return FileResponse(candidate)
+        index = FRONTEND_DIST / "index.html"
+        if not index.exists():
+            raise HTTPException(503, "Frontend not built: run `npm run build` in frontend/")
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
+
+    return app
+
+
+def open_command(cfg: Config, url: str) -> list[str]:
+    if urlparse(url).scheme not in ("http", "https"):
+        raise HTTPException(400, f"Refusing to open non-web link {url!r}")
+    return [part.replace("{url}", url) for part in cfg.raw["open_command"]]
+
+
+def open_url(cfg: Config, url: str) -> None:
+    subprocess.Popen(open_command(cfg, url), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def status_payload(conn: sqlite3.Connection, sync: SyncState | None = None) -> dict[str, Any]:
+    last = conn.execute("SELECT * FROM runs WHERE kind = 'sync' AND finished_at IS NOT NULL ORDER BY id DESC LIMIT 1").fetchone()
+    last_ok = conn.execute("SELECT * FROM runs WHERE kind = 'sync' AND ok = 1 ORDER BY id DESC LIMIT 1").fetchone()
+    counts = dict(conn.execute("SELECT tier, COUNT(*) FROM roles WHERE is_open = 1 GROUP BY tier").fetchall())
+    error = None
+    if last is not None and not last["ok"]:
+        error = json.loads(last["notes"] or "{}").get("error", "Sync failed")
+    if sync is not None and sync.last_error:
+        error = sync.last_error
+    warnings = json.loads(last_ok["notes"] or "{}").get("warnings", []) if last_ok else []
+    return {
+        "last_sync_at": last_ok["finished_at"] if last_ok else None,
+        "last_attempt_at": last["finished_at"] if last else None,
+        "upstream_sha": last_ok["upstream_sha"] if last_ok else None,
+        "upstream_time": last_ok["upstream_time"] if last_ok else None,
+        "readme_count": last_ok["readme_count"] if last_ok else None,
+        "computed_count": last_ok["computed_count"] if last_ok else None,
+        "counts": {"easy": counts.get("Easy apply", 0), "other": counts.get("Everything else", 0)},
+        "error": error,
+        "warnings": warnings,
+        "sync_running": bool(sync and sync.running),
+        "sync_step": sync.step if sync else "",
+    }
+
+
+def serve(cfg: Config) -> None:
+    import uvicorn
+
+    server = cfg.raw["server"]
+    if server["host"] not in ("127.0.0.1", "localhost"):
+        raise SystemExit("server.host must be 127.0.0.1 (localhost only)")
+    uvicorn.run(create_app(cfg), host=server["host"], port=int(server["port"]), log_level="info")
