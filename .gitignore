@@ -5,6 +5,7 @@ sources/
 profile/
 data/*.db
 data/*.db-*
+data/*.lock
 data/backups/
 prep/
 logs/

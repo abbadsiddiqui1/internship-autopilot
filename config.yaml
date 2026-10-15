@@ -6,6 +6,10 @@ simplify_branch: dev
 easy_repo: sources/easy-application
 easy_branch: master
 
+# Seed files for first launch (SPEC §13) and curated company history (SPEC §4.2)
+seed_dir: data
+successors: data/successors.yaml
+
 database: data/autopilot.db
 backups_dir: data/backups
 backups_keep: 30

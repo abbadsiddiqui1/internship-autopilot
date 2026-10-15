@@ -1,0 +1,240 @@
+# Curated company history for the easy-application list (ported from reference/easy_xref.py).
+#
+# false_matches: old-list company -> Simplify company_name that shares its name but is a
+#   different company; those listings are not counted for the old-list company.
+# successors: old-list companies acquired, renamed or shut down since 2018. `note` is shown in
+#   the Companies tab; `simplify_names` are the Simplify company names whose Summer 2027 roles
+#   count as the successor's (empty when the successor isn't on Simplify).
+
+false_matches:
+  Seamless: Seamless.AI
+  The League: League
+  Pivotal: Pivotal Software
+successors:
+  A9:
+    note: Folded into Amazon (Amazon Search)
+    simplify_names:
+    - Amazon
+  AltSchool:
+    note: Became Altitude Learning (2019)
+    simplify_names: []
+  AppNexus:
+    note: Acquired by AT&T as Xandr (2018); Xandr acquired by Microsoft (2022)
+    simplify_names:
+    - Microsoft
+  Apptio:
+    note: Acquired by IBM (2023)
+    simplify_names:
+    - IBM
+  Bitnami:
+    note: Acquired by VMware (2019); VMware acquired by Broadcom (2023)
+    simplify_names: []
+  Clustrix:
+    note: Acquired by MariaDB (2018)
+    simplify_names: []
+  Codecademy:
+    note: Acquired by Skillsoft (2022)
+    simplify_names: []
+  Codefights:
+    note: Renamed CodeSignal
+    simplify_names: []
+  CoreOS:
+    note: Acquired by Red Hat (2018)
+    simplify_names:
+    - Red Hat
+    - IBM
+  Counsyl:
+    note: Acquired by Myriad Genetics (2018)
+    simplify_names:
+    - Myriad Genetics
+  CreditKarma:
+    note: Acquired by Intuit (2020)
+    simplify_names:
+    - Intuit
+  Edmodo:
+    note: Shut down (2022)
+    simplify_names: []
+  Elasticsearch:
+    note: Renamed Elastic
+    simplify_names: []
+  Element.ai:
+    note: Acquired by ServiceNow (2020)
+    simplify_names:
+    - ServiceNow
+  Elemental Technologies:
+    note: Acquired by Amazon Web Services (2015)
+    simplify_names:
+    - Amazon
+  Evernote:
+    note: Acquired by Bending Spoons (2023)
+    simplify_names: []
+  Facebook:
+    note: Renamed Meta (2021)
+    simplify_names:
+    - Meta
+  Fitbit:
+    note: Acquired by Google (2021)
+    simplify_names:
+    - Google
+  Hipmunk:
+    note: Shut down (2020)
+    simplify_names: []
+  HomeAway:
+    note: Now Vrbo, part of Expedia Group
+    simplify_names:
+    - Expedia Group
+  Hulu:
+    note: Owned by Disney
+    simplify_names:
+    - The Walt Disney Company
+  Infinera:
+    note: Acquired by Nokia (2025)
+    simplify_names:
+    - Nokia
+  Interactive Intelligence:
+    note: Acquired by Genesys (2016)
+    simplify_names: []
+  Jawbone:
+    note: Liquidated (2017)
+    simplify_names: []
+  Jet:
+    note: Acquired by Walmart (2016); Jet.com shut down (2020)
+    simplify_names:
+    - Walmart
+  LinkedIn:
+    note: Owned by Microsoft
+    simplify_names:
+    - Microsoft
+  Linode:
+    note: Acquired by Akamai (2022)
+    simplify_names:
+    - Akamai Technologies
+  Looker:
+    note: Acquired by Google (2020)
+    simplify_names:
+    - Google
+  Machine Zone:
+    note: Acquired by AppLovin (2020)
+    simplify_names: []
+  Marketo:
+    note: Acquired by Adobe (2018)
+    simplify_names:
+    - Adobe
+  MLab:
+    note: Acquired by MongoDB (2018)
+    simplify_names:
+    - MongoDB
+  MuleSoft:
+    note: Acquired by Salesforce (2018)
+    simplify_names:
+    - Salesforce
+  Munchery:
+    note: Shut down (2019)
+    simplify_names: []
+  Narrative Science:
+    note: Acquired by Salesforce / Tableau (2021)
+    simplify_names:
+    - Salesforce
+  Nervana Systems:
+    note: Acquired by Intel (2016)
+    simplify_names:
+    - Intel
+  Nest:
+    note: Part of Google
+    simplify_names:
+    - Google
+  Niantic:
+    note: Games sold to Scopely (2025); Niantic Spatial spun out
+    simplify_names:
+    - Niantic Spatial
+  Pandora:
+    note: Acquired by SiriusXM (2019)
+    simplify_names: []
+  Pivotal:
+    note: Acquired by VMware (2019); VMware acquired by Broadcom (2023)
+    simplify_names: []
+  Postmates:
+    note: Acquired by Uber (2020)
+    simplify_names:
+    - Uber
+  Quip:
+    note: Acquired by Salesforce (2016)
+    simplify_names:
+    - Salesforce
+  Redis-Labs:
+    note: Renamed Redis
+    simplify_names: []
+  Seamless:
+    note: Part of Grubhub
+    simplify_names: []
+  Segment:
+    note: Acquired by Twilio (2020)
+    simplify_names:
+    - Twilio
+  SendGrid:
+    note: Acquired by Twilio (2019)
+    simplify_names:
+    - Twilio
+  Shazam:
+    note: Acquired by Apple (2018)
+    simplify_names:
+    - Apple
+  Sift Science:
+    note: Renamed Sift
+    simplify_names: []
+  Slack:
+    note: Acquired by Salesforce (2021)
+    simplify_names:
+    - Salesforce
+  SmartThings:
+    note: Owned by Samsung
+    simplify_names:
+    - Samsung
+  Snapchat:
+    note: Company is Snap Inc.
+    simplify_names:
+    - Snap
+  Square:
+    note: Parent company renamed Block (2021)
+    simplify_names:
+    - Block
+  Tableau:
+    note: Acquired by Salesforce (2019)
+    simplify_names:
+    - Salesforce
+  The Climate Corporation:
+    note: Owned by Bayer (Climate FieldView)
+    simplify_names: []
+  Tumblr:
+    note: Acquired by Automattic (2019)
+    simplify_names: []
+  Twitch:
+    note: Owned by Amazon
+    simplify_names:
+    - Amazon
+  Twitter:
+    note: Rebranded as X (2023)
+    simplify_names: []
+  Venmo:
+    note: Owned by PayPal
+    simplify_names:
+    - PayPal
+  Weebly:
+    note: Acquired by Square / Block (2018)
+    simplify_names:
+    - Block
+  Zappos:
+    note: Owned by Amazon
+    simplify_names:
+    - Amazon
+  Zenefits:
+    note: Acquired by TriNet (2022)
+    simplify_names: []
+  Zynga:
+    note: Acquired by Take-Two Interactive (2022)
+    simplify_names: []
+  Bungie:
+    note: Acquired by Sony (2022)
+    simplify_names:
+    - Sony Interactive Entertainment
+    - Sony
