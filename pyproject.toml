@@ -1,0 +1,30 @@
+[project]
+name = "internship-autopilot"
+version = "0.1.0"
+description = "Private local app that collects Summer 2027 internships, puts Easy apply roles first, and tracks applications."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "anthropic>=1.15.0",
+    "fastapi>=0.143.2",
+    "httpx>=0.28.1",
+    "pyyaml>=6.0.3",
+    "selectolax>=1.0.0",
+    "typer>=0.27.3",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[project.scripts]
+intern = "internship_autopilot.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.1,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "respx>=0.23.1",
+]

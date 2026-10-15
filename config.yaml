@@ -1,0 +1,81 @@
+# Internship Autopilot settings. Paths are relative to this file's folder.
+
+# Source lists (SPEC §3). Each is its own git clone with an `upstream` remote.
+simplify_repo: sources/Summer2027-Internships
+simplify_branch: dev
+easy_repo: sources/easy-application
+easy_branch: master
+
+database: data/autopilot.db
+backups_dir: data/backups
+backups_keep: 30
+profile_dir: profile
+prep_dir: prep
+logs_dir: logs
+
+server:
+  host: 127.0.0.1   # localhost only
+  port: 8765
+
+# launchd schedule (SPEC §9.4)
+schedule:
+  sync: ["08:00", "18:00"]
+  verify_easy: { weekday: sunday, time: "09:00" }
+  backup: "03:00"
+
+# How Apply links open (SPEC §3). {url} is replaced with the link.
+open_command: ["open", "-a", "Google Chrome", "{url}"]
+
+# Polite HTTP (SPEC §2.4)
+http:
+  user_agent: "internship-autopilot/1.0 (personal job search)"
+  per_host_concurrency: 1
+  total_concurrency: 10
+  retries: 1
+  connect_timeout_s: 10
+  read_timeout_s: 20
+  max_redirects: 10
+  ats_cache_hours: 6
+
+# Application systems per section (SPEC §5). Move a system between lists to re-tier it.
+# Anything not listed (including "Company site") goes to Everything else.
+systems:
+  easy_apply:
+    - Greenhouse
+    - Lever
+    - Ashby
+    - Workable
+    - SmartRecruiters
+    - Rippling
+    - BambooHR
+    - JazzHR
+    - Jobvite
+    - Recruitee
+    - Teamtailor
+    - Breezy
+    - Pinpoint
+  everything_else:
+    - Workday
+    - Oracle Cloud
+    - iCIMS
+    - SuccessFactors
+    - Taleo
+    - Eightfold
+    - Avature
+    - Paylocity
+    - Jibe
+    - Dayforce
+    - UKG
+    - ADP
+    - Phenom
+    - BrassRing
+
+# Roles tab defaults (SPEC §6.1)
+roles:
+  new_badge_days: 3
+  stale_warning_weeks: 6
+
+# Claude API models (SPEC §10). Key comes from .env as ANTHROPIC_API_KEY.
+models:
+  draft: claude-sonnet-5-5
+  classify: claude-haiku-5-5
