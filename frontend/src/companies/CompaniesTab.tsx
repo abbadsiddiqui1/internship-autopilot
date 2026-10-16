@@ -12,6 +12,8 @@ const STATUS_TONE: Record<string, 'green' | 'blue' | 'violet' | 'amber' | 'red' 
   'Company gone': 'red',
 }
 
+type Patch = Partial<Pick<Company, 'watch' | 'notes'>> | { manual: 'works' | 'broken'; new_link?: string }
+
 export function CompaniesTab() {
   const toast = useToast()
   const [data, setData] = useState<CompaniesResponse | null>(null)
@@ -23,10 +25,15 @@ export function CompaniesTab() {
     api<CompaniesResponse>('/api/companies').then(setData).catch((e: Error) => toast(e.message, { tone: 'error' }))
   }, [toast])
 
-  const patch = async (name: string, change: Partial<Pick<Company, 'watch' | 'notes'>>) => {
-    setData((d) => d && { ...d, companies: d.companies.map((c) => (c.name === name ? { ...c, ...change } : c)) })
+  const reload = () => api<CompaniesResponse>('/api/companies').then(setData)
+  const patch = async (name: string, change: Patch) => {
+    if (!('manual' in change)) setData((d) => d && { ...d, companies: d.companies.map((c) => (c.name === name ? { ...c, ...change } : c)) })
     try {
       await api(`/api/companies/${encodeURIComponent(name)}`, { method: 'PATCH', json: change })
+      if ('manual' in change) {
+        await reload()
+        toast(`Saved your check of ${name}`)
+      }
     } catch (e) {
       toast(`Couldn't save: ${(e as Error).message}`, { tone: 'error' })
     }
@@ -73,8 +80,9 @@ export function CompaniesTab() {
   )
 }
 
-function CompanyRow({ c, onPatch }: { c: Company; onPatch: (name: string, change: Partial<Pick<Company, 'watch' | 'notes'>>) => void }) {
+function CompanyRow({ c, onPatch }: { c: Company; onPatch: (name: string, change: Patch) => void }) {
   const [editing, setEditing] = useState(false)
+  const [newLink, setNewLink] = useState('')
   const s27 = c.summer2027_open ?? 0
   return (
     <li data-testid="company-row" className="grid grid-cols-[minmax(160px,220px)_1fr_auto] gap-x-4 gap-y-1 border-t border-zinc-100 px-4 py-2.5 text-sm dark:border-zinc-900">
@@ -96,6 +104,7 @@ function CompanyRow({ c, onPatch }: { c: Company; onPatch: (name: string, change
           )}
           <Chip tone={STATUS_TONE[c.link_status] ?? 'zinc'}>{c.link_status}</Chip>
           {c.blocked && <Chip tone="amber" title={c.problem ?? ''}>Check by hand</Chip>}
+          {c.checked_by_hand && <Chip tone="green">Checked by you</Chip>}
           {c.systems.length > 0 && (
             <Chip title={c.still_easy ? `Still Easy apply: ${c.still_easy}` : undefined}>{c.systems.join(', ')}</Chip>
           )}
@@ -131,6 +140,15 @@ function CompanyRow({ c, onPatch }: { c: Company; onPatch: (name: string, change
           Checked {c.checked_at ? new Date(c.checked_at).toLocaleDateString() : '—'} · {c.checked_by}
           {c.link_note && <span className="ml-1 line-clamp-1 inline">· {c.link_note}</span>}
         </div>
+        {c.blocked && (
+          <div data-testid="manual-check" className="flex flex-wrap items-center gap-2 rounded bg-amber-50 p-2 text-xs dark:bg-amber-950">
+            <span>This site blocks automated checks. Open the link, then:</span>
+            <button type="button" className="rounded border border-emerald-600 px-2 py-0.5 text-emerald-800 dark:text-emerald-300" onClick={() => onPatch(c.name, { manual: 'works' })}>It works</button>
+            <span>or it's broken; working careers link (optional):</span>
+            <input aria-label={`New link for ${c.name}`} value={newLink} onChange={(e) => setNewLink(e.target.value)} placeholder="https://…" className={cx(inputCls, 'w-56 py-0.5 text-xs')} />
+            <button type="button" className="rounded border border-red-500 px-2 py-0.5 text-red-700 dark:text-red-300" onClick={() => onPatch(c.name, { manual: 'broken', new_link: newLink })}>Broken</button>
+          </div>
+        )}
         {editing ? (
           <textarea
             aria-label={`Notes for ${c.name}`}

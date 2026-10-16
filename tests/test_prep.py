@@ -169,3 +169,41 @@ def test_limits():
     assert prep.limits("Tell us why (max 1,500 characters)") == (1500, None)
     assert prep.limits("In 150 words or fewer") == (None, 150)
     assert prep.enforce_limit("One. Two. Three is long.", 10, None) == "One. Two."
+
+
+def test_resume_variant_follows_role_category(project, conn):
+    prof = {**PROFILE, "documents": {"resume": "profile/resume.pdf",
+                                     "resumes": {"software": "profile/resumes/software.pdf", "ai_ml": "profile/resumes/ai_ml.pdf"}},
+            "experience": [{"company": "Campus Lab", "bullets": ["Wrote C++ drivers"], "in_resumes": ["software"]},
+                           {"company": "ML Club", "bullets": ["Trained a vision model"], "in_resumes": ["ai_ml"]}]}
+    profile.save_profile(project, prof)
+    profile.save_answers(project, ANSWERS)
+    swe = {**ROLE, "category": "Software Engineering"}
+    r = run_prep(project, conn, swe, gh_posting(), FakeLLM("ok"))
+    assert by_label(r, "Resume/CV")["value"] == "Upload profile/resumes/software.pdf (Software resume)"
+    assert r["resume"]["variant"] == "software"
+    assert r["resume_bullets"] == ["Wrote C++ drivers"]  # only bullets on the software resume
+
+    ml = {**ROLE, "id": "r-ml", "category": "Data Science, AI & Machine Learning"}
+    r = run_prep(project, conn, ml, gh_posting(), FakeLLM("ok"))
+    assert by_label(r, "Resume/CV")["value"].startswith("Upload profile/resumes/ai_ml.pdf")
+    assert r["resume_bullets"] == ["Trained a vision model"]
+
+    quant = {**ROLE, "id": "r-q", "category": "Quantitative Finance"}  # no quant resume: default
+    r = run_prep(project, conn, quant, gh_posting(), FakeLLM("ok"))
+    assert by_label(r, "Resume/CV")["value"] == "Upload profile/resume.pdf (Default resume)"
+
+
+def test_application_records_resume_version(upstream, project, conn):
+    from fastapi.testclient import TestClient
+
+    from internship_autopilot.server import create_app
+    from internship_autopilot.sync import run_sync
+
+    from .conftest import NOW, listing
+
+    profile.save_profile(project, {**PROFILE, "documents": {"resumes": {"software": "profile/resumes/software.pdf"}}})
+    upstream.publish([listing("swe-role")], readme_count=1)
+    run_sync(project, conn, now=NOW)
+    app = TestClient(create_app(project)).post("/api/applications", json={"role_id": "swe-role"}).json()
+    assert app["resume_version"] == "Software resume"

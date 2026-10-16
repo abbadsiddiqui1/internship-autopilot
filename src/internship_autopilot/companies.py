@@ -158,10 +158,44 @@ def list_for_tab(conn: sqlite3.Connection, easy_systems: set[str], succ: Success
         co["ats_intern_titles"] = json.loads(co["ats_intern_titles"] or "[]")
         co["successor_names"] = succ.successors.get(co["name"], ("", []))[1]
         co["blocked"] = co["verdict"] == "BLOCKED"
+        co["checked_by_hand"] = co["checked_by"] == MANUAL
         out.append(co)
     order = {g: i for i, g in enumerate(GROUPS)}
     out.sort(key=lambda c: (order[c["group"]], not c["is_easy"], -(c["summer2027_open"] or 0), c["name"].lower()))
     return out
+
+
+MANUAL = "Checked by hand"
+
+
+def record_manual_check(conn: sqlite3.Connection, name: str, result: str, new_link: str | None, now: str) -> bool:
+    """My own check of a site that blocks automated checks (the one case verify-easy leaves to me)."""
+    co = conn.execute("SELECT * FROM companies WHERE name = ?", (name,)).fetchone()
+    if co is None:
+        return False
+    link = (new_link or "").strip() or None
+    if link and not link.startswith(("http://", "https://")):
+        raise ValueError("The new link must start with http:// or https://")
+    acquired = co["link_status"] in ("Acquired or renamed - new link", "Acquired - no careers link found")
+    if result == "works":
+        link = link or co["working_link"] or co["link_2018"]
+        status = "Works" if link == co["link_2018"] else ("Acquired or renamed - new link" if acquired else "Moved - new link")
+        verdict, note = "MANUAL_OK", "Opened by hand: the careers page works."
+    elif result == "broken":
+        if link:
+            status = "Acquired or renamed - new link" if acquired else "Moved - new link"
+            note = "Opened by hand: the old page is broken; using the link I found."
+        else:
+            status, note = "Site up, no careers page", "Opened by hand: no working careers page."
+        verdict = "MANUAL_BROKEN"
+        link = link or ""
+    else:
+        raise ValueError("result must be 'works' or 'broken'")
+    conn.execute(
+        """UPDATE companies SET link_status = ?, working_link = ?, verdict = ?, checked_by = ?, checked_at = ?,
+             link_note = ?, problem = NULL, problem_reported_at = NULL WHERE name = ?""",
+        (status, link, verdict, MANUAL, now, note, name))
+    return True
 
 
 def update_company(conn: sqlite3.Connection, name: str, watch: bool | None = None, notes: str | None = None) -> bool:

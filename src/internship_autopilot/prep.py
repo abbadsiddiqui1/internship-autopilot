@@ -363,7 +363,8 @@ def _pick(text: str, options: list[str]) -> str | None:
     return contains[0] if len(contains) == 1 else None
 
 
-def standard_answer(key: str, q: Question, prof: dict[str, Any], answers: dict[str, Any]) -> dict[str, Any]:
+def standard_answer(key: str, q: Question, prof: dict[str, Any], answers: dict[str, Any],
+                    category: str | None = None) -> dict[str, Any]:
     """Copy the exact profile value (never reworded). Returns {value, source, missing}."""
     g = profile.get
     source = key
@@ -404,6 +405,10 @@ def standard_answer(key: str, q: Question, prof: dict[str, Any], answers: dict[s
     elif key == "answers.how_heard":
         value = answers.get("how_heard") or ""
         source = "answers.how_heard"
+    elif key == "documents.resume":
+        variant, path = profile.resume_for(prof, category)
+        value = f"Upload {path} ({profile.resume_label(variant)})" if path else ""
+        source = f"documents.resumes.{variant}" if variant != "default" else "documents.resume"
     elif key.startswith("documents."):
         value = g(prof, key)
         if value:
@@ -505,7 +510,7 @@ def run_prep(cfg: Config, conn: sqlite3.Connection, role: dict[str, Any], postin
         item: dict[str, Any] = {**asdict(q)}
         key = standard_key(q)
         if key:
-            a = standard_answer(key, q, prof, answers)
+            a = standard_answer(key, q, prof, answers, role.get("category"))
             item.update(kind="standard", value=a["value"], source=a["source"], eligibility=key in ELIGIBILITY or
                         key == "eligibility.needs_sponsorship")
             if a["missing"]:
@@ -557,9 +562,11 @@ def run_prep(cfg: Config, conn: sqlite3.Connection, role: dict[str, Any], postin
         missing += NEEDS_RE.findall(text)
         out_answers.append(item)
 
+    variant, resume_path = profile.resume_for(prof, role.get("category"))
     bullets, kw_missing = [], []
     if llm and posting.description:
         pool = [b.strip() for section in ("experience", "projects") for e in prof.get(section) or []
+                if not e.get("in_resumes") or variant in e.get("in_resumes")
                 for b in (e.get("bullets") or []) if isinstance(b, str) and b.strip()]
         if pool:
             idx = llm.pick_bullets(posting.description[:8000], pool)
@@ -571,6 +578,7 @@ def run_prep(cfg: Config, conn: sqlite3.Connection, role: dict[str, Any], postin
         "role_id": role["id"], "company": role["company"], "title": role["title"], "url": role["url"],
         "source": posting.source, "note": posting.note, "regenerate_note": note,
         "created_at": now_iso(now), "model": llm.model if llm else None,
+        "resume": {"variant": variant, "label": profile.resume_label(variant), "path": resume_path},
         "facts": facts, "answers": out_answers, "resume_bullets": bullets, "missing_keywords": kw_missing,
         "missing": sorted(set(missing)), "profile_missing": profile.missing(prof, answers),
     }

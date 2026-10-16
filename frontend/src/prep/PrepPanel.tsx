@@ -40,6 +40,7 @@ interface Prep {
   resume_bullets: string[]
   missing_keywords: string[]
   missing: string[]
+  resume?: { variant: string; label: string; path: string }
 }
 
 const NEEDS = /\[NEEDS YOUR INPUT: [^\]]+\]/g
@@ -128,6 +129,11 @@ export function PrepPanel() {
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 text-sm">
         {notFound && !busy && <p>No prep yet for this role.</p>}
         {busy && <p className="text-zinc-500">Reading the form and drafting answers… this can take a minute.</p>}
+        {prep?.resume && (
+          <p data-testid="prep-resume" className="text-xs">
+            <strong>Send:</strong> {prep.resume.path ? `${prep.resume.label} (${prep.resume.path})` : `${prep.resume.label}: not uploaded yet (Profile tab)`}
+          </p>
+        )}
         {prep?.note && <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">{prep.note}</p>}
         {prep && prep.missing.length > 0 && (
           <div className="rounded border border-amber-300 bg-amber-50 p-2 text-xs dark:border-amber-800 dark:bg-amber-950">

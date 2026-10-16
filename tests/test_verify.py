@@ -169,3 +169,21 @@ def test_same_page():
     assert verify.same_page("http://www.acme.com/careers/", "https://acme.com/careers#jobs")
     assert not verify.same_page("https://www.acme.com/jobs", "https://careers.acme.com/")
     assert not verify.same_page("https://acme.com/about/jobs", "https://acme.com/about/careers")
+
+
+def test_manual_check_of_blocked_site_is_kept_by_later_runs(project, companies_db, monkeypatch):
+    from internship_autopilot import companies
+
+    conn = companies_db
+    monkeypatch.setattr("internship_autopilot.http.asyncio.sleep", lambda *_: _noop())
+    with respx.mock(assert_all_called=False) as router:
+        mock_web(router)
+        asyncio.run(verify.run_verify(project, conn, use_llm=False, now=NOW))
+    assert companies.record_manual_check(conn, "Walled", "broken", "https://careers.walled.example/", "2026-10-16T00:00:00+00:00")
+    row = conn.execute("SELECT * FROM companies WHERE name = 'Walled'").fetchone()
+    assert (row["link_status"], row["working_link"], row["problem"]) == ("Moved - new link", "https://careers.walled.example/", None)
+    with respx.mock(assert_all_called=False) as router:
+        mock_web(router)
+        asyncio.run(verify.run_verify(project, conn, use_llm=False, now=NOW + timedelta(days=8)))
+    row = conn.execute("SELECT * FROM companies WHERE name = 'Walled'").fetchone()
+    assert (row["checked_by"], row["link_status"], row["problem"]) == ("Checked by hand", "Moved - new link", None)

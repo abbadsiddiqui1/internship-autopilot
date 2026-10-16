@@ -235,6 +235,11 @@ class Verifier:
 
         if any(x.verdict == BLOCKED for x in checks):  # can't tell from here: the one case left to me
             b = next(x for x in checks if x.verdict == BLOCKED)
+            if co["checked_by"] == companies.MANUAL:  # I already checked this one by hand; keep my result
+                out.update(verdict=co["verdict"], link_status=co["link_status"], working_link=co["working_link"],
+                           checked_by=companies.MANUAL,
+                           link_note=f"{co['link_note']} (Automated check still blocked, HTTP {b.status}.)")
+                return out
             out.update(verdict=BLOCKED, link_status=co["link_status"], working_link=co["working_link"],
                        checked_by="Live HTTP check (blocked)",
                        link_note=f"{b.describe()}. The site blocks automated checks; open it by hand.",

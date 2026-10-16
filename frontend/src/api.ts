@@ -155,6 +155,7 @@ export interface Company {
   watch: boolean
   notes: string | null
   blocked: boolean
+  checked_by_hand: boolean
   problem: string | null
 }
 

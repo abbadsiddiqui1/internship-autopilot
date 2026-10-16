@@ -26,8 +26,8 @@ const SECTION_TITLES: Record<string, string> = {
   test_scores: 'Test scores',
 }
 const ITEM_FIELDS: Record<string, string[]> = {
-  experience: ['company', 'title', 'location', 'start', 'end', 'bullets'],
-  projects: ['name', 'role', 'dates', 'link', 'bullets'],
+  experience: ['company', 'title', 'location', 'start', 'end', 'bullets', 'in_resumes'],
+  projects: ['name', 'role', 'dates', 'link', 'bullets', 'in_resumes'],
 }
 const ANSWER_HELP: Record<string, string> = {
   why_company: 'What you care about in a company and why (raw notes; rewritten for each company)',
@@ -37,6 +37,14 @@ const ANSWER_HELP: Record<string, string> = {
   how_heard: 'How you usually hear about roles',
 }
 const BOOL_FIELDS = /authorized|sponsorship|age_18|relocate|onsite_ok/
+
+const VARIANTS: [string, string][] = [['software', 'Software'], ['ai_ml', 'Data / AI / ML'], ['product', 'Product'], ['quant', 'Quant'], ['hardware', 'Hardware']]
+const DOCS: [string, string][] = [
+  ['resume', 'Default resume'],
+  ...VARIANTS.map(([k, n]): [string, string] => [`resume_${k}`, `${n} resume`]),
+  ['transcript', 'Transcript'],
+  ['cover_letter', 'Cover letter'],
+]
 
 const label = (k: string) => k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())
 
@@ -103,11 +111,12 @@ export function ProfileTab() {
               <h2 className="mb-2 text-sm font-semibold">{SECTION_TITLES[k]}</h2>
               {k === 'documents' ? (
                 <div className="space-y-2 text-sm">
-                  {['resume', 'transcript', 'cover_letter'].map((d) => {
-                    const v = (prof.documents as Obj)?.[d] as string
+                  {DOCS.map(([d, name]) => {
+                    const docs = (prof.documents as Obj) ?? {}
+                    const v = (d.startsWith('resume_') ? ((docs.resumes as Obj) ?? {})[d.slice(7)] : docs[d]) as string
                     return (
                       <label key={d} className="flex items-center gap-3">
-                        <span className="w-28">{label(d)}</span>
+                        <span className="w-36">{name}</span>
                         {v ? <Chip tone="green">{v}</Chip> : <Chip>none</Chip>}
                         <input aria-label={`Upload ${d}`} type="file" accept="application/pdf" className="text-xs"
                           onChange={(e) => e.target.files?.[0] && upload(d, e.target.files[0])} />
@@ -200,9 +209,21 @@ function ItemList({ items, fields, name, onChange }: { items: Obj[]; fields: str
         <div key={i} className="rounded-lg border border-zinc-200 p-3 dark:border-zinc-800">
           <div className="grid gap-2 sm:grid-cols-2">
             {fields.map((f) => (
-              <label key={f} className={cx('flex flex-col gap-1 text-sm', f === 'bullets' && 'sm:col-span-2')}>
-                <span className="text-xs text-zinc-600 dark:text-zinc-400">{f === 'bullets' ? 'Bullets (one per line, exactly as on your resume)' : label(f)}</span>
-                {f === 'bullets' ? (
+              <label key={f} className={cx('flex flex-col gap-1 text-sm', (f === 'bullets' || f === 'in_resumes') && 'sm:col-span-2')}>
+                <span className="text-xs text-zinc-600 dark:text-zinc-400">{f === 'bullets' ? 'Bullets (one per line, exactly as on your resume)' : f === 'in_resumes' ? 'On which resumes (none checked = all)' : label(f)}</span>
+                {f === 'in_resumes' ? (
+                  <span className="flex flex-wrap gap-3 text-xs">
+                    {VARIANTS.map(([k, n]) => {
+                      const on = ((it[f] as string[]) ?? []).includes(k)
+                      return (
+                        <label key={k} className="flex items-center gap-1">
+                          <input type="checkbox" checked={on} onChange={() => set(i, f, on ? ((it[f] as string[]) ?? []).filter((x) => x !== k) : [...((it[f] as string[]) ?? []), k])} />
+                          {n}
+                        </label>
+                      )
+                    })}
+                  </span>
+                ) : f === 'bullets' ? (
                   <textarea rows={4} value={((it[f] as string[]) ?? []).join('\n')} onChange={(e) => set(i, f, e.target.value.split('\n'))} className={inputCls} />
                 ) : (
                   <input value={(it[f] as string) ?? ''} onChange={(e) => set(i, f, e.target.value)} className={inputCls} />
@@ -213,7 +234,7 @@ function ItemList({ items, fields, name, onChange }: { items: Obj[]; fields: str
           <button type="button" className={cx(btnCls, 'mt-2')} onClick={() => onChange(items.filter((_, j) => j !== i))}>Remove</button>
         </div>
       ))}
-      <button type="button" className={btnCls} onClick={() => onChange([...items, Object.fromEntries(fields.map((f) => [f, f === 'bullets' ? [] : '']))])}>
+      <button type="button" className={btnCls} onClick={() => onChange([...items, Object.fromEntries(fields.map((f) => [f, f === 'bullets' || f === 'in_resumes' ? [] : '']))])}>
         Add {name === 'experience' ? 'experience' : 'project'}
       </button>
     </div>

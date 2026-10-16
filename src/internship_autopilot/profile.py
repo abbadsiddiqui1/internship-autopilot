@@ -19,10 +19,13 @@ PROFILE_TEMPLATE: dict[str, Any] = {
                     "us_person_status": "",  # US Citizen | Lawful Permanent Resident | Protected Person | None
                     "age_18_or_over": None, "willing_to_relocate": None,
                     "onsite_ok": None, "available_terms": [], "available_from": "", "available_to": ""},
-    "documents": {"resume": "", "transcript": "", "cover_letter": ""},
+    # resume = the default; resumes = one per role category (prep picks the matching one)
+    "documents": {"resume": "", "resumes": {"software": "", "ai_ml": "", "product": "", "quant": "", "hardware": ""},
+                  "transcript": "", "cover_letter": ""},
     "current_company": "",
-    "experience": [],  # each: {company, title, location, start, end, bullets: [...]}
-    "projects": [],  # each: {name, role, dates, link, bullets: [...]}
+    # in_resumes: which resume variants list this entry (empty = all); prep picks bullets from the chosen one
+    "experience": [],  # each: {company, title, location, start, end, bullets: [...], in_resumes: [...]}
+    "projects": [],  # each: {name, role, dates, link, bullets: [...], in_resumes: [...]}
     "skills": {"languages": [], "frameworks": [], "tools": []},
     "preferences": {"role_ranking": [], "tech_interests": [], "top_languages": []},
     # Voluntary self-identification. Leave blank for "Decline to answer".
@@ -54,7 +57,7 @@ CHECKLIST: list[tuple[str, str]] = [
     ("eligibility.age_18_or_over", "18 or older"),
     ("eligibility.us_person_status", "U.S. person status (export-control questions)"), ("eligibility.willing_to_relocate", "Willing to relocate"),
     ("eligibility.onsite_ok", "OK working on-site"), ("eligibility.available_terms", "Available terms"),
-    ("documents.resume", "Resume PDF"), ("documents.transcript", "Unofficial transcript PDF"),
+    ("documents.resume", "Resume PDF (default)"), ("documents.transcript", "Unofficial transcript PDF"),
     ("experience", "Experience (same facts as the resume)"), ("projects", "Projects"),
 ]
 ANSWER_CHECKLIST = [("why_company", "What I care about in a company"), ("not_on_resume", "Something not on my resume"),
@@ -121,21 +124,46 @@ def missing(profile: dict[str, Any], answers: dict[str, Any]) -> list[dict[str, 
     return out
 
 
+RESUME_VARIANTS = {"software": "Software", "ai_ml": "Data / AI / ML", "product": "Product", "quant": "Quant",
+                   "hardware": "Hardware"}
+CATEGORY_RESUME = {"Software Engineering": "software", "Data Science, AI & Machine Learning": "ai_ml",
+                   "Product Management": "product", "Quantitative Finance": "quant", "Hardware Engineering": "hardware"}
+
+
+def resume_for(prof: dict[str, Any], category: str | None) -> tuple[str, str]:
+    """(variant, path) of the resume to send for a role category; falls back to the default resume."""
+    variant = CATEGORY_RESUME.get(category or "", "")
+    path = (get(prof, "documents.resumes") or {}).get(variant) if variant else ""
+    if path:
+        return variant, path
+    return "default", get(prof, "documents.resume") or ""
+
+
+def resume_label(variant: str) -> str:
+    return RESUME_VARIANTS.get(variant, "Default") + " resume"
+
+
 def save_upload(cfg: Config, kind: str, content: bytes) -> str:
-    if kind not in ("resume", "transcript", "cover_letter"):
+    variant = kind.removeprefix("resume_") if kind.startswith("resume_") else None
+    if variant is not None and variant not in RESUME_VARIANTS:
+        raise ValueError(f"Unknown resume variant {variant}")
+    if variant is None and kind not in ("resume", "transcript", "cover_letter"):
         raise ValueError(f"Unknown document {kind}")
     if not content.startswith(b"%PDF"):
         raise ValueError("Please upload a PDF")
     if len(content) > 15_000_000:
         raise ValueError("PDF is larger than 15 MB")
-    rel = f"{kind}.pdf"
+    rel = f"resumes/{variant}.pdf" if variant else f"{kind}.pdf"
     p = _path(cfg, rel)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_bytes(content)
     prof = load_profile(cfg)
-    prof["documents"][kind] = f"profile/{rel}"
+    if variant:
+        prof["documents"]["resumes"][variant] = f"profile/{rel}"
+    else:
+        prof["documents"][kind] = f"profile/{rel}"
     save_profile(cfg, prof)
-    return prof["documents"][kind]
+    return f"profile/{rel}"
 
 
 def as_text(profile: dict[str, Any]) -> str:

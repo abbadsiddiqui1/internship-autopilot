@@ -68,6 +68,8 @@ class SyncState:
 class CompanyPatch(BaseModel):
     watch: bool | None = None
     notes: str | None = None
+    manual: str | None = None  # "works" | "broken": my own check of a blocked site
+    new_link: str | None = None
 
 
 class RoleState(BaseModel):
@@ -154,7 +156,13 @@ def create_app(cfg: Config | None = None) -> FastAPI:
 
     @app.post("/api/applications", status_code=201)
     def create_application(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
-        return applications.create(conn, body)
+        prof = profile_mod.load_profile(cfg)
+
+        def pick(category: str | None) -> str | None:
+            variant, path = profile_mod.resume_for(prof, category)
+            return profile_mod.resume_label(variant) if path else None
+
+        return applications.create(conn, body, resume_picker=pick)
 
     @app.get("/api/applications/{app_id}")
     def get_application(app_id: int, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
@@ -182,7 +190,16 @@ def create_app(cfg: Config | None = None) -> FastAPI:
 
     @app.patch("/api/companies/{name}")
     def patch_company(name: str, body: CompanyPatch, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
-        if not companies.update_company(conn, name, **body.model_dump(exclude_unset=True)):
+        change = body.model_dump(exclude_unset=True)
+        manual, new_link = change.pop("manual", None), change.pop("new_link", None)
+        if manual:
+            try:
+                ok = companies.record_manual_check(conn, name, manual, new_link, now_iso())
+            except ValueError as e:
+                raise HTTPException(400, str(e)) from e
+            if not ok:
+                raise HTTPException(404, f"No company {name}")
+        if not companies.update_company(conn, name, **change):
             raise HTTPException(404, f"No company {name}")
         return {"ok": True}
 
