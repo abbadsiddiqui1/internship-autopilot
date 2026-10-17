@@ -3,6 +3,7 @@ reproduce the repo's own README filter (SPEC §4.1). Everything that doesn't mat
 import json
 import re
 import subprocess
+import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -10,6 +11,7 @@ from typing import Any
 
 LISTINGS_PATH = ".github/scripts/listings.json"
 README_COMMIT_PREFIX = "Updating READMEs"
+FETCH_RETRY_SECONDS = 30
 TERM = "Summer 2027"
 
 # The 15 keys every listing has, with their JSON types (SPEC §4.1).
@@ -83,7 +85,11 @@ def fast_forward(repo: Path, branch: str) -> None:
     current = git(repo, "symbolic-ref", "--short", "HEAD").strip()
     if current != branch:
         raise SyncError(f"{repo} is on branch {current!r}, expected {branch!r}")
-    git(repo, "fetch", "--quiet", "upstream", branch)
+    try:
+        git(repo, "fetch", "--quiet", "upstream", branch)
+    except SyncError:
+        time.sleep(FETCH_RETRY_SECONDS)  # one retry with backoff (SPEC §2.4): networks drop connections
+        git(repo, "fetch", "--quiet", "upstream", branch)
     try:
         git(repo, "merge", "--ff-only", "--quiet", f"upstream/{branch}")
     except SyncError as e:

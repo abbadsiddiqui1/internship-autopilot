@@ -152,3 +152,22 @@ def test_rules_read_from_real_upstream():
     assert "https://simplify.jobs/c/jerry" in rules.blocked
     assert (rules.stale_months_simplify, rules.stale_months_other) == (2, 2)
     assert rules.category_map["AI/ML/Data"] == "Data Science, AI & Machine Learning"
+
+
+def test_fetch_is_retried_once(upstream, project, conn, monkeypatch):
+    from internship_autopilot import simplify
+
+    real_git, calls = simplify.git, []
+
+    def flaky(repo, *args):
+        if args[:1] == ("fetch",):
+            calls.append(args)
+            if len(calls) == 1:
+                raise SyncError("git fetch failed: RPC failed; curl 56 Recv failure: Connection reset by peer")
+        return real_git(repo, *args)
+
+    monkeypatch.setattr(simplify, "git", flaky)
+    monkeypatch.setattr(simplify, "FETCH_RETRY_SECONDS", 0)
+    upstream.publish([listing("a")], readme_count=1)
+    assert run_sync(project, conn, now=NOW).computed_count == 1
+    assert len(calls) == 2
