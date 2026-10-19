@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Autopilot Fill setup</title>
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body class="setup">
+  <main>
+    <h1>Autopilot Fill</h1>
+    <p>Connects to Internship Autopilot on this Mac and fills application forms from your profile and prep.
+      It never clicks Submit or Next, never enters passwords and never touches CAPTCHAs: you review and submit.</p>
+    <ol>
+      <li>Open the app (<code>http://127.0.0.1:8765</code>) → <strong>Profile</strong> tab → <strong>Show pairing code</strong>.</li>
+      <li>Enter the code here.</li>
+    </ol>
+    <form id="pair">
+      <label>Pairing code <input id="code" autocomplete="off" placeholder="ABCD-EFGH" required /></label>
+      <details><summary>App address</summary><input id="app" value="http://127.0.0.1:8765" /></details>
+      <button type="submit">Pair</button>
+    </form>
+    <p id="result" role="status"></p>
+  </main>
+  <script src="setup.js"></script>
+</body>
+</html>

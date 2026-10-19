@@ -38,6 +38,29 @@ your profile, your saved answers and the posting/company facts; anything missing
 `[NEEDS YOUR INPUT: ...]`. Eligibility answers (work authorization, sponsorship, GPA, graduation
 date, age, U.S.-person status) are always copied, never drafted.
 
+## Autopilot Fill: the Chrome extension (SPEC §15)
+
+Fills Greenhouse and Lever application forms (hosted or embedded on company sites) from your profile
+and prep. It never clicks Submit, Next or any other button, never touches passwords, verification codes
+or CAPTCHAs, and never overwrites anything you typed. When you submit and the confirmation page appears,
+it logs the application with the answers you sent.
+
+```sh
+(cd extension && npm install && npm run build)
+```
+
+1. Chrome → `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick `extension/dist`.
+2. Pin it. Its setup page opens; in the app go to **Profile → Show pairing code** and enter the code.
+3. Press **Apply** in the app. The form fills in as the page loads: green = copied from your profile,
+   amber = check it (drafts, picks from the site's own lists), red = needs you. Click the extension
+   icon for the side panel.
+
+Attaching a file is the same as picking it yourself, so Greenhouse and Lever upload the resume to their
+own servers straight away (Lever also reads it to pre-fill fields; the extension then corrects them).
+
+The local API now needs a token: the app's page gets it as a cookie, the extension by pairing. If an
+old tab shows "Not authorized", reload it.
+
 ## Add it to the Dock (opens like a Mac app)
 
 1. Open **http://localhost:8765** in Safari.
@@ -71,6 +94,7 @@ sync at 08:00 and 18:00, verify-easy Sundays at 09:00, backup daily at 03:00. Ti
 uv run pytest                                  # backend (fixtures; no network)
 cd frontend && npm test                        # filter logic (Vitest)
 cd frontend && npm run e2e                     # Playwright UI tests on a throwaway .e2e/ database
+cd extension && npm test && npm run e2e        # extension: unit tests, then real saved forms replayed offline
 ```
 
 Playwright's Chromium is installed inside `node_modules`

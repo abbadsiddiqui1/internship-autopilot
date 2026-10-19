@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('companies are grouped, Watch persists, and roles link jumps to the Roles tab', async ({ page, request }) => {
+test('companies are grouped, Watch persists, and roles link jumps to the Roles tab', async ({ page }) => {
   await page.goto('/#companies')
   const hiring = page.getByRole('region', { name: 'Hiring interns now' })
   await expect(hiring.getByTestId('company-row').first()).toBeVisible()
@@ -11,7 +11,7 @@ test('companies are grouped, Watch persists, and roles link jumps to the Roles t
   const name = (await first.locator('div.font-medium').first().textContent())!.replace(/Easy$/, '').trim()
   await first.getByRole('button', { name: 'Watch' }).click()
   await expect(first.getByRole('button', { name: 'Watching' })).toBeVisible()
-  const cos = (await (await request.get('/api/companies')).json()).companies
+  const cos = (await (await page.request.get('/api/companies')).json()).companies
   expect(cos.find((c: { name: string }) => c.name === name).watch).toBe(true)
 
   await first.getByRole('button', { name: /open Summer 2027 role/ }).click()

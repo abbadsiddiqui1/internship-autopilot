@@ -1,0 +1,108 @@
+// Side panel: what the extension did on the current tab, the fields that need me, the drafts to review,
+// and which role this page is. Reads the per-tab state the content script publishes.
+import type { FieldPlan, Plan } from './core'
+
+interface TabState {
+  roleId: string | null
+  role: Plan['role']
+  how: string | null
+  candidates: { id: string; company: string; title: string }[]
+  plan: FieldPlan[]
+  prep_state: Plan['prep_state']
+  prep_error?: string | null
+  resume?: Plan['resume']
+  drafts: Plan['drafts']
+  summary: string
+  error?: string
+  submitted?: boolean
+  url: string
+}
+
+const root = document.getElementById('root')!
+let tabId: number | null = null
+
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+
+async function activeTab(): Promise<number | null> {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  return tab?.id ?? null
+}
+
+async function render() {
+  tabId = await activeTab()
+  const status = await chrome.runtime.sendMessage({ type: 'status' })
+  if (!status.paired) {
+    root.innerHTML = `<h1>Autopilot Fill</h1><p class="warn">${esc(status.error ?? 'Not paired with the app yet.')}</p>
+      <p><a href="setup.html" target="_blank">Open setup</a></p>`
+    return
+  }
+  const st = tabId == null ? undefined : ((await chrome.storage.session.get(`tab:${tabId}`))[`tab:${tabId}`] as TabState | undefined)
+  if (!st) {
+    root.innerHTML = `<h1>Autopilot Fill</h1><p class="muted">Open a Greenhouse or Lever application (Apply in the app opens it). Fields fill in as the page loads.</p>
+      <button id="open-app">Open the app</button>`
+    document.getElementById('open-app')!.onclick = () => chrome.runtime.sendMessage({ type: 'open-app' })
+    return
+  }
+  const need = st.plan.filter((p) => p.status === 'needs_input')
+  const review = st.plan.filter((p) => p.status === 'review')
+  const pending = st.plan.filter((p) => p.status === 'pending')
+  const role = st.role ? `${esc(st.role.company)} · ${esc(st.role.title)}` : 'Not matched to a role in the app'
+  const others = st.candidates.filter((c) => c.id !== st.roleId)
+  root.innerHTML = `
+    <h1>${role}</h1>
+    ${st.how === 'recent' ? `<p class="small muted">Matched to the role you opened most recently.</p>` : ''}
+    ${others.length ? `<div class="row small"><label>Wrong role? <select id="role"><option value="">Choose…</option>${others.map((c) => `<option value="${esc(c.id)}">${esc(c.company)} · ${esc(c.title)}</option>`).join('')}</select></label></div>` : ''}
+    ${st.submitted ? `<p class="banner">Logged as Applied in the app ✓</p>` : ''}
+    ${st.error ? `<p class="warn">${esc(st.error)}</p>` : ''}
+    <p><strong>${esc(st.summary)}</strong>${st.resume?.path ? `<br><span class="small muted">Resume: ${esc(st.resume.label)}</span>` : ''}</p>
+    <p class="small muted">Nothing is submitted for you. Review every field, then click the form's own Submit.</p>
+    ${st.prep_state === 'running' ? `<p class="small muted">Drafting answers in the app…</p>` : ''}
+    ${st.prep_error ? `<p class="warn small">Prep failed: ${esc(st.prep_error)}</p>` : ''}
+    <div class="row"><button id="refill">Fill again</button><button id="open-app">Open the app</button></div>
+    ${section('Needs you', need)}
+    ${section('Check these', review, true)}
+    ${section('Drafting', pending)}
+    ${drafts(st)}
+  `
+  document.getElementById('refill')!.onclick = () => tabId != null && chrome.tabs.sendMessage(tabId, { type: 'refill' })
+  document.getElementById('open-app')!.onclick = () => chrome.runtime.sendMessage({ type: 'open-app' })
+  document.getElementById('role')?.addEventListener('change', (e) => {
+    const id = (e.target as HTMLSelectElement).value
+    if (id && tabId != null) chrome.tabs.sendMessage(tabId, { type: 'refill', role_id: id })
+  })
+  root.querySelectorAll<HTMLElement>('[data-key]').forEach((el) => {
+    el.onclick = () => tabId != null && chrome.tabs.sendMessage(tabId, { type: 'reveal', key: el.dataset.key })
+  })
+  root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+    b.onclick = () => navigator.clipboard.writeText(b.dataset.copy ?? '').then(() => (b.textContent = 'Copied'))
+  })
+}
+
+function section(title: string, items: FieldPlan[], showValue = false) {
+  if (!items.length) return ''
+  return `<h2>${title} (${items.length})</h2><ul>${items
+    .map(
+      (p) => `<li><span class="dot ${p.status}"></span><a href="#" data-key="${esc(p.key)}">${esc(p.label)}</a>${p.eligibility ? ' <span class="small muted">eligibility</span>' : ''}
+        ${p.note ? `<div class="small muted">${esc(p.note)}</div>` : ''}
+        ${showValue && p.value ? `<div class="draft small">${esc(p.value)}</div>` : ''}
+        ${p.draft ? `<div class="draft small">${esc(p.draft)}</div>` : ''}</li>`,
+    )
+    .join('')}</ul>`
+}
+
+function drafts(st: TabState) {
+  const skipped = st.plan.filter((p) => p.status === 'skip' && p.draft)
+  if (!skipped.length) return ''
+  return `<h2>Drafts for optional questions</h2><ul>${skipped
+    .map((p) => `<li>${esc(p.label)}<div class="draft small">${esc(p.draft)}</div><button data-copy="${esc(p.draft)}">Copy</button></li>`)
+    .join('')}</ul>`
+}
+
+chrome.storage.session.onChanged.addListener((changes) => {
+  if (tabId != null && changes[`tab:${tabId}`]) void render()
+})
+chrome.tabs.onActivated.addListener(() => void render())
+chrome.tabs.onUpdated.addListener((id, info) => {
+  if (id === tabId && info.status === 'complete') void render()
+})
+void render()

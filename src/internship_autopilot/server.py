@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import applications, companies, notify, prep, roles, today
+from . import applications, auth, companies, ext, notify, prep, roles, today
 from . import profile as profile_mod
 from .config import PROJECT_ROOT, Config, load_config
 from .db import connect, now_iso
@@ -82,9 +82,11 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     cfg = cfg or load_config()
     app = FastAPI(title="Internship Autopilot", docs_url="/api/docs", openapi_url="/api/openapi.json")
     # Only answer to localhost names (blocks DNS-rebinding pages from reaching the API).
+    auth.install(app, cfg)  # token + origin check on every /api/* request (SPEC §15.2)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"])
     app.state.cfg = cfg
     app.state.sync = SyncState()
+    app.state.prep_jobs = ext.PrepJobs(cfg)
     new_days = int(cfg.raw.get("roles", {}).get("new_badge_days", 3))
 
     def db() -> Iterator[sqlite3.Connection]:
@@ -168,7 +170,7 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     def get_application(app_id: int, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
         if (a := applications.get(conn, app_id)) is None:
             raise HTTPException(404, f"No application {app_id}")
-        return a
+        return {**a, "answers": ext.submitted_answers(conn, app_id)}  # what the extension saw me submit
 
     @app.patch("/api/applications/{app_id}")
     def patch_application(app_id: int, body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
@@ -261,6 +263,53 @@ def create_app(cfg: Config | None = None) -> FastAPI:
             raise HTTPException(404, f"No role {role_id}")
         model = llm.ClaudePrep(cfg) if llm.available(cfg) else None
         return asyncio.run(prep.prepare(cfg, conn, role, model, note=(body or {}).get("note", "")))
+
+    # --- Autopilot Fill extension (SPEC §15.3) ------------------------------------------------------------
+
+    @app.get("/api/ext/pairing-code")
+    def pairing_code() -> dict[str, Any]:
+        return {"code": app.state.pairing.new_code(), "minutes": auth.PAIR_CODE_MINUTES,
+                "extension_id": cfg.raw.get("extension", {}).get("id")}
+
+    @app.post("/api/ext/pair")
+    def pair(body: dict[str, Any]) -> dict[str, Any]:
+        if not app.state.pairing.redeem(str(body.get("code") or "")):
+            raise HTTPException(403, "That code is wrong or expired: get a new one in the app's Profile tab")
+        return {"token": app.state.token}
+
+    @app.get("/api/ext/status")
+    def ext_status() -> dict[str, Any]:
+        return {"ok": True, "app": "Internship Autopilot"}
+
+    @app.get("/api/ext/match")
+    def ext_match(url: str, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return ext.match_role(conn, url)
+
+    @app.post("/api/ext/plan")
+    def ext_plan(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        role = roles.get_role(conn, body["role_id"]) if body.get("role_id") else None
+        if body.get("role_id") and role is None:
+            raise HTTPException(404, f"No role {body['role_id']}")
+        return ext.plan(cfg, conn, role, body.get("fields") or [], app.state.prep_jobs)
+
+    @app.get("/api/ext/file/{kind}")
+    def ext_file(kind: str, role_id: str | None = None, conn: sqlite3.Connection = Depends(db)) -> FileResponse:
+        role = roles.get_role(conn, role_id) if role_id else None
+        path = ext.document_for(cfg, kind, role.get("category") if role else None)
+        if path is None:
+            raise HTTPException(404, f"No {kind} in your profile")
+        prof = profile_mod.load_profile(cfg)
+        who = " ".join(x for x in (profile_mod.get(prof, "contact.first_name"), profile_mod.get(prof, "contact.last_name")) if x)
+        filename = f"{who} {'Resume' if kind == 'resume' else kind.replace('_', ' ').title()}.pdf".strip()
+        return FileResponse(path, media_type="application/pdf", filename=filename)
+
+    @app.post("/api/ext/submitted")
+    def ext_submitted(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        try:
+            return ext.record_submitted(cfg, conn, str(body.get("role_id") or ""), body.get("values") or [],
+                                        str(body.get("url") or ""))
+        except ValueError as e:
+            raise HTTPException(404, str(e)) from e
 
     # --- today and settings ----------------------------------------------------------------------------
 

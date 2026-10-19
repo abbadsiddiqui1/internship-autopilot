@@ -249,7 +249,8 @@ async def about_page(http: PoliteClient, conn: sqlite3.Connection, role: dict[st
 # --- standard and eligibility answers (copied, never drafted) ------------------------------------------
 
 ELIGIBILITY = {"eligibility.authorized_to_work_us", "eligibility.needs_sponsorship", "eligibility.age_18_or_over",
-               "eligibility.us_person_status", "education.gpa", "education.graduation"}
+               "eligibility.us_person_status", "education.gpa", "education.graduation",
+               "education.graduation_month", "education.graduation_year"}
 
 STANDARD_RULES: list[tuple[str, str]] = [
     (r"\b(hispanic|latino|latinx)\b", "eeo.hispanic_latino"),
@@ -257,13 +258,14 @@ STANDARD_RULES: list[tuple[str, str]] = [
     (r"\b(gender|sex)\b", "eeo.gender"),
     (r"veteran", "eeo.veteran"),
     (r"disabilit", "eeo.disability"),
+    (r"sexual orientation|transgender", "eeo.other"),
     (r"u\.?\s?s\.? persons?\b|export control|\bitar\b|\bear\b|deemed export", "eligibility.us_person_status"),
     (r"sponsor", "eligibility.needs_sponsorship"),
     (r"authori[sz]ed to work|legally (authorized|eligible|permitted)|work authori|eligible to work", "eligibility.authorized_to_work_us"),
     (r"\b18\b|years of age|your age|over the age", "eligibility.age_18_or_over"),
     (r"^location$|current location|address|where are you (located|based)|\bcity\b", "location"),
     (r"relocat", "eligibility.willing_to_relocate"),
-    (r"on-?site|in[- ]person|in the office|days\s*/\s*week|hybrid", "eligibility.onsite_ok"),
+    (r"on-?site|in[- ]person|in[- ](the|our)?\s*office|days\s*(/|per|a|each)\s*week|hybrid|\bour \w[\w ]* office", "eligibility.onsite_ok"),
     (r"preferred (first )?name", "contact.preferred_name"),
     (r"first name", "contact.first_name"),
     (r"last name|surname|family name", "contact.last_name"),
@@ -301,8 +303,8 @@ def standard_key(q: Question) -> str | None:
     text = q.label.lower().strip()
     for pattern, key in STANDARD_RULES:
         if re.search(pattern, text):
-            if key == "eligibility.availability" and q.type == "textarea":
-                return None  # "tell us about your availability" style essays are drafted
+            if key == "eligibility.availability" and (q.type == "textarea" or re.match(r"how (many|long)|are you", text)):
+                return None  # essays, "how many months…" and yes/no availability questions aren't a list of terms
             return key
     if q.section == "eeo":
         return "eeo.other"
@@ -345,22 +347,94 @@ def _pick_gpa(gpa: str, options: list[str]) -> str | None:
     return None
 
 
+MONTH_ABBR = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
+def _month_no(word: str) -> int | None:
+    w = word.lower()[:3]
+    return MONTH_ABBR.index(w) + 1 if w in MONTH_ABBR else None
+
+
+def _in_range_option(month: int, year: int, o: str) -> bool:
+    """'May - Aug 2028', 'Jan 2029 or later', '2029 or later', 'Before May 2027'."""
+    low = o.lower()
+    if m := re.search(r"([a-z]{3,})\.?\s*[-–]\s*([a-z]{3,})\.?\s*(\d{4})", low):
+        a, b = _month_no(m.group(1)), _month_no(m.group(2))
+        return bool(a and b) and int(m.group(3)) == year and a <= month <= b
+    if m := re.search(r"(?:([a-z]{3,})\.?\s+)?(\d{4})\s*(?:or|and)\s*(?:later|after)", low):
+        start = (int(m.group(2)), (_month_no(m.group(1)) or 1) if m.group(1) else 1)
+        return (year, month) >= start
+    if m := re.search(r"before\s+(?:([a-z]{3,})\.?\s+)?(\d{4})", low):
+        end = (int(m.group(2)), (_month_no(m.group(1)) or 1) if m.group(1) else 1)
+        return (year, month) < end
+    return False
+
+
 def _pick_graduation(month: str, year: str, options: list[str]) -> str | None:
     m = str(month).strip().lower()
-    for candidate in (f"{month} {year}", f"{SEASONS.get(m, '')} {year}", str(year)):
+    for candidate in (f"{month} {year}", f"{SEASONS.get(m, '')} {year}"):
         hit = _pick(candidate.strip(), options) if candidate.strip() else None
         if hit:
             return hit
-    return None
+    month_no, year_no = _month_no(m) if m else None, int(year) if str(year).isdigit() else None
+    if month_no and year_no:
+        ranged = [o for o in options if _in_range_option(month_no, year_no, o)]
+        if len(ranged) == 1:
+            return ranged[0]
+    return _pick(str(year), options)
+
+
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+
+
+def month_name(value: Any) -> str:
+    """'05', '5', 'may' or 'May' -> 'May' (forms want month names; the profile may hold numbers)."""
+    v = str(value or "").strip()
+    if v.isdigit() and 1 <= int(v) <= 12:
+        return MONTHS[int(v) - 1]
+    return next((m for m in MONTHS if v and m.lower().startswith(v.lower()[:3])), v)
+
+
+def degree_family(value: str) -> str:
+    v = value.lower().replace(".", "")
+    for pattern, family in ((r"\bbachelor|^b ?(s|a|eng|sc)\b", "Bachelor"), (r"\bmaster|^m ?(s|a|eng|sc|ba)\b", "Master"),
+                            (r"\bph ?d|doctor", "Doctor"), (r"\bassociate", "Associate"), (r"high school", "High School")):
+        if re.search(pattern, v):
+            return family
+    return ""
+
+
+def pick_degree(value: str, options: list[str]) -> str | None:
+    """'Bachelor of Science' -> "Bachelor's Degree" / 'Bachelor of Science (BS)' when that's the form's option."""
+    exact = _pick(value, options)
+    if exact:
+        return exact
+    family = degree_family(value)
+    hits = [o for o in options if family and family.lower() in o.lower()]
+    if len(hits) > 1:  # "Bachelor of Arts" vs "Bachelor of Science": use the subject words too
+        subject = [w for w in re.findall(r"[a-z]+", value.lower()) if w not in ("of", "bachelor", "bachelors", "degree")]
+        narrowed = [o for o in hits if subject and all(w in o.lower() for w in subject)]
+        hits = narrowed or [o for o in hits if re.search(r"(?i)degree$|^bachelor'?s$", o.strip())] or hits
+    return hits[0] if len(hits) == 1 else None
+
+
+def _option_core(o: str) -> str:
+    """'United States +1' -> 'united states'; '(Optional)' style suffixes dropped."""
+    return re.sub(r"\s*(\+\d[\d-]*|\([^)]*\))\s*$", "", o.lower()).strip()
 
 
 def _pick(text: str, options: list[str]) -> str | None:
     t = text.lower().strip()
-    exact = [o for o in options if o.lower().strip() == t]
-    if exact:
-        return exact[0]
-    contains = [o for o in options if t and (t in o.lower() or o.lower() in t)]
-    return contains[0] if len(contains) == 1 else None
+    if not t:
+        return None
+    for test in (lambda o: o.lower().strip() == t, lambda o: _option_core(o) == t,
+                 lambda o: re.match(rf"{re.escape(t)}\b", o.lower().strip()) is not None,
+                 lambda o: t in o.lower() or o.lower() in t):
+        hits = list(dict.fromkeys(o for o in options if test(o)))
+        if hits:  # strictest test that matches wins; two different matches is ambiguous, never a guess
+            return hits[0] if len(hits) == 1 else None
+    return None
 
 
 def standard_answer(key: str, q: Question, prof: dict[str, Any], answers: dict[str, Any],
@@ -376,7 +450,7 @@ def standard_answer(key: str, q: Question, prof: dict[str, Any], answers: dict[s
         value = ", ".join(x for x in (g(prof, "contact.city"), g(prof, "contact.state")) if x)
         source = "contact.city + contact.state"
     elif key == "education.graduation":
-        m, y = g(prof, "education.graduation_month"), g(prof, "education.graduation_year")
+        m, y = month_name(g(prof, "education.graduation_month")), g(prof, "education.graduation_year")
         value = f"{m} {y}".strip() if y else ""
         source = "education.graduation_month + education.graduation_year"
     elif key == "education.gpa":
@@ -433,11 +507,13 @@ def standard_answer(key: str, q: Question, prof: dict[str, Any], answers: dict[s
         if key == "education.gpa":
             picked = _pick_gpa(str(value), q.options)
         elif key == "education.graduation":
-            picked = _pick_graduation(g(prof, "education.graduation_month"), g(prof, "education.graduation_year"), q.options)
+            picked = _pick_graduation(month_name(g(prof, "education.graduation_month")), g(prof, "education.graduation_year"), q.options)
         elif key == "eligibility.us_person_status" and yes_no:
             picked = _yes_no(str(value).strip().lower() not in ("none", "no"), q.options)
         elif isinstance(value, bool):
             picked = _yes_no(value, q.options)
+        elif key == "education.degree":
+            picked = pick_degree(str(value), q.options)
         else:
             picked = _pick(str(value), q.options)
         if picked is None:

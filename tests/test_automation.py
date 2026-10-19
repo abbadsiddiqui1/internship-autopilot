@@ -4,15 +4,13 @@ import sys
 from datetime import datetime, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
 
 from internship_autopilot import notify, schedule, today
 from internship_autopilot.backup import backup
-from internship_autopilot.server import create_app
 from internship_autopilot.simplify import SyncError
 from internship_autopilot.sync import run_sync
 
-from .conftest import NOW, listing
+from .conftest import NOW, api_client, listing
 
 RECORDER = "import json, sys; open(sys.argv[1], 'a').write(json.dumps(sys.argv[2:]) + '\\n')"
 
@@ -46,7 +44,7 @@ def test_forced_sync_with_new_roles_notifies_and_shows_in_today(upstream, projec
     assert (title, message) == ("Internship Autopilot", "2 new roles, 1 Easy apply")
     assert "Beta Corp" in subtitle
 
-    d = TestClient(create_app(project)).get("/api/today").json()
+    d = api_client(project).get("/api/today").json()
     assert d["headline"] == "2 new roles, 1 Easy apply"
     assert [r["id"] for r in d["new_roles"]][:1] == ["gh-new"]  # Easy apply first
     assert {r["id"] for r in d["new_roles"]} == {"gh-new", "wd-new", "phd-only"}
@@ -54,7 +52,7 @@ def test_forced_sync_with_new_roles_notifies_and_shows_in_today(upstream, projec
 
 
 def test_saved_filters_drive_notifications(upstream, project, conn, sent):
-    client = TestClient(create_app(project))
+    client = api_client(project)
     client.put("/api/settings/roles.filters", json={"value": {"categories": ["Quantitative Finance"], "degree": "any"}})
     upstream.publish([listing("swe"), listing("quant", category="Quant")], readme_count=2)
     result = run_sync(project, conn, now=NOW)

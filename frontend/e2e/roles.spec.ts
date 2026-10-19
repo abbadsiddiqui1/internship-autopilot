@@ -43,7 +43,7 @@ test('filters change counts', async ({ page }) => {
   expect(anyDegree.easy + anyDegree.other).toBeGreaterThan(all.easy + all.other)
 })
 
-test('Mark applied removes the row when Hide applied is on and creates an application', async ({ page, request }) => {
+test('Mark applied removes the row when Hide applied is on and creates an application', async ({ page }) => {
   await page.getByRole('button', { name: 'Hide applied' }).click()
   const before = await counts(page)
   const row = page.getByTestId('role-row').first()
@@ -52,17 +52,17 @@ test('Mark applied removes the row when Hide applied is on and creates an applic
   await expect(page.locator(`[data-role-id="${roleId}"]`)).toHaveCount(0)
   const after = await counts(page)
   expect(after.easy + after.other).toBe(before.easy + before.other - 1)
-  const apps = await (await request.get('/api/applications')).json()
+  const apps = await (await page.request.get('/api/applications')).json()
   const app = apps.applications.find((a: { role_id: string }) => a.role_id === roleId)
   expect(app.status).toBe('Applied')
   expect(app.history[0].to_status).toBe('Applied')
 })
 
-test('Apply opens the link and asks "Did you submit?" on return', async ({ page, request }) => {
+test('Apply opens the link and asks "Did you submit?" on return', async ({ page }) => {
   const row = page.getByTestId('role-row').nth(1)
   const roleId = await row.getAttribute('data-role-id')
   await row.getByRole('button', { name: 'Apply' }).click()
-  await expect.poll(async () => (await (await request.get('/api/roles')).json()).roles.find((r: { id: string }) => r.id === roleId).opened_at).toBeTruthy()
+  await expect.poll(async () => (await (await page.request.get('/api/roles')).json()).roles.find((r: { id: string }) => r.id === roleId).opened_at).toBeTruthy()
   // simulate coming back to the app a while later
   await page.evaluate(() => {
     const p = JSON.parse(localStorage.getItem('apply.pending.v1')!)

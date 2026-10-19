@@ -106,6 +106,7 @@ export function ProfileTab() {
       </div>
       <div className="mx-auto grid max-w-6xl gap-8 p-6 lg:grid-cols-[1fr_280px]">
         <div className="space-y-8">
+          <ExtensionCard />
           {Object.keys(SECTION_TITLES).map((k) => (
             <section key={k} aria-label={SECTION_TITLES[k]}>
               <h2 className="mb-2 text-sm font-semibold">{SECTION_TITLES[k]}</h2>
@@ -238,5 +239,38 @@ function ItemList({ items, fields, name, onChange }: { items: Obj[]; fields: str
         Add {name === 'experience' ? 'experience' : 'project'}
       </button>
     </div>
+  )
+}
+
+function ExtensionCard() {
+  const toast = useToast()
+  const [pair, setPair] = useState<{ code: string; minutes: number; extension_id: string } | null>(null)
+  const getCode = async () => {
+    try {
+      setPair(await api('/api/ext/pairing-code'))
+    } catch (e) {
+      toast((e as Error).message, { tone: 'error' })
+    }
+  }
+  return (
+    <section aria-label="Chrome extension" className="rounded-lg border border-zinc-200 p-4 text-sm dark:border-zinc-800">
+      <h2 className="mb-1 font-semibold">Autopilot Fill (Chrome extension)</h2>
+      <p className="text-zinc-600 dark:text-zinc-400">
+        Fills application forms from this profile and your prep. It never clicks Submit or Next: you review and submit.
+      </p>
+      <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-xs text-zinc-600 dark:text-zinc-400">
+        <li>In Chrome open <code>chrome://extensions</code>, turn on Developer mode, click <strong>Load unpacked</strong> and pick <code>internship-autopilot/extension/dist</code>.</li>
+        <li>Pin it, open its setup page, and enter the code below.</li>
+      </ol>
+      <div className="mt-2 flex items-center gap-3">
+        <button type="button" className={btnCls} onClick={getCode}>{pair ? 'New code' : 'Show pairing code'}</button>
+        {pair && (
+          <span data-testid="pairing-code" className="font-mono text-lg tracking-widest">
+            {pair.code.slice(0, 4)}-{pair.code.slice(4)}
+          </span>
+        )}
+        {pair && <span className="text-xs text-zinc-500">works once, for {pair.minutes} minutes</span>}
+      </div>
+    </section>
   )
 }

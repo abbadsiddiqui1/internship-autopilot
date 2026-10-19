@@ -1,14 +1,13 @@
 from datetime import date, timedelta
 
 import pytest
-from fastapi.testclient import TestClient
 
 from internship_autopilot import applications
-from internship_autopilot.server import create_app, open_command
+from internship_autopilot.server import open_command
 from internship_autopilot.simplify import SyncError
 from internship_autopilot.sync import run_sync
 
-from .conftest import NOW, listing
+from .conftest import NOW, api_client, listing
 
 
 @pytest.fixture
@@ -21,7 +20,7 @@ def client(project, upstream, conn, monkeypatch):
     run_sync(project, conn, now=NOW)
     opened: list[str] = []
     monkeypatch.setattr("internship_autopilot.server.open_url", lambda cfg, url: opened.append(url))
-    c = TestClient(create_app(project))
+    c = api_client(project)
     c.opened = opened
     return c
 

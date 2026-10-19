@@ -30,6 +30,11 @@ schedule:
 # How Apply links open (SPEC §3). {url} is replaced with the link.
 open_command: ["open", "-a", "Google Chrome", "{url}"]
 
+# The Autopilot Fill Chrome extension (SPEC §15). Its ID comes from the fixed public key in
+# extension/manifest.json; only this extension may pair with the app.
+extension:
+  id: fdbfibhfiaaonjlakcekcnkogjmlkmhk
+
 # Polite HTTP (SPEC §2.4)
 http:
   user_agent: "internship-autopilot/1.0 (personal job search)"

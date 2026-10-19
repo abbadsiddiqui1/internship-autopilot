@@ -29,3 +29,9 @@ frontend/playwright-report/
 
 # Playwright environment
 .e2e/
+/data/auth.json
+/.e2e-ext/
+extension/node_modules/
+extension/dist/
+extension/test-results/
+extension/playwright-report/

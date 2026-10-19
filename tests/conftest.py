@@ -133,3 +133,13 @@ def conn(project):
     c = connect(project.path("database"))
     yield c
     c.close()
+
+
+def api_client(cfg):
+    """A TestClient that sends the app's token, like the web UI's cookie (SPEC §15.2)."""
+    from fastapi.testclient import TestClient
+
+    from internship_autopilot import auth
+    from internship_autopilot.server import create_app
+
+    return TestClient(create_app(cfg), headers={auth.HEADER: auth.load_token(cfg)})

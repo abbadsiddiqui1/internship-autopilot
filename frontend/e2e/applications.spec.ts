@@ -27,13 +27,13 @@ test('flags appear for seeded old applications', async ({ page }) => {
   await expect(page.getByTestId('stats')).toContainText('Response rate')
 })
 
-test('dragging a card changes its status and writes an event', async ({ page, request }) => {
+test('dragging a card changes its status and writes an event', async ({ page }) => {
   const card = page.getByLabel('Freshstart: ML Intern')
   await expect(page.getByTestId('column-Applied')).toContainText('Freshstart')
   await drag(page, card, page.getByTestId('column-Interview'))
   await expect(page.getByTestId('column-Interview')).toContainText('Freshstart')
   await expect(page.getByRole('dialog')).toHaveCount(0) // a drag isn't a click
-  const apps = (await (await request.get('/api/applications')).json()).applications
+  const apps = (await (await page.request.get('/api/applications')).json()).applications
   const app = apps.find((a: { company: string }) => a.company === 'Freshstart')
   expect(app.status).toBe('Interview')
   expect(app.history.at(-1)).toMatchObject({ from_status: 'Applied', to_status: 'Interview' })
@@ -42,7 +42,7 @@ test('dragging a card changes its status and writes an event', async ({ page, re
   await expect(page.getByTestId('history')).toContainText('Applied → Interview')
 })
 
-test('add an application for a role from elsewhere, then edit it in the table', async ({ page, request }) => {
+test('add an application for a role from elsewhere, then edit it in the table', async ({ page }) => {
   await page.getByRole('button', { name: 'Add application' }).click()
   await page.getByLabel('Company').fill('Elsewhere LLC')
   await page.getByLabel('Role').fill('Research Intern')
@@ -56,7 +56,7 @@ test('add an application for a role from elsewhere, then edit it in the table', 
   await next.blur()
   await page.getByLabel('Status for Elsewhere LLC').selectOption('OA')
   await expect.poll(async () => {
-    const apps = (await (await request.get('/api/applications')).json()).applications
+    const apps = (await (await page.request.get('/api/applications')).json()).applications
     const a = apps.find((x: { company: string }) => x.company === 'Elsewhere LLC')
     return [a.status, a.next_step]
   }).toEqual(['OA', 'Email the recruiter'])

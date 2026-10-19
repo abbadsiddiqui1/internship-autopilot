@@ -195,15 +195,13 @@ def test_resume_variant_follows_role_category(project, conn):
 
 
 def test_application_records_resume_version(upstream, project, conn):
-    from fastapi.testclient import TestClient
 
-    from internship_autopilot.server import create_app
     from internship_autopilot.sync import run_sync
 
-    from .conftest import NOW, listing
+    from .conftest import NOW, api_client, listing
 
     profile.save_profile(project, {**PROFILE, "documents": {"resumes": {"software": "profile/resumes/software.pdf"}}})
     upstream.publish([listing("swe-role")], readme_count=1)
     run_sync(project, conn, now=NOW)
-    app = TestClient(create_app(project)).post("/api/applications", json={"role_id": "swe-role"}).json()
+    app = api_client(project).post("/api/applications", json={"role_id": "swe-role"}).json()
     assert app["resume_version"] == "Software resume"

@@ -677,9 +677,10 @@ coverage report (Phase 9) shows a dedicated adapter would be worth building.
 
 ### 15.7 Testing
 
-- Capture each form once with `scripts/capture_form_fixtures.py`: Playwright saves the page's
-  HTML and assets to `tests/fixtures/forms/<system>/`. It's read-only: it never fills or
-  submits anything, and saved copies contain no personal data.
+- Capture each form once with `extension/scripts/capture-forms.mjs`: Playwright records the page and
+  its assets as a HAR in `tests/fixtures/forms/`, plus the type-to-search lookups for the fictional
+  test person. It's read-only: it never fills or submits anything, and saved copies contain no
+  personal data.
 - Playwright loads the built extension into Chromium (`--load-extension`) against a local fixture
   server and a test app instance (the `.e2e/` profile is the fictional test person). For each
   fixture it checks the filled values, the attached file, the highlighted fields, untouched

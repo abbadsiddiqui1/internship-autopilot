@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "Autopilot Fill",
+  "version": "0.1.0",
+  "description": "Fills internship applications from Internship Autopilot on this Mac. Never submits: you review and click Submit.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqyV903BCF+E12KpuTTUAN5t9QlCVrzRrxhe+bqz3HzTbqJFctssdP8YO6EL6Cw5qtJxN8btOgDOTy0YKk+6n0whRjNpRGS+IMdNRAGONWycyFvy9M6iUfJCcW4hdEtlLWV1WRSdtM4d8T5eDdfqEEjlnWmOXw+PUEQ03eZ7cqBwCnX/9eWfT+Tc5jWsyxIVQmUpB1jf+urnAFCscEMSurm7LZ/TALH54135V6rtdJK6hNRbdw0PvrcOUTui8HE+t7ewsJaorcEsOaGltcxPZBQfs3hD5ZuUWHBhLDokXf0LKWpD3RMck4fxC+ioO1i9pNwL+oNiDHzoy8ScBRYh4kwIDAQAB",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "sidePanel"],
+  "host_permissions": [
+    "http://127.0.0.1/*",
+    "http://localhost/*",
+    "https://job-boards.greenhouse.io/*",
+    "https://boards.greenhouse.io/*",
+    "https://job-boards.eu.greenhouse.io/*",
+    "https://boards.eu.greenhouse.io/*",
+    "https://jobs.lever.co/*",
+    "https://jobs.eu.lever.co/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Autopilot Fill" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "options_page": "setup.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://job-boards.greenhouse.io/*",
+        "https://boards.greenhouse.io/*",
+        "https://job-boards.eu.greenhouse.io/*",
+        "https://boards.eu.greenhouse.io/*",
+        "https://jobs.lever.co/*",
+        "https://jobs.eu.lever.co/*"
+      ],
+      "js": ["page.js"],
+      "world": "MAIN",
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://job-boards.greenhouse.io/*",
+        "https://boards.greenhouse.io/*",
+        "https://job-boards.eu.greenhouse.io/*",
+        "https://boards.eu.greenhouse.io/*",
+        "https://jobs.lever.co/*",
+        "https://jobs.eu.lever.co/*"
+      ],
+      "js": ["content.js"],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}
