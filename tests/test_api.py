@@ -91,3 +91,26 @@ def test_open_command_uses_config_and_refuses_non_web_links(project):
     assert open_command(project, "https://a.com/x") == ["open", "-a", "Google Chrome", "https://a.com/x"]
     with pytest.raises(Exception, match="non-web"):
         open_command(project, "file:///etc/passwd")
+
+
+def test_open_url_falls_back_to_default_browser_and_fails_loudly(project, monkeypatch):
+    from fastapi import HTTPException
+
+    from internship_autopilot import server
+    calls: list[list[str]] = []
+
+    def run(cmd, missing_app=True, default_fails=False):
+        calls.append(cmd)
+        if cmd[:2] == ["open", "-a"] and missing_app:
+            return "Unable to find application named 'Google Chrome'"
+        return "boom" if default_fails else None
+    monkeypatch.setattr(server, "_run_open", run)
+    note = server.open_url(project, "https://a.com/x")
+    assert calls[-1] == ["open", "https://a.com/x"] and "default browser" in note and "Google Chrome" in note
+
+    monkeypatch.setattr(server, "_run_open", lambda cmd: run(cmd, default_fails=True))
+    with pytest.raises(HTTPException, match="Couldn't open"):
+        server.open_url(project, "https://a.com/x")
+
+    monkeypatch.setattr(server, "_run_open", lambda cmd: run(cmd, missing_app=False))
+    assert server.open_url(project, "https://a.com/x") is None

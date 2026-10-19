@@ -143,9 +143,9 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         role = roles.get_role(conn, role_id)
         if role is None:
             raise HTTPException(404, f"No role {role_id}")
-        open_url(cfg, role["url"])
+        note = open_url(cfg, role["url"])
         roles.set_state(conn, role_id, opened_at=now_iso())
-        return roles.get_role(conn, role_id)
+        return {**roles.get_role(conn, role_id), "open_note": note}
 
     # --- applications ------------------------------------------------------------------------------
 
@@ -326,8 +326,26 @@ def open_command(cfg: Config, url: str) -> list[str]:
     return [part.replace("{url}", url) for part in cfg.raw["open_command"]]
 
 
-def open_url(cfg: Config, url: str) -> None:
-    subprocess.Popen(open_command(cfg, url), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def _run_open(cmd: list[str]) -> str | None:
+    """Run an open command; return its error text, or None if it worked."""
+    try:
+        done = subprocess.run(cmd, capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return str(e)
+    return None if done.returncode == 0 else (done.stderr.strip() or f"exit code {done.returncode}")
+
+
+def open_url(cfg: Config, url: str) -> str | None:
+    """Open the link with the configured command. If that fails (say the configured browser isn't
+    installed), fall back to the default browser and return a note saying so; fail loudly if both fail."""
+    cmd = open_command(cfg, url)
+    error = _run_open(cmd)
+    if error is None:
+        return None
+    fallback = ["open", url]
+    if cmd == fallback or (fallback_error := _run_open(fallback)) is not None:
+        raise HTTPException(502, f"Couldn't open {url}: {error}")
+    return f"Opened in your default browser because {' '.join(cmd[:-1])} failed: {error}"
 
 
 def status_payload(conn: sqlite3.Connection, sync: SyncState | None = None) -> dict[str, Any]:

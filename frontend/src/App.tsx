@@ -123,10 +123,15 @@ function Shell() {
     }
   }, [])
 
+  const openNoteShown = useRef(false)
   const onApply = useCallback(
     async (role: Role) => {
       try {
-        await api(`/api/roles/${role.id}/open`, { method: 'POST' })
+        const r = await api<{ open_note: string | null }>(`/api/roles/${role.id}/open`, { method: 'POST' })
+        if (r.open_note && !openNoteShown.current) {
+          openNoteShown.current = true // once per visit, so it doesn't nag on every Apply
+          toast(r.open_note, { tone: 'error' })
+        }
       } catch (e) {
         toast(`Couldn't open the link: ${(e as Error).message}`, { tone: 'error' })
         return
