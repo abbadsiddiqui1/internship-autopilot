@@ -16,3 +16,5 @@ ul { list-style: none; padding: 0; margin: 0; } li { padding: 6px 0; border-top:
 .warn { padding: 8px 10px; border-radius: 6px; background: #fef3c7; color: #78350f; }
 code { font-size: 12px; }
 form label { display: block; margin: 12px 0 6px; } form button { margin-top: 10px; }
+.session { margin: 10px 0; padding: 8px 10px; border-radius: 6px; background: #e0f2fe; color: #0c4a6e; }
+button.primary { background: #0369a1; color: #fff; border-color: #0369a1; }

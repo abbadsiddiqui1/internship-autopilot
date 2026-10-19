@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import applications, auth, companies, ext, notify, prep, roles, today
+from . import applications, auth, autoprep, companies, ext, notify, prep, roles, sessions, today
 from . import profile as profile_mod
 from .config import PROJECT_ROOT, Config, load_config
 from .db import connect, now_iso
@@ -46,9 +46,11 @@ class SyncState:
         conn = connect(cfg.path("database"))
         try:
             result = run_sync(cfg, conn, progress=self._progress)
-            from . import notify
+            from . import autoprep, notify
 
-            notify.after_sync(cfg, conn, result)
+            self.step = "Preparing new roles"
+            prepped = autoprep.after_sync(cfg, conn, result.run_id)
+            notify.after_sync(cfg, conn, result, prepped)
         except SyncError as e:
             self.last_error = str(e)
             from . import notify
@@ -283,7 +285,12 @@ def create_app(cfg: Config | None = None) -> FastAPI:
 
     @app.get("/api/ext/match")
     def ext_match(url: str, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
-        return ext.match_role(conn, url)
+        m = ext.match_role(conn, url)
+        # A page that doesn't name its job (company site, redirect): in a session, the role it opened.
+        s = sessions.current(conn)
+        if s and s["current"] and m["how"] in (None, "recent"):
+            m = {**m, "role": ext.brief(roles.get_role(conn, s["current"]["id"])), "how": "session"}
+        return m
 
     @app.post("/api/ext/plan")
     def ext_plan(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
@@ -306,17 +313,52 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     @app.post("/api/ext/submitted")
     def ext_submitted(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
         try:
-            return ext.record_submitted(cfg, conn, str(body.get("role_id") or ""), body.get("values") or [],
+            app_ = ext.record_submitted(cfg, conn, str(body.get("role_id") or ""), body.get("values") or [],
                                         str(body.get("url") or ""))
         except ValueError as e:
             raise HTTPException(404, str(e)) from e
+        return {**app_, "session": sessions.for_role(conn, app_["role_id"])}  # side panel offers Next role
 
     # --- today and settings ----------------------------------------------------------------------------
 
     @app.get("/api/today")
     def get_today(conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
         r = cfg.raw.get("roles", {})
-        return today.digest(conn, new_days=new_days, stale_warning_weeks=int(r.get("stale_warning_weeks", 6)))
+        d = today.digest(conn, new_days=new_days, stale_warning_weeks=int(r.get("stale_warning_weeks", 6)))
+        ready = autoprep.ready(conn)
+        failed = [dict(x) for x in conn.execute("SELECT role_id, error FROM prep_queue WHERE status = 'error'")]
+        return {**d, "ready": ready[:50], "autoprep": autoprep.status(cfg, conn), "prep_errors": failed,
+                "session": sessions.current(conn)}
+
+    # --- apply sessions (SPEC §15.6) -------------------------------------------------------------------
+
+    @app.exception_handler(sessions.SessionError)
+    async def _session_error(_: Request, e: sessions.SessionError) -> JSONResponse:
+        return JSONResponse({"detail": str(e)}, status_code=400)
+
+    def open_current(conn: sqlite3.Connection, s: dict[str, Any] | None) -> dict[str, Any] | None:
+        if s and s["current"]:
+            note = open_url(cfg, s["current"]["url"])
+            roles.set_state(conn, s["current"]["id"], opened_at=now_iso())
+            return {**s, "open_note": note}
+        return s
+
+    @app.get("/api/sessions/current")
+    def current_session(conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return {"session": sessions.current(conn)}
+
+    @app.post("/api/sessions", status_code=201)
+    def start_session(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        ids = body.get("role_ids") or [x["id"] for x in autoprep.ready(conn)]
+        return {"session": open_current(conn, sessions.create(conn, list(ids)))}
+
+    @app.post("/api/sessions/{sid}/next")
+    def next_in_session(sid: int, body: dict[str, Any] | None = None, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return {"session": open_current(conn, sessions.advance(conn, sid, skip=bool((body or {}).get("skip"))))}
+
+    @app.post("/api/sessions/{sid}/stop")
+    def stop_session(sid: int, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return {"session": sessions.stop(conn, sid)}
 
     @app.post("/api/today/seen")
     def today_seen(conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:

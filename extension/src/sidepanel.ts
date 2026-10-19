@@ -45,6 +45,11 @@ async function render() {
     document.getElementById('fill-page')!.onclick = fillThisPage
     return
   }
+  const session = (await chrome.runtime.sendMessage({ type: 'session' }))?.session as
+    | { id: number; position: number; total: number; left: number; current: { id: string; company: string } | null }
+    | null
+    | undefined
+  const inSession = session?.current && session.current.id === st.roleId ? session : null
   const need = st.plan.filter((p) => p.status === 'needs_input')
   const review = st.plan.filter((p) => p.status === 'review')
   const pending = st.plan.filter((p) => p.status === 'pending')
@@ -55,6 +60,10 @@ async function render() {
     ${st.how === 'recent' ? `<p class="small muted">Matched to the role you opened most recently.</p>` : ''}
     ${others.length ? `<div class="row small"><label>Wrong role? <select id="role"><option value="">Choose…</option>${others.map((c) => `<option value="${esc(c.id)}">${esc(c.company)} · ${esc(c.title)}</option>`).join('')}</select></label></div>` : ''}
     ${st.submitted ? `<p class="banner">Logged as Applied in the app ✓</p>` : ''}
+    ${inSession ? `<div class="session"><p class="small"><strong>Apply session</strong> ${inSession.position + 1} of ${inSession.total} · ${inSession.left} left</p>
+      <div class="row">${st.submitted
+        ? `<button id="next-role" class="primary">${inSession.left ? `Next role (${inSession.left} left)` : 'Finish session'}</button>`
+        : `<button id="skip-role">Skip this role</button>`}<button id="stop-session">Stop session</button></div></div>` : ''}
     ${st.error ? `<p class="warn">${esc(st.error)}</p>` : ''}
     <p><strong>${esc(st.summary)}</strong>${st.resume?.path ? `<br><span class="small muted">Resume: ${esc(st.resume.label)}</span>` : ''}</p>
     <p class="small muted">Nothing is submitted for you. Review every field, then click the form's own Submit.</p>
@@ -66,6 +75,15 @@ async function render() {
     ${section('Drafting', pending)}
     ${drafts(st)}
   `
+  const sessionAct = async (type: string, skip = false) => {
+    if (!inSession) return
+    const res = await chrome.runtime.sendMessage({ type, id: inSession.id, skip })
+    if (res?.error) root.insertAdjacentHTML('afterbegin', `<p class="warn">${esc(res.error)}</p>`)
+    void render()
+  }
+  document.getElementById('next-role')?.addEventListener('click', () => sessionAct('session-next'))
+  document.getElementById('skip-role')?.addEventListener('click', () => sessionAct('session-next', true))
+  document.getElementById('stop-session')?.addEventListener('click', () => sessionAct('session-stop'))
   document.getElementById('refill')!.onclick = () => tabId != null && chrome.tabs.sendMessage(tabId, { type: 'refill' })
   document.getElementById('open-app')!.onclick = () => chrome.runtime.sendMessage({ type: 'open-app' })
   document.getElementById('role')?.addEventListener('change', (e) => {

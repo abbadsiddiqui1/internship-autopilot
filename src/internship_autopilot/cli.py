@@ -43,7 +43,10 @@ def sync(fetch: bool = typer.Option(True, help="Fast-forward the fork from upstr
         typer.secho(f"SYNC FAILED: {e}", fg="red", err=True)
         notify.sync_failed(cfg, str(e))
         raise typer.Exit(1) from e
-    sent = notify.after_sync(cfg, conn, r)
+    from . import autoprep
+
+    prepped = autoprep.after_sync(cfg, conn, r.run_id)
+    sent = notify.after_sync(cfg, conn, r, prepped)
     if r.seeded:
         typer.echo(f"First launch: imported seed files ({r.seeded['roles']:,} roles, {r.seeded['companies']} companies)")
     typer.echo(f"Upstream {r.upstream_sha[:9]} ({r.upstream_time.astimezone(PT):%b %d %H:%M %Z})")
@@ -60,8 +63,12 @@ def sync(fetch: bool = typer.Option(True, help="Fast-forward the fork from upstr
     ev = r.events
     typer.echo(f"Events: {ev['new']} new, {ev['closed']} closed, {ev['reopened']} reopened, {ev['changed']} changed")
     typer.echo("Companies: " + ", ".join(f"{k} {v}" for k, v in r.company_status.items()))
+    typer.echo(f"Background prep: {len(prepped['done'])} prepared, {prepped['ready']} ready to apply, "
+               f"{prepped['waiting']} waiting ({prepped['used_today']}/{prepped['max_per_day']} used today)")
+    for e in prepped["errors"]:
+        typer.secho(f"Prep failed for {e['role_id']}: {e['error']}", fg="yellow")
     if sent:
-        typer.echo(f"Notification sent: {notify.headline(sent['total'], sent['easy'])}")
+        typer.echo(f"Notification sent: {sent['message']}")
 
 
 @app.command("prep")

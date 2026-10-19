@@ -69,6 +69,15 @@ own servers straight away (Lever also reads it to pre-fill fields; the extension
 The local API now needs a token: the app's page gets it as a cookie, the extension by pairing. If an
 old tab shows "Not authorized", reload it.
 
+## Apply sessions and background prep (SPEC §15.6)
+
+After each sync, new roles that pass your saved Roles filters are prepared in the background, Easy apply
+first, up to `prep.auto.max_per_day` (15) a day in `config.yaml`; the notification and Today say how many
+are ready. **Today → Start session** (or **Start session** on the Roles tab for the roles shown) opens the
+first role; the extension fills it; you review and submit; it logs the application from the confirmation
+page and the side panel's **Next role** opens the next one. **Skip** moves on without applying. The
+banner under the header shows where you are on every tab.
+
 ## Add it to the Dock (opens like a Mac app)
 
 1. Open **http://localhost:8765** in Safari.

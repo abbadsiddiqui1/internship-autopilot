@@ -3,6 +3,7 @@ import { api, type Role, type Status } from './api'
 import { Modal, ToastProvider, btnCls, cx, primaryBtnCls, useToast } from './components/ui'
 import { ApplicationsTab } from './applications/ApplicationsTab'
 import { CompaniesTab } from './companies/CompaniesTab'
+import { SessionBanner } from './sessions/session'
 import { PrepPanel } from './prep/PrepPanel'
 import { ProfileTab } from './profile/ProfileTab'
 import type { Filters } from './roles/filters'
@@ -107,13 +108,23 @@ function Shell() {
   // "Did you submit?" the next time I come back after pressing Apply
   useEffect(() => {
     setPending(readPending())
-    const onReturn = () => {
+    const onReturn = async () => {
       if (document.visibilityState !== 'visible') return
       const p = readPending()
-      if (p && Date.now() - p.at > 2000) {
-        setPending(p)
-        setAskSubmit(true)
+      if (!p || Date.now() - p.at <= 2000) return
+      // The extension may already have logged it from the confirmation page: then there's nothing to ask.
+      try {
+        const { applications } = await api<{ applications: { role_id: string | null }[] }>('/api/applications')
+        if (applications.some((a) => a.role_id === p.role_id)) {
+          writePending(null)
+          setPending(null)
+          return
+        }
+      } catch {
+        /* ask anyway */
       }
+      setPending(p)
+      setAskSubmit(true)
     }
     window.addEventListener('focus', onReturn)
     document.addEventListener('visibilitychange', onReturn)
@@ -228,6 +239,8 @@ function Shell() {
           {w}
         </div>
       ))}
+
+      <SessionBanner />
 
       <main className="flex min-h-0 flex-1 flex-col">
         {tab === 'roles' && <RolesTab reloadToken={reloadToken} onApply={onApply} onPrep={onPrep} onFiltersChange={onFiltersChange} />}

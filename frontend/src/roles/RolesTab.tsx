@@ -11,6 +11,7 @@ import {
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { startSession } from '../sessions/session'
 import { api, type Application, type Role, type RolesResponse, type Tier } from '../api'
 import { Chip, Modal, Stars, Toggle, btnCls, cx, inputCls, primaryBtnCls, useToast } from '../components/ui'
 import { CATEGORIES, CATEGORY_SHORT, DEFAULT_FILTERS, SPONSORSHIP, ago, matches, type Filters, type View } from './filters'
@@ -254,6 +255,22 @@ export function RolesTab({ reloadToken, onApply, onPrep, onFiltersChange }: Role
               {v === 'open' ? 'Open' : v === 'skipped' ? 'Skipped' : 'Closed'}
             </Toggle>
           ))}
+          <button
+            type="button"
+            className={btnCls}
+            title="Go through the roles shown here one by one (open, not applied to; first 25 in this order)"
+            onClick={async () => {
+              const ids = [...easy, ...other].filter((r) => r.is_open && !r.application_id).slice(0, 25).map((r) => r.id)
+              try {
+                const s = await startSession(ids)
+                toast(`Session of ${s.total}: opened ${s.current?.company}`)
+              } catch (e) {
+                toast((e as Error).message, { tone: 'error' })
+              }
+            }}
+          >
+            Start session
+          </button>
           <span data-testid="counts" className="ml-auto text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
             Easy apply {easy.length.toLocaleString()} · Everything else {other.length.toLocaleString()}
           </span>

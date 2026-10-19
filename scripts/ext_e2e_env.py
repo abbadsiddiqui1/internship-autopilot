@@ -82,7 +82,9 @@ def main() -> None:
     raw.update({"simplify_repo": "../sources/Summer2027-Internships", "easy_repo": "../sources/easy-application",
                 "seed_dir": "../data", "successors": "../data/successors.yaml", "database": "autopilot.db",
                 "backups_dir": "backups", "profile_dir": "profile", "prep_dir": "prep", "logs_dir": "logs",
-                "open_command": ["true", "{url}"], "notify_command": ["true"]})
+                # "Opening" a role appends its URL to opened.log, so tests can see what the app opened.
+                "open_command": ["sh", "-c", 'echo "$1" >> "$0"', str(E2E / "opened.log"), "{url}"],
+                "notify_command": ["true"]})
     raw["server"] = {"host": "127.0.0.1", "port": PORT}
     (E2E / "config.yaml").write_text(yaml.safe_dump(raw, sort_keys=False))
     cfg = load_config(E2E / "config.yaml")

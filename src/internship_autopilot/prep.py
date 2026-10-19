@@ -591,17 +591,28 @@ def fits(text: str, limit: int | None, word_limit: int | None) -> bool:
 
 
 def similar_to_submitted(conn: sqlite3.Connection, role_id: str, text: str) -> dict[str, Any] | None:
-    """Flag a draft more than 60% identical to one I submitted before (prep of a role I applied to)."""
+    """Flag a draft more than 60% identical to an answer I submitted before. Uses the answers that were on
+    the form when I submitted (recorded by the extension); for applications without them, that role's drafts."""
     best: dict[str, Any] | None = None
-    for row in conn.execute(
-            """SELECT p.drafts_json, a.company FROM prep p JOIN applications a ON a.role_id = p.role_id
-               WHERE p.role_id != ?""", (role_id,)):
-        for d in json.loads(row["drafts_json"] or "{}").get("answers", []):
-            prev = d.get("draft") or ""
-            if prev:
-                ratio = difflib.SequenceMatcher(None, text, prev).ratio()
-                if ratio > SIMILARITY_FLAG and (best is None or ratio > best["ratio"]):
-                    best = {"ratio": round(ratio, 2), "company": row["company"], "question": d.get("label")}
+
+    def consider(prev: str, company: str, question: str | None) -> None:
+        nonlocal best
+        if len(prev) < 40:  # names, emails, Yes/No: not free-text answers
+            return
+        ratio = difflib.SequenceMatcher(None, text, prev).ratio()
+        if ratio > SIMILARITY_FLAG and (best is None or ratio > best["ratio"]):
+            best = {"ratio": round(ratio, 2), "company": company, "question": question}
+
+    for app in conn.execute("SELECT id, role_id, company FROM applications WHERE role_id IS NOT NULL AND role_id != ?",
+                            (role_id,)):
+        sent = conn.execute("SELECT label, value FROM application_answers WHERE application_id = ?", (app["id"],)).fetchall()
+        if sent:
+            for a in sent:
+                consider(a["value"] or "", app["company"], a["label"])
+            continue
+        row = conn.execute("SELECT drafts_json FROM prep WHERE role_id = ?", (app["role_id"],)).fetchone()
+        for d in json.loads(row["drafts_json"] or "{}").get("answers", []) if row else []:
+            consider(d.get("draft") or "", app["company"], d.get("label"))
     return best
 
 

@@ -39,7 +39,7 @@ def test_forced_sync_with_new_roles_notifies_and_shows_in_today(upstream, projec
     result = run_sync(project, conn, now=NOW + timedelta(minutes=5))
     s = notify.after_sync(project, conn, result)
 
-    assert s == {"total": 2, "easy": 1, "watched": ["Beta Corp"]}
+    assert s == {"total": 2, "easy": 1, "watched": ["Beta Corp"], "message": "2 new roles, 1 Easy apply"}
     title, message, subtitle = sent()[-1]
     assert (title, message) == ("Internship Autopilot", "2 new roles, 1 Easy apply")
     assert "Beta Corp" in subtitle

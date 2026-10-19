@@ -606,10 +606,12 @@ async function checkSubmitted(adapter: Adapter): Promise<boolean> {
   const formPresent = !!adapter.form()
   if (!looksSubmitted(location.href, document.body?.innerText ?? '', formPresent)) return false
   try {
-    const res = await bg<{ logged: boolean; company?: string }>({ type: 'submitted', url: location.href })
+    const res = await bg<{ logged: boolean; company?: string; role?: State['role']; session?: { left: number } | null }>({ type: 'submitted', url: location.href })
     if (res.logged) {
-      state = { ...state, submitted: true }
-      showPill(`Autopilot: logged your application${res.company ? ` to ${res.company}` : ''} ✓`)
+      // A confirmation page is a fresh page: it takes the role that was just logged.
+      state = { ...state, submitted: true, roleId: res.role?.id ?? state.roleId, role: res.role ?? state.role }
+      const next = res.session ? ` · Next role in the side panel (${res.session.left} left)` : ''
+      showPill(`Autopilot: logged your application${res.company ? ` to ${res.company}` : ''} ✓${next}`)
       await publish()
     }
   } catch {

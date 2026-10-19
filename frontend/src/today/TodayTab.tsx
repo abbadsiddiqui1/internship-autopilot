@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, type Application, type Role } from '../api'
 import { Chip, cx, useToast } from '../components/ui'
 import { CATEGORY_SHORT, ago } from '../roles/filters'
+import { startSession, type Session } from '../sessions/session'
 
 interface Problem {
   kind: 'sync' | 'sync-warning' | 'blocked' | 'link'
@@ -19,6 +20,10 @@ interface Digest {
   oa_deadlines: Application[]
   follow_ups: Application[]
   problems: Problem[]
+  ready: Role[]
+  autoprep: { ready: number; waiting: number; used_today: number; max_per_day: number; limit_hit: boolean; enabled: boolean }
+  prep_errors: { role_id: string; error: string }[]
+  session: Session | null
 }
 
 export function TodayTab({ onApply }: { onApply: (r: Role) => void }) {
@@ -55,6 +60,50 @@ export function TodayTab({ onApply }: { onApply: (r: Role) => void }) {
             <strong>Sync stopped:</strong> {p.text}
           </div>
         ))}
+
+        <Section title="Ready to apply" count={d.ready.length}>
+          <p data-testid="autoprep-status" className={cx('mb-2 text-xs', d.autoprep.limit_hit ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-500')}>
+            {!d.autoprep.enabled
+              ? 'Background prep is off (config.yaml prep.auto).'
+              : d.autoprep.limit_hit
+                ? `Today's prep budget is used (${d.autoprep.used_today}/${d.autoprep.max_per_day}): ${d.autoprep.waiting} more will be prepared tomorrow, or press Prep on a role.`
+                : `Prepared in the background after each sync: ${d.autoprep.used_today}/${d.autoprep.max_per_day} today${d.autoprep.waiting ? `, ${d.autoprep.waiting} waiting` : ''}.`}
+            {d.prep_errors.length > 0 && ` ${d.prep_errors.length} couldn't be prepared (open them to see why).`}
+          </p>
+          {d.ready.length === 0 ? (
+            <Empty>Nothing prepared yet. New roles matching your filters are prepared after each sync.</Empty>
+          ) : (
+            <>
+              <button
+                type="button"
+                data-testid="start-session"
+                className="mb-2 rounded bg-sky-700 px-3 py-1.5 text-sm text-white hover:bg-sky-800"
+                onClick={async () => {
+                  try {
+                    const s = await startSession(d.ready.map((r) => r.id))
+                    toast(`Opened ${s.current?.company}: the extension fills the form; you review and submit`)
+                  } catch (e) {
+                    toast((e as Error).message, { tone: 'error' })
+                  }
+                }}
+              >
+                Start session ({d.ready.length})
+              </button>
+              <ul data-testid="today-ready" className="divide-y divide-zinc-100 dark:divide-zinc-900">
+                {d.ready.slice(0, 15).map((r) => (
+                  <li key={r.id} className="flex items-center gap-3 py-1.5 text-sm">
+                    <Chip tone={r.tier === 'Easy apply' ? 'green' : 'zinc'}>{r.system}</Chip>
+                    <span className="min-w-0 flex-1 truncate"><strong>{r.company}</strong> · {r.title}</span>
+                    <span className="text-xs text-zinc-500">{ago(r.date_posted, nowSec)}</span>
+                    <button type="button" className="rounded bg-zinc-900 px-2 py-0.5 text-xs text-white dark:bg-zinc-100 dark:text-zinc-900" onClick={() => onApply(r)}>
+                      Apply
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </Section>
 
         <Section title="New roles" count={shown.length}>
           {d.new_roles.length > d.new_passing_count && (

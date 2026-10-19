@@ -64,6 +64,11 @@ def main() -> None:
              company_url, source, date_posted, date_updated, system, tier, tier_reason, on_easy_list, is_open,
              first_seen_at, last_seen_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", rows)
 
+    # Three roles already prepared in the background: Today's "Ready to apply" list.
+    for rid in ("e2e-120", "e2e-122", "e2e-124"):  # older roles other tests don't act on
+        conn.execute("INSERT INTO prep (role_id, created_at, model, drafts_json) VALUES (?, ?, NULL, '{}')",
+                     (rid, now_iso(now)))
+
     today = date.today()
     apps = [
         ("Oldco Robotics", "Software Intern", "Applied", today - timedelta(days=25), None),

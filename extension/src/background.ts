@@ -96,14 +96,14 @@ async function handle(msg: Record<string, any>, sender: chrome.runtime.MessageSe
         | { role_id: string | null; values: unknown[]; at: number }
         | undefined
       if (!snap || !snap.role_id || Date.now() - snap.at > SNAPSHOT_MINUTES * 60_000) return { logged: false }
-      const app = await api<{ company: string }>('/api/ext/submitted', {
+      const app = await api<{ company: string; title: string; session: unknown }>('/api/ext/submitted', {
         method: 'POST',
         body: JSON.stringify({ role_id: snap.role_id, values: snap.values, url: msg.url }),
       })
       await chrome.storage.session.remove(snapKey(tabId))
       const cur = (await chrome.storage.session.get(tabKey(tabId)))[tabKey(tabId)] ?? {}
-      await chrome.storage.session.set({ [tabKey(tabId)]: { ...cur, submitted: true, at: Date.now() } })
-      return { logged: true, company: app.company }
+      await chrome.storage.session.set({ [tabKey(tabId)]: { ...cur, submitted: true, session: app.session, at: Date.now() } })
+      return { logged: true, company: app.company, role: { id: snap.role_id, company: app.company, title: app.title }, session: app.session }
     }
     case 'fill-page': {
       // "Fill this page" on a site the extension doesn't run on by itself: Chrome asked me for access
@@ -112,6 +112,13 @@ async function handle(msg: Record<string, any>, sender: chrome.runtime.MessageSe
       await chrome.scripting.executeScript({ target: { tabId: msg.tabId, allFrames: true }, files: ['content.js'] })
       return { ok: true }
     }
+    case 'session':
+      return api('/api/sessions/current')
+    case 'session-next':
+      // Opens the next role in a new tab (the app opens it, like Apply); skip = move on without applying.
+      return api(`/api/sessions/${msg.id}/next`, { method: 'POST', body: JSON.stringify({ skip: !!msg.skip }) })
+    case 'session-stop':
+      return api(`/api/sessions/${msg.id}/stop`, { method: 'POST' })
     case 'open-app': {
       const { app } = await settings()
       await chrome.tabs.create({ url: app })

@@ -74,13 +74,13 @@ def match_role(conn: sqlite3.Connection, url: str, now: datetime | None = None) 
         if found:
             found.sort(key=lambda r: r.get("opened_at") or "", reverse=True)  # the one I just opened first,
             found.sort(key=lambda r: not r["is_open"])  # then open roles before closed ones (stable sorts)
-            return {"role": _brief(found[0]), "how": how, "candidates": [_brief(r) for r in found[:5]]}
+            return {"role": brief(found[0]), "how": how, "candidates": [brief(r) for r in found[:5]]}
     if recent:
-        return {"role": _brief(recent[0]), "how": "recent", "candidates": [_brief(r) for r in recent[:5]]}
+        return {"role": brief(recent[0]), "how": "recent", "candidates": [brief(r) for r in recent[:5]]}
     return {"role": None, "how": None, "candidates": []}
 
 
-def _brief(r: dict[str, Any]) -> dict[str, Any]:
+def brief(r: dict[str, Any]) -> dict[str, Any]:
     return {k: r.get(k) for k in ("id", "company", "title", "url", "system", "tier", "category", "is_open",
                                   "application_id", "application_status")}
 
@@ -234,7 +234,7 @@ def plan(cfg: Config, conn: sqlite3.Connection, role: dict[str, Any] | None, raw
     out = [fill_for(Field.parse(d), prof, answers, category, p, state, cfg) for d in raw_fields]
     variant, path = profile.resume_for(prof, category)
     return {
-        "role": _brief(role) if role else None,
+        "role": brief(role) if role else None,
         "prep_state": state,
         "prep_error": jobs.errors.get(role["id"]) if role and jobs else None,
         "resume": {"variant": variant, "label": profile.resume_label(variant), "path": path},

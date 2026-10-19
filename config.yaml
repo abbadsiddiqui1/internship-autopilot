@@ -30,6 +30,13 @@ schedule:
 # How Apply links open (SPEC §3). {url} is replaced with the link.
 open_command: ["open", "-a", "Google Chrome", "{url}"]
 
+# Background prep after each sync (SPEC §15.6): new roles passing my saved Roles filters are prepared
+# ahead of time, Easy apply first, up to this many a day (each one may call the Claude API).
+prep:
+  auto:
+    enabled: true
+    max_per_day: 15
+
 # The Autopilot Fill Chrome extension (SPEC §15). Its ID comes from the fixed public key in
 # extension/manifest.json; only this extension may pair with the app.
 extension:

@@ -62,13 +62,18 @@ def headline(total: int, easy: int) -> str:
     return f"{total} new role{'s' if total != 1 else ''}, {easy} Easy apply"
 
 
-def after_sync(cfg: Config, conn: sqlite3.Connection, result: Any) -> dict[str, Any] | None:
+def after_sync(cfg: Config, conn: sqlite3.Connection, result: Any, prepped: dict[str, Any] | None = None) -> dict[str, Any] | None:
     s = new_role_summary(conn, result.run_id)
-    if s["total"] == 0 and not s["watched"]:
+    if s["total"] == 0 and not s["watched"] and not (prepped and prepped.get("done")):
         return None
+    message = headline(s["total"], s["easy"])
+    if prepped and prepped.get("ready"):
+        message += f" · {prepped['ready']} ready to apply"
+    if prepped and prepped.get("limit_hit"):
+        message += f" ({prepped['waiting']} more wait for tomorrow's prep budget)"
     subtitle = f"Watched: {', '.join(s['watched'])} posted Summer 2027 roles" if s["watched"] else ""
-    notify(cfg, "Internship Autopilot", headline(s["total"], s["easy"]), subtitle)
-    return s
+    notify(cfg, "Internship Autopilot", message, subtitle)
+    return {**s, "message": message}
 
 
 def sync_failed(cfg: Config, error: str) -> None:
