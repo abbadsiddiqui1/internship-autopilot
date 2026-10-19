@@ -26,8 +26,8 @@ the results, and stop until I say continue.
      its new owner's, if it was acquired).
 4. **A second tracker for applications I've submitted**, with status from Applied through Offer.
 5. **Automate everything except Submit:** finding roles, daily alerts, pulling each form's
-   questions, drafting answers from my own information, opening the application with the
-   Simplify Copilot extension ready to autofill, and keeping statuses current.
+   questions, drafting answers from my own information, opening the application and filling
+   it in with the project's own Chrome extension (§15), and keeping statuses current.
 6. **I don't verify anything by hand.** The app checks links and listings itself and only asks
    me when it truly can't decide.
 
@@ -35,8 +35,10 @@ the results, and stop until I say continue.
 
 ## 2. Ground rules (every phase)
 
-1. **I submit every application myself.** The app never clicks Submit, creates employer
-   accounts, enters passwords, or solves CAPTCHAs. It opens the page and hands me the prep.
+1. **I submit every application myself.** The app and its extension never click Submit (or
+   Next/Continue on multi-page forms), create employer accounts, enter passwords, solve
+   CAPTCHAs or enter email verification codes. They open the page, fill in fields, and hand
+   me the prep; I review and submit.
 2. **Private by default.** Runs on `localhost` only. My profile, answers, applications and
    database never go into the forks (forks of public repos are public) and are gitignored in
    this project's own private repo. The only data that leaves the Mac is what's sent to the
@@ -63,7 +65,7 @@ the results, and stop until I say continue.
 | Serving | FastAPI serves the built frontend; app at `http://localhost:8765` |
 | Background jobs | `launchd` LaunchAgents (server always running; scheduled sync and checks) |
 | Notifications | macOS notifications via `osascript` |
-| Browser for applying | Google Chrome with the **Simplify Copilot** extension; the app opens Apply links with `open -a "Google Chrome" <url>` (configurable) |
+| Browser for applying | Google Chrome with the project's own **Autopilot Fill** extension (§15; replaces Simplify Copilot, whose AI features are paid); the app opens Apply links with `open -a "Google Chrome" <url>` (configurable; falls back to the default browser) |
 | Tests | `pytest` + `respx` (backend), Vitest + Testing Library (frontend), Playwright smoke test of the UI |
 
 Project folder: `~/internship-autopilot` (a new, separate private repo). Both source lists are
@@ -354,16 +356,13 @@ Install with `launchctl bootstrap gui/$(id -u) <plist>`, remove with `bootout`.
 
 ---
 
-## 10. Applying with Simplify Copilot + prep
+## 10. Applying + prep
 
-**Flow:** I press Apply → Chrome opens the posting → Simplify Copilot fills the standard fields
-from my Simplify profile → the app's prep panel shows the role's custom questions with drafted
-answers to copy → I review everything and submit → the app asks "Did you submit?" when I come
-back → Yes logs it to My applications.
-
-Simplify Copilot settings I'll use: autofill on; **"continuously autofill multipage forms" off**
-(so nothing advances past a page without me); AI answers for unique questions off (the app's
-drafts come from my own answers instead).
+**Flow (until §15 is built):** I press Apply → Chrome opens the posting → the app's prep panel
+shows the form's fields copied from my profile and the custom questions with drafted answers to
+copy → I review everything and submit → the app asks "Did you submit?" when I come back → Yes
+logs it to My applications. Once the extension (§15) exists, it fills the form from the same
+prep instead of me copying, and it notices the confirmation page itself.
 
 **Prep (`/api/prep/{role_id}`):**
 1. Collect the job description and the form's questions:
@@ -488,6 +487,44 @@ company's facts with sources, and they must not share the same text.
 - Phone access: Tailscale to reach the Mac, or deploy to Railway with a login.
 - Resume variants: pick bullets per role and export a PDF from a template.
 
+**Phases 8–11: our own autofill extension and apply sessions (§15).** Same rules as every
+phase: tests pass, demo, then continue. None of these phases ever clicks Submit or Next.
+
+**Phase 8: Secure local API + extension foundation + Greenhouse and Lever.** Pairing token and
+origin checks (§15.2), `/api/ext/*` endpoints, the extension skeleton (service worker, side
+panel, fill engine), the Greenhouse and Lever adapters, confirmation-page detection.
+*Accept:* every `/api/*` request without the token or from another origin is rejected (pytest);
+with the extension loaded into Playwright's Chromium against saved Greenhouse (hosted and
+embedded on a company site) and Lever form fixtures, every field prep can answer is filled with
+exactly the prep value, the right resume PDF is attached, unanswerable fields are highlighted
+and listed in the side panel, password fields are untouched, and an instrumented Submit button
+records zero clicks; loading the fixture's confirmation page logs the application with the
+answers that were on the form. Live demo: open a real Greenhouse posting from the app and show
+the filled form (not submitted).
+
+**Phase 9: Ashby, SmartRecruiters, the rest of Easy apply, and the generic filler.** Adapters for
+Ashby, SmartRecruiters, Workable, Rippling, JazzHR, Jobvite, BambooHR, Recruitee, Teamtailor and
+Breezy (captured fixtures first); the generic label-matching filler for any other site, run only
+when I click the extension's button.
+*Accept:* the Phase 8 checks pass on a saved form for each adapter; a coverage report shows, per
+system, the share of open roles whose form the extension fills completely, partly, or not at
+all (measured on saved forms, never by submitting).
+
+**Phase 10: Apply sessions and auto-prep.** Queue, background prep with a daily budget, the
+apply-session flow, Today and notification changes (§15.6).
+*Accept:* a sync with new fixture roles that match my filters prepares them in the background
+within the budget and the notification says how many are ready; starting a session with three
+fixture roles opens the first, and logging a confirmation opens the next; the budget stops
+background prep at the limit and says so in Today; the 60% similarity check compares against
+the answers actually submitted.
+
+**Phase 11: Workday.** Per-page Workday adapter (§15.5) with sign-in detection and a list of
+tenants I have accounts with (names only, never passwords).
+*Accept:* on saved fixtures of each Workday page (My Information, My Experience, Application
+Questions, Voluntary Disclosures, Self Identify) the fields are filled and the Next/Save and
+Continue button records zero clicks; the sign-in and create-account pages are detected and
+left alone with a "Sign in yourself" message.
+
 ---
 
 ## 13. Files in this folder
@@ -504,6 +541,7 @@ company's facts with sources, and they must not share the same text.
 | `reference/easy_xref.py` | Simplify cross-reference, false matches, acquisitions |
 | `reference/split_easy.py` | Easy apply vs Everything else classification |
 | `reference/merge_easy.py` | How the companies seed file was assembled |
+| `extension/` | The Autopilot Fill Chrome extension (§15; built from Phase 8) |
 
 ---
 
@@ -522,3 +560,129 @@ Paste this as the first message in Claude Code, opened in `~/internship-autopilo
 
 After that, one message per phase: "Build Phase N as specified, run its acceptance checks,
 show me the results, and stop."
+
+---
+
+## 15. Our own autofill extension and apply sessions
+
+**Why:** Simplify Copilot's AI features are paid, and copying its code would break its terms. The
+app already has everything an autofill needs (profile, resumes, saved answers, per-role prep),
+so the missing piece is a small Chrome extension that puts that prep into the form. It's loaded
+with **Load unpacked** (Developer mode) from `extension/`, never published to the Chrome Web
+Store, and talks only to `http://127.0.0.1:8765`.
+
+**End to end, what's automated and what stays mine:**
+
+| Step | Who |
+|---|---|
+| Find roles, classify Easy apply, notify me (§9) | App |
+| Prepare each new matching role in the background: questions, company facts, drafts, resume choice (§15.6) | App |
+| Open the next role in an apply session | App |
+| Fill every field it can, attach the resume, paste drafts, highlight what it couldn't fill | Extension |
+| Sign in, create accounts, CAPTCHAs, email codes | **Me** |
+| Review every field and draft; edit anything marked `[REVIEW]` or `[NEEDS YOUR INPUT]` | **Me** |
+| Click Next on each page and Submit at the end | **Me** |
+| Detect the confirmation page, log the application with the answers I sent and the resume used | Extension + app |
+| Open the next role in the session | App |
+| Track status changes from email (optional Phase 7) | App suggests, I approve |
+
+### 15.1 Parts
+
+- **Extension (Manifest V3, TypeScript, built with Vite into `extension/dist/`):** a service
+  worker (the only part that talks to the app), content scripts (one adapter per application
+  system plus the generic filler), and a Chrome side panel (role, fill status per field, drafts
+  with copy buttons, "Fill again", "Skip this role", "Next role"). The manifest has a fixed
+  `key` so the extension ID never changes. Host permissions list only the ATS domains from §5;
+  company sites get access only through `activeTab` when I click the extension's button.
+- **App:** new `/api/ext/*` endpoints, a background prep queue, apply sessions, and a Settings
+  card to pair the extension and set the prep budget.
+- **One source of truth for answers:** the extension reads the fields on the page and sends
+  them to the app, and the app decides every value using the same Python code as prep
+  (`standard_answer`, the §10 rules, the drafts). The extension never decides an answer.
+
+### 15.2 Securing the local API (first, before any profile data leaves the app)
+
+Today any website I visit can send requests to `127.0.0.1:8765`. Before the extension exists:
+- Generate a random token on first run and store it in `data/` (gitignored; the token never
+  goes into git or logs). The web UI gets it in a same-origin `HttpOnly` cookie; the extension
+  gets it once through pairing (I copy a code from the app's Settings into the extension's
+  setup page).
+- Reject every `/api/*` request that has neither the cookie nor the token header. Also reject
+  any request whose `Origin` is neither the app nor the extension's fixed ID, and answer
+  Chrome's Private Network Access preflight only for the extension.
+- CORS allows only `chrome-extension://<fixed id>`.
+
+### 15.3 Endpoints
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/api/ext/pair` | Exchange the pairing code for the token |
+| GET | `/api/ext/match?url=` | Which role is this page? Matches on the normalized URL, the ATS job ID (Greenhouse `gh_jid`/token, Lever posting ID, Ashby job ID, Workday req ID), and the role I opened in the last 30 minutes; returns the role, or a short list to pick from |
+| POST | `/api/ext/plan` | Body: the fields found on the page (label, type, required, options, field key). Returns a value for each one with its source (`profile`, `eligibility`, `draft`, `resume`) and its status (`fill`, `review`, `needs_input`, `skip`), running prep first if there isn't one yet |
+| GET | `/api/ext/file/{kind}` | The resume variant, transcript or cover letter PDF for this role |
+| POST | `/api/ext/submitted` | Confirmation page seen: role ID, final field values, page URL. Creates or updates the application (status Applied) and stores the answers I actually sent |
+| GET/POST | `/api/sessions`, `/api/sessions/{id}/next` | Apply sessions (§15.6) |
+
+New table `application_answers (application_id, label, value, source)` (migration 0003), so the
+60% similarity check compares against what I actually submitted, not the draft.
+
+### 15.4 The fill engine (content script)
+
+1. **Find fields:** resolve each input's label from `<label for>`, `aria-labelledby`,
+   `aria-label`, fieldset legends or nearby text, plus adapter-specific keys (Greenhouse
+   question IDs, Lever `cards[...]` names, Workday `data-automation-id`).
+2. **Ask the app** (`/api/ext/plan`) for the values.
+3. **Fill like a person would, so React forms register it:** set values through the native
+   setter and dispatch `input`/`change`/`blur`; open custom dropdowns and click the matching
+   option; tick radios and checkboxes; attach PDFs to file inputs through `DataTransfer`;
+   enter dates in the form's own format.
+4. **Never touch:** buttons of any kind (Submit, Next, Save and Continue, Apply), password
+   fields, CAPTCHA frames, account sign-up forms, email verification code fields. Adapters only
+   have "fill field" actions; there's no "click button" action in the code at all.
+5. **Show what happened:** green outline = filled from the profile, amber = draft to review,
+   red = needs me; the side panel lists the amber and red ones with jump links.
+6. **Re-fill on change:** watch for fields that appear later (conditional questions, the next
+   page I moved to) and fill only new, empty fields. Never overwrite something I typed.
+7. **Notice submission without causing it:** recognize each system's confirmation page or
+   message (built from saved fixtures). Before that, passively record the field values when the
+   form's own submit event fires, and send them with `/api/ext/submitted`.
+
+### 15.5 Adapters, in build order (open-role counts from Oct 17, 2026)
+
+| Phase | System | Open roles | Notes |
+|---|---|---|---|
+| 8 | Greenhouse | 286 | Hosted boards and the `job_app` embed iframe on company sites; questions already parsed by prep |
+| 8 | Lever | 33 | `/apply` page; already parsed by prep |
+| 9 | Ashby | 72 | Single-page app; capture the form from the live page |
+| 9 | SmartRecruiters | 48 | One-click apply flow |
+| 9 | Other Easy apply systems | ~60 | Workable, Rippling, JazzHR, Jobvite, BambooHR, Recruitee, Teamtailor, Breezy |
+| 9 | Generic filler | – | Label matching on any page, only when I click the button |
+| 11 | Workday | 764 | Accounts per company, so I sign in; one page at a time, filled when it loads, and I click Save and Continue. Correct the fields Workday's resume parsing filled wrong, only where they differ from my profile |
+
+iCIMS, Oracle Cloud, SuccessFactors and Taleo get the generic filler only, unless a later
+coverage report (Phase 9) shows a dedicated adapter would be worth building.
+
+### 15.6 Apply sessions and auto-prep
+
+- **Auto-prep after each sync:** new open roles that pass my saved filters get prep in the
+  background, Easy apply first, then newest first. Budget in `config.yaml`
+  (`prep.auto.max_per_day`, default 15). The notification and Today say "N roles ready to
+  apply". Without an API key, auto-prep still copies the standard fields.
+- **Apply session:** in the Roles tab I pick roles, or press "Start session" on Today's ready
+  list. The app opens the first role, and the extension fills it. When the confirmation page
+  is detected, the side panel shows "Logged ✓ · Next role (3 left)". I click it to open the
+  next one, or "Skip" to move on without applying.
+- **Logging:** the extension's confirmation detection replaces the "Did you submit?" prompt
+  for the systems it supports. The prompt stays for everything else.
+
+### 15.7 Testing
+
+- Capture each form once with `scripts/capture_form_fixtures.py`: Playwright saves the page's
+  HTML and assets to `tests/fixtures/forms/<system>/`. It's read-only: it never fills or
+  submits anything, and saved copies contain no personal data.
+- Playwright loads the built extension into Chromium (`--load-extension`) against a local fixture
+  server and a test app instance (the `.e2e/` profile is the fictional test person). For each
+  fixture it checks the filled values, the attached file, the highlighted fields, untouched
+  passwords and zero clicks on any button (a test listener on every button fails the test).
+- Fill logic that doesn't depend on a page (label resolution, value formatting, matching)
+  gets Vitest unit tests; the matching rules in `/api/ext/plan` get pytest tests.
