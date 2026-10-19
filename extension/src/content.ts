@@ -14,7 +14,7 @@ import {
   summary,
 } from './core'
 
-type Kind = 'input' | 'react' | 'native-select' | 'radios' | 'checkboxes' | 'file' | 'yesno' | 'autocomplete'
+type Kind = 'input' | 'react' | 'native-select' | 'radios' | 'checkboxes' | 'file' | 'yesno' | 'autocomplete' | 'pick'
 interface Found {
   info: FieldInfo
   kind: Kind
@@ -35,6 +35,10 @@ interface Adapter {
   /** Controls this system draws its own way (Ashby's Yes/No and type-ahead). */
   special?(el: HTMLElement): 'yesno' | 'autocomplete' | null
   skip?(el: HTMLElement): boolean
+  /** Choices drawn as buttons (Workday dropdowns): listed for me to pick, never clicked. */
+  pickers?(form: HTMLElement): HTMLElement[]
+  /** Account pages (sign in / create account): the extension fills nothing there. */
+  accountPage?(): boolean
   /** Wait after attaching the resume (Lever reads it and fills fields itself). */
   afterResumeMs: number
 }
@@ -95,6 +99,26 @@ const ashby: Adapter = {
   afterResumeMs: 1500,
 }
 
+const WD_FIELD = '[data-automation-id^="formField-"]'
+const WD_ACCOUNT = '[data-automation-id=signInContent], [data-automation-id=createAccountSubmitButton], [data-automation-id=signInSubmitButton]'
+const workday: Adapter = {
+  name: 'workday',
+  accountPage: () => !!document.querySelector(WD_ACCOUNT) || [...document.querySelectorAll('input[type=password]')].some((i) => i.getClientRects().length),
+  form: () => {
+    const page = document.querySelector<HTMLElement>('[data-automation-id=applyFlowPage]')
+    if (!page || workday.accountPage!()) return null
+    return page.querySelector(`${WD_FIELD}, input, textarea`) ? page : null
+  },
+  questionLabel: (el) => {
+    const f = el.closest(WD_FIELD)
+    const l = f?.querySelector('label, legend')
+    return l ? text(l) : null
+  },
+  key: (el) => el.getAttribute('data-automation-id') || el.closest(WD_FIELD)?.getAttribute('data-automation-id')?.replace(/^formField-/, '') || null,
+  pickers: (form) => [...form.querySelectorAll<HTMLElement>(`${WD_FIELD} button[aria-haspopup=listbox]`)],
+  afterResumeMs: 4000, // Workday reads the resume and fills fields itself
+}
+
 const APPLICATION_HINT = /e-?mail|first.?name|last.?name|full.?name|resume|\bcv\b/i
 /** Any other application form: the form with the most fields that looks like an application. */
 const generic: Adapter = {
@@ -143,6 +167,7 @@ const SYSTEM_HOSTS: [RegExp, Adapter][] = [
   [/(^|\.)greenhouse\.io$/, greenhouse],
   [/(^|\.)lever\.co$/, lever],
   [/(^|\.)ashbyhq\.com$/, ashby],
+  [/(^|\.)myworkday(jobs|site)\.com$/, workday],
 ]
 
 function adapterFor(host: string): Adapter {
@@ -292,6 +317,11 @@ async function discover(form: HTMLElement, adapter: Adapter): Promise<Found[]> {
       out.push({ info: { key: k, label, type: el.tagName === 'TEXTAREA' ? 'textarea' : 'text', required: requiredOf(el, label, adapter) }, kind: 'input', els: [el], mark: el })
     }
   }
+  for (const el of adapter.pickers?.(form) ?? []) {
+    const label = cleanLabel(labelFor(el, adapter))
+    const k = tag(el, keyOf(el, adapter))
+    out.push({ info: { key: k, label, type: 'select', required: requiredOf(el, label, adapter), options: [] }, kind: 'pick', els: [el], mark: el.closest<HTMLElement>(WD_FIELD) ?? el })
+  }
   for (const [name, inputs] of groups) {
     const first = inputs[0]
     const k = tag(first, name)
@@ -371,6 +401,11 @@ async function apply(f: Found, p: FieldPlan, roleId: string | null): Promise<Fie
         })
         if (!hit) return { ...p, status: 'needs_input', note: `No option “${wanted.join(', ')}” here` }
         break
+      }
+      case 'pick': {
+        // A dropdown drawn as a button: the extension never clicks buttons, so it says what to pick.
+        if (p.value && text(el) === p.value) break
+        return { ...p, status: p.value ? 'needs_input' : p.status, note: p.value ? `Choose “${p.value}”` : p.note }
       }
       case 'yesno': {
         // Ashby draws Yes/No as two buttons over a hidden checkbox; the checkbox is the real input
@@ -623,6 +658,12 @@ async function checkSubmitted(adapter: Adapter): Promise<boolean> {
 async function main() {
   const adapter = adapterFor(location.hostname)
   if (await checkSubmitted(adapter)) return
+  if (adapter.accountPage?.()) {
+    // Signing in and creating accounts are mine: nothing is filled here, not even the email.
+    state = { ...state, error: 'Sign in or create your account yourself. Each page of the application fills in as it opens after that.' }
+    showPill('Autopilot: sign in or create your account yourself; I fill the application pages after that')
+    await publish()
+  }
   // Some systems show the form only after I click their Apply button: wait for it as long as the page is open.
   const form = adapter.form() ?? (await new Promise<HTMLElement>((resolve) => {
     const obs = new MutationObserver(() => {
@@ -642,7 +683,9 @@ async function main() {
   }
   try {
     const m = await bg<{ role: State['role']; how: string | null; candidates: State['candidates'] }>({ type: 'match', url: location.href })
-    state = { ...state, roleId: m.role?.id ?? null, role: m.role, how: m.how, candidates: m.candidates }
+    state = { ...state, roleId: m.role?.id ?? null, role: m.role, how: m.how, candidates: m.candidates, error: undefined }
+    // Past the sign-in: remember this Workday site (its name only) for the app's list of my accounts.
+    if (adapter === workday) void bg({ type: 'workday-account', url: location.href, company: m.role?.company ?? null }).catch(() => {})
   } catch (e) {
     state = { ...state, error: (e as Error).message }
     showPill(`Autopilot: ${(e as Error).message}`)
@@ -652,19 +695,25 @@ async function main() {
   await fillOnce(adapter, form)
   watchSubmit(form)
 
-  // Fields that appear later (conditional questions) and drafts that finish later get filled too.
+  // Fields that appear later (conditional questions, the next step of a multi-page form, even when the
+  // site swaps the whole form out) and drafts that finish later get filled too.
   let timer: number | undefined
+  let current: HTMLElement = form
+  const countOf = (f: HTMLElement) => f.querySelectorAll('input, textarea, select, button[aria-haspopup=listbox]').length
+  let countControls = countOf(form)
   new MutationObserver(() => {
     clearTimeout(timer)
     timer = window.setTimeout(() => {
-      const fresh = form!.querySelectorAll('input, textarea, select').length
-      if (fresh !== countControls) {
+      const now = adapter.form()
+      if (!now) return
+      const fresh = countOf(now)
+      if (now !== current || fresh !== countControls) {
+        current = now
         countControls = fresh
-        void fillOnce(adapter, form!)
+        void fillOnce(adapter, now)
       }
     }, 800)
-  }).observe(form, { childList: true, subtree: true })
-  let countControls = form.querySelectorAll('input, textarea, select').length
+  }).observe(document.documentElement, { childList: true, subtree: true })
   const poll = window.setInterval(() => {
     if (state.prep_state === 'running' || state.plan.some((p) => p.status === 'pending')) void fillOnce(adapter, form!)
     else clearInterval(poll)
@@ -672,7 +721,7 @@ async function main() {
   // Single-page confirmation (Greenhouse shows it without a reload).
   let lastUrl = location.href
   const watchUrl = window.setInterval(async () => {
-    if (location.href !== lastUrl || !document.contains(form!)) {
+    if (location.href !== lastUrl || !document.contains(current)) {
       lastUrl = location.href
       if (await checkSubmitted(adapter)) clearInterval(watchUrl)
     }
@@ -682,6 +731,18 @@ async function main() {
     if (msg.type === 'refill') {
       if (msg.role_id !== undefined) state = { ...state, roleId: msg.role_id }
       void fillOnce(adapter, form!).then(() => reply({ ok: true }))
+      return true
+    }
+    if (msg.type === 'capture') {
+      // A copy of this page's form for building fill rules, with every value I typed or that was filled removed.
+      const doc = document.documentElement.cloneNode(true) as HTMLElement
+      doc.querySelectorAll('script, style, noscript, svg, img, iframe, #autopilot-pill, link').forEach((x) => x.remove())
+      doc.querySelectorAll('input, textarea').forEach((i) => {
+        i.removeAttribute('value')
+        if (i.tagName === 'TEXTAREA') i.textContent = ''
+      })
+      doc.querySelectorAll('[data-autopilot-status]').forEach((x) => x.removeAttribute('data-autopilot-status'))
+      void bg<{ saved: string }>({ type: 'capture', url: location.href, html: `<!doctype html>${doc.outerHTML}` }).then(reply, (e) => reply({ error: String(e) }))
       return true
     }
     if (msg.type === 'reveal') {

@@ -38,7 +38,7 @@ export interface Plan {
 }
 
 /** Fields the extension must never touch, whatever the form says. */
-export const NEVER = /captcha|password|passwd|one[-_ ]?time|otp\b|verification[-_ ]?code|security[-_ ]?code/i
+export const NEVER = /captcha|password|passwd|one[-_ ]?time|otp\b|verification[-_ ]?code|security[-_ ]?code|honeypot|beecatcher|bot[-_ ]?(trap|catcher)/i
 
 export function cleanLabel(text: string): string {
   return text

@@ -671,6 +671,14 @@ What Phase 9 found (`npm run coverage`, `logs/reports/fill-coverage-<date>.md`):
 - Rippling, BambooHR, Jobvite and Pinpoint show the form after their own Apply button, which I press;
   the extension waits for the form as long as the page is open.
 
+Phase 11 (Workday) status: every application step is behind a per-company login, and accounts are
+mine to create, so real step pages can't be saved without me. Built and tested: the account-page guard
+on J&J's real sign-in page (nothing filled, honeypot untouched), text/file/radio filling on each step as
+it opens, Workday dropdowns (drawn as buttons) listed as "Choose X" instead of clicked, the list of
+Workday sites I've signed in to, and the side panel's **Save this form**, which writes the current
+page without values to `logs/captures/`. Step tests use pages written from Workday's markup
+conventions until real captures replace them.
+
 ### 15.6 Apply sessions and auto-prep
 
 - **Auto-prep after each sync:** new open roles that pass my saved filters get prep in the

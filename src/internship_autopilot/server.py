@@ -310,6 +310,25 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         filename = f"{who} {'Resume' if kind == 'resume' else kind.replace('_', ' ').title()}.pdf".strip()
         return FileResponse(path, media_type="application/pdf", filename=filename)
 
+    @app.post("/api/ext/workday-account")
+    def ext_workday_account(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        try:
+            return ext.record_workday_account(conn, str(body.get("url") or ""), body.get("company"))
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+
+    @app.get("/api/workday-accounts")
+    def get_workday_accounts(conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return {"accounts": ext.workday_accounts(conn)}
+
+    @app.post("/api/ext/capture")
+    def ext_capture(body: dict[str, Any]) -> dict[str, Any]:
+        try:
+            path = ext.save_capture(cfg, str(body.get("url") or ""), str(body.get("html") or ""))
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from e
+        return {"saved": str(path.relative_to(cfg.root))}
+
     @app.post("/api/ext/submitted")
     def ext_submitted(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
         try:

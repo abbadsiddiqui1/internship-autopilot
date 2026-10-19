@@ -38,7 +38,7 @@ describe('labels and options', () => {
     expect(sameOption(['Yes', 'No'], 'Maybe')).toBeNull()
   })
   it('never touches passwords, captchas or codes', () => {
-    for (const s of ['g-recaptcha-response', 'password', 'otp', 'verification_code', 'h-captcha-response']) expect(NEVER.test(s)).toBe(true)
+    for (const s of ['g-recaptcha-response', 'password', 'otp', 'verification_code', 'h-captcha-response', 'beecatcher']) expect(NEVER.test(s)).toBe(true)
     for (const s of ['first_name', 'question_123', 'email']) expect(NEVER.test(s)).toBe(false)
   })
 })

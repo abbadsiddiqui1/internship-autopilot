@@ -30,7 +30,9 @@
     "https://*.pinpointhq.com/*",
     "https://*.recruitee.com/*",
     "https://*.teamtailor.com/*",
-    "https://*.breezy.hr/*"
+    "https://*.breezy.hr/*",
+    "https://*.myworkdayjobs.com/*",
+    "https://*.myworkdaysite.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -61,7 +63,9 @@
         "https://*.pinpointhq.com/*",
         "https://*.recruitee.com/*",
         "https://*.teamtailor.com/*",
-        "https://*.breezy.hr/*"
+        "https://*.breezy.hr/*",
+        "https://*.myworkdayjobs.com/*",
+        "https://*.myworkdaysite.com/*"
       ],
       "js": [
         "page.js"
@@ -88,7 +92,9 @@
         "https://*.pinpointhq.com/*",
         "https://*.recruitee.com/*",
         "https://*.teamtailor.com/*",
-        "https://*.breezy.hr/*"
+        "https://*.breezy.hr/*",
+        "https://*.myworkdayjobs.com/*",
+        "https://*.myworkdaysite.com/*"
       ],
       "js": [
         "content.js"

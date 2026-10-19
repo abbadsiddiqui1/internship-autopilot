@@ -26,7 +26,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const SYSTEMS = ['Greenhouse', 'Lever', 'Ashby', 'SmartRecruiters', 'JazzHR', 'Rippling', 'Jobvite', 'BambooHR', 'Pinpoint']
 const rows = URLS.map((url) => ({ system: 'Probe', company: new URL(url).host, url }))
 for (const system of URLS.length ? [] : SYSTEMS) {
-  const out = execFileSync('sqlite3', ['-readonly', '-separator', '\t', resolve(ROOT, 'data/autopilot.db'),
+  // A plain read (sqlite3 -readonly can't open a database the app holds open in WAL mode).
+  const out = execFileSync('sqlite3', ['-separator', '\t', resolve(ROOT, 'data/autopilot.db'),
     `SELECT system, company, url FROM roles WHERE is_open = 1 AND system = '${system}' ORDER BY date_posted DESC LIMIT ${PER}`], { encoding: 'utf8' })
   for (const line of out.trim().split('\n').filter(Boolean)) {
     const [s, company, url] = line.split('\t')

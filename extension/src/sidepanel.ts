@@ -69,7 +69,8 @@ async function render() {
     <p class="small muted">Nothing is submitted for you. Review every field, then click the form's own Submit.</p>
     ${st.prep_state === 'running' ? `<p class="small muted">Drafting answers in the app…</p>` : ''}
     ${st.prep_error ? `<p class="warn small">Prep failed: ${esc(st.prep_error)}</p>` : ''}
-    <div class="row"><button id="refill">Fill again</button><button id="open-app">Open the app</button></div>
+    <div class="row"><button id="refill">Fill again</button><button id="open-app">Open the app</button><button id="capture" title="Saves this page's form, without any values, to logs/captures/ on this Mac so fill rules can be built for it">Save this form</button></div>
+    <p id="capture-note" class="small muted"></p>
     ${section('Needs you', need)}
     ${section('Check these', review, true)}
     ${section('Drafting', pending)}
@@ -84,6 +85,10 @@ async function render() {
   document.getElementById('next-role')?.addEventListener('click', () => sessionAct('session-next'))
   document.getElementById('skip-role')?.addEventListener('click', () => sessionAct('session-next', true))
   document.getElementById('stop-session')?.addEventListener('click', () => sessionAct('session-stop'))
+  document.getElementById('capture')!.onclick = async () => {
+    const res = tabId == null ? null : await chrome.tabs.sendMessage(tabId, { type: 'capture' })
+    document.getElementById('capture-note')!.textContent = res?.saved ? `Saved ${res.saved}` : res?.error ?? 'Nothing to save on this page'
+  }
   document.getElementById('refill')!.onclick = () => tabId != null && chrome.tabs.sendMessage(tabId, { type: 'refill' })
   document.getElementById('open-app')!.onclick = () => chrome.runtime.sendMessage({ type: 'open-app' })
   document.getElementById('role')?.addEventListener('change', (e) => {

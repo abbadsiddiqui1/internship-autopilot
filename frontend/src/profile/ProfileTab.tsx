@@ -245,6 +245,10 @@ function ItemList({ items, fields, name, onChange }: { items: Obj[]; fields: str
 function ExtensionCard() {
   const toast = useToast()
   const [pair, setPair] = useState<{ code: string; minutes: number; extension_id: string } | null>(null)
+  const [workday, setWorkday] = useState<{ host: string; tenant: string; company: string | null; last_seen: string }[]>([])
+  useEffect(() => {
+    api<{ accounts: typeof workday }>('/api/workday-accounts').then((r) => setWorkday(r.accounts)).catch(() => {})
+  }, [])
   const getCode = async () => {
     try {
       setPair(await api('/api/ext/pairing-code'))
@@ -270,6 +274,19 @@ function ExtensionCard() {
           </span>
         )}
         {pair && <span className="text-xs text-zinc-500">works once, for {pair.minutes} minutes</span>}
+      </div>
+      <div className="mt-3 text-xs">
+        <strong>Workday sites you've signed in to</strong>{' '}
+        <span className="text-zinc-500">(each company is a separate account; names only, never passwords)</span>
+        {workday.length === 0 ? (
+          <p className="text-zinc-500">None yet.</p>
+        ) : (
+          <ul data-testid="workday-accounts" className="mt-1 list-disc pl-5">
+            {workday.map((a) => (
+              <li key={a.host + a.tenant}>{a.company ?? a.tenant} <span className="text-zinc-500">({a.host})</span></li>
+            ))}
+          </ul>
+        )}
       </div>
     </section>
   )

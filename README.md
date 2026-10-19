@@ -69,6 +69,15 @@ own servers straight away (Lever also reads it to pre-fill fields; the extension
 The local API now needs a token: the app's page gets it as a cookie, the extension by pairing. If an
 old tab shows "Not authorized", reload it.
 
+### Workday
+
+Each company's Workday site is its own account: sign in (or create the account) yourself; the extension
+fills nothing on sign-in pages. After that, each page fills as it opens; Workday's dropdowns are buttons,
+so the side panel lists them ("Country: choose United States") for you to pick, and you press Save and
+Continue. The Profile tab lists the Workday sites you've signed in to (names only). On a Workday page that
+isn't filled well, press **Save this form** in the side panel: it saves the page without any values to
+`logs/captures/` so fill rules can be built for it.
+
 ## Apply sessions and background prep (SPEC §15.6)
 
 After each sync, new roles that pass your saved Roles filters are prepared in the background, Easy apply

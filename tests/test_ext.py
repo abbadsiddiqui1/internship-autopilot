@@ -262,3 +262,30 @@ def test_submitted_logs_the_application_with_what_was_sent(me, conn):
     assert again["id"] == app["id"]  # one application per role
     assert [a["label"] for a in ext.submitted_answers(conn, app["id"])] == ["First Name", "Why Together?"]
     assert c.post("/api/ext/submitted", json={"role_id": "nope", "values": []}).status_code == 404
+
+
+# --- Phase 11: Workday ---------------------------------------------------------------------------------------
+
+WD_APPLY = ("https://jj.wd5.myworkdayjobs.com/en-US/JJ/job/Cincinnati%2C-Ohio%2C-United-States-of-America/"
+            "Quality-Data-Science-Co-Op---Summer-2027_R-103629/apply/applyManually")
+
+
+def test_workday_apply_pages_match_their_posting():
+    posting = "https://jj.wd5.myworkdayjobs.com/JJ/job/Cincinnati-Ohio-United-States-of-America/Quality-Data-Science-Co-Op---Summer-2027_R-103629"
+    assert ext.ats_ids(WD_APPLY) == ext.ats_ids(posting) == {("workday", "r-103629")}
+
+
+def test_workday_accounts_are_names_only(project, conn):
+    c = api_client(project)
+    r = c.post("/api/ext/workday-account", json={"url": WD_APPLY, "company": "Johnson & Johnson"}).json()
+    assert r == {"host": "jj.wd5.myworkdayjobs.com", "tenant": "JJ", "company": "Johnson & Johnson"}
+    c.post("/api/ext/workday-account", json={"url": WD_APPLY, "company": None})
+    accounts = c.get("/api/workday-accounts").json()["accounts"]
+    assert len(accounts) == 1 and accounts[0]["company"] == "Johnson & Johnson"
+    assert set(accounts[0]) == {"host", "tenant", "company", "first_seen", "last_seen"}
+    assert c.post("/api/ext/workday-account", json={"url": "https://evil.example/x"}).status_code == 400
+
+
+def test_captures_go_to_gitignored_logs(project):
+    r = api_client(project).post("/api/ext/capture", json={"url": WD_APPLY, "html": "<form></form>"}).json()
+    assert r["saved"].startswith("logs/captures/jj.wd5.myworkdayjobs.com-") and r["saved"].endswith(".html")

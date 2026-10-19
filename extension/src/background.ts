@@ -112,6 +112,10 @@ async function handle(msg: Record<string, any>, sender: chrome.runtime.MessageSe
       await chrome.scripting.executeScript({ target: { tabId: msg.tabId, allFrames: true }, files: ['content.js'] })
       return { ok: true }
     }
+    case 'workday-account':
+      return api('/api/ext/workday-account', { method: 'POST', body: JSON.stringify({ url: msg.url, company: msg.company }) })
+    case 'capture':
+      return api('/api/ext/capture', { method: 'POST', body: JSON.stringify({ url: msg.url, html: msg.html }) })
     case 'session':
       return api('/api/sessions/current')
     case 'session-next':

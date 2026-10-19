@@ -47,8 +47,11 @@ def ats_ids(url: str) -> set[tuple[str, str]]:
         out.add(("workable", m.group(1).upper()))
     if "applytojob.com" in host and (m := re.search(r"/apply/([A-Za-z0-9]{6,})", path)):
         out.add(("jazzhr", m.group(1)))
-    if "myworkdayjobs.com" in host and (m := re.search(r"_((?:JR|R|REQ)?[-\d]{4,}[\w-]*)$", path.rstrip("/").split("/")[-1])):
-        out.add(("workday", m.group(1).lower()))
+    if "myworkday" in host:
+        # .../job/<place>/<title>_R-103629[/apply/applyManually]: the requisition ID ends the job segment.
+        for seg in path.split("/"):
+            if m := re.search(r"_((?:JR|R|REQ)?[-\d]{4,}[\w-]*)$", seg):
+                out.add(("workday", m.group(1).lower()))
     return out
 
 
@@ -383,3 +386,37 @@ def submitted_answers(conn: sqlite3.Connection, app_id: int) -> list[dict[str, A
     return [dict(r) for r in conn.execute(
         "SELECT key, label, value, source FROM application_answers WHERE application_id = ? ORDER BY id", (app_id,))]
 
+
+
+# --- Workday accounts and form captures (Phase 11) ------------------------------------------------------
+
+def record_workday_account(conn: sqlite3.Connection, url: str, company: str | None, now: datetime | None = None) -> dict[str, Any]:
+    """A Workday site I've signed in to: the host and tenant from the URL, never anything about the login."""
+    p = urlparse(url)
+    host = (p.hostname or "").lower()
+    if "myworkday" not in host:
+        raise ValueError("Not a Workday site")
+    parts = [x for x in p.path.split("/") if x]
+    tenant = parts[1] if parts and re.fullmatch(r"[a-z]{2}-[A-Z]{2}", parts[0]) and len(parts) > 1 else (parts[0] if parts else "")
+    conn.execute("""INSERT INTO workday_accounts (host, tenant, company, first_seen, last_seen) VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT (host, tenant) DO UPDATE SET last_seen = excluded.last_seen,
+                    company = COALESCE(excluded.company, workday_accounts.company)""",
+                 (host, tenant, company, now_iso(now), now_iso(now)))
+    return {"host": host, "tenant": tenant, "company": company}
+
+
+def workday_accounts(conn: sqlite3.Connection) -> list[dict[str, Any]]:
+    return [dict(r) for r in conn.execute("SELECT * FROM workday_accounts ORDER BY last_seen DESC")]
+
+
+def save_capture(cfg: Config, url: str, html: str, now: datetime | None = None) -> Path:
+    """A form page saved from the side panel (values already stripped) to build fill rules from.
+    Goes to logs/captures/ (gitignored): a page can still show my name in its header."""
+    if len(html) > 5_000_000:
+        raise ValueError("Page too large to save")
+    host = re.sub(r"[^a-z0-9.-]+", "-", (urlparse(url).hostname or "page").lower())
+    stamp = (now or datetime.now(UTC)).strftime("%Y%m%d-%H%M%S")
+    out = cfg.path("logs_dir") / "captures" / f"{host}-{stamp}.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(f"<!-- captured from {url} -->\n{html}")
+    return out
