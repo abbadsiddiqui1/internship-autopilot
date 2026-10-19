@@ -13,6 +13,7 @@ export const EXT_ID = 'fdbfibhfiaaonjlakcekcnkogjmlkmhk'
 const FORMS = resolve(HERE, '../../tests/fixtures/forms')
 export const GH_URL = 'https://job-boards.greenhouse.io/togetherai/jobs/5267198007'
 export const GH_EMBED = 'https://job-boards.greenhouse.io/embed/job_app?for=togetherai&token=5267198007'
+export const ASHBY_URL = 'https://jobs.ashbyhq.com/abridge/aab11857-7ed3-4fc5-aab3-35256601117e/application'
 export const LEVER_URL = 'https://jobs.lever.co/waabi/480d9d41-33d0-429a-8883-7f9ec305a30f/apply'
 
 // Counts submissions of the application form (any form holding fields the extension filled). Pages
@@ -75,7 +76,7 @@ export const test = base.extend<{ context: BrowserContext; worker: Worker }>({
     // Everything off this Mac comes from the saved forms; anything not in them is aborted. Routes run
     // newest first, so the catch-all abort goes in first and each saved form falls back to it.
     await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort())
-    for (const har of ['lever-waabi', 'greenhouse-together-embed', 'greenhouse-together']) {
+    for (const har of ['jazzhr-healthpeak', 'ashby-abridge', 'lever-waabi', 'greenhouse-together-embed', 'greenhouse-together']) {
       await context.routeFromHAR(`${FORMS}/${har}.har.zip`, { url: /^https:\/\//, notFound: 'fallback' })
     }
     await use(context)

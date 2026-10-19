@@ -662,6 +662,15 @@ New table `application_answers (application_id, label, value, source)` (migratio
 iCIMS, Oracle Cloud, SuccessFactors and Taleo get the generic filler only, unless a later
 coverage report (Phase 9) shows a dedicated adapter would be worth building.
 
+What Phase 9 found (`npm run coverage`, `logs/reports/fill-coverage-<date>.md`):
+- Ashby draws Yes/No questions as two buttons over a hidden checkbox; the extension sets the
+  checkbox (checked = Yes, then unchecked = No) and never touches the buttons.
+- SmartRecruiters and Workable block automated browsers (HTTP 403 / Cloudflare), so no saved form
+  or live measurement is possible for them; in Chrome the generic filler runs there. Nothing is done
+  to get around bot protection.
+- Rippling, BambooHR, Jobvite and Pinpoint show the form after their own Apply button, which I press;
+  the extension waits for the form as long as the page is open.
+
 ### 15.6 Apply sessions and auto-prep
 
 - **Auto-prep after each sync:** new open roles that pass my saved filters get prep in the

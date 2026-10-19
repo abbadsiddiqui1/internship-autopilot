@@ -38,9 +38,11 @@ async function render() {
   }
   const st = tabId == null ? undefined : ((await chrome.storage.session.get(`tab:${tabId}`))[`tab:${tabId}`] as TabState | undefined)
   if (!st) {
-    root.innerHTML = `<h1>Autopilot Fill</h1><p class="muted">Open a Greenhouse or Lever application (Apply in the app opens it). Fields fill in as the page loads.</p>
-      <button id="open-app">Open the app</button>`
+    root.innerHTML = `<h1>Autopilot Fill</h1><p class="muted">Press Apply in the app. On Greenhouse, Lever, Ashby, Workable, JazzHR and the other
+      Easy apply systems, fields fill in as the form appears. On any other application page, use Fill this page.</p>
+      <div class="row"><button id="fill-page">Fill this page</button><button id="open-app">Open the app</button></div><p id="fill-note" class="small muted"></p>`
     document.getElementById('open-app')!.onclick = () => chrome.runtime.sendMessage({ type: 'open-app' })
+    document.getElementById('fill-page')!.onclick = fillThisPage
     return
   }
   const need = st.plan.filter((p) => p.status === 'needs_input')
@@ -76,6 +78,24 @@ async function render() {
   root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
     b.onclick = () => navigator.clipboard.writeText(b.dataset.copy ?? '').then(() => (b.textContent = 'Copied'))
   })
+}
+
+async function fillThisPage() {
+  const note = document.getElementById('fill-note')!
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true })
+  if (!tab?.id || !tab.url?.startsWith('https://')) {
+    note.textContent = 'Open an application page first.'
+    return
+  }
+  const origin = `${new URL(tab.url).origin}/*`
+  // Chrome asks me once per site; nothing runs on a site I haven't allowed.
+  const granted = await chrome.permissions.request({ origins: [origin] })
+  if (!granted) {
+    note.textContent = 'Not allowed on this site.'
+    return
+  }
+  const res = await chrome.runtime.sendMessage({ type: 'fill-page', tabId: tab.id })
+  note.textContent = res?.error ? res.error : 'Filling…'
 }
 
 function section(title: string, items: FieldPlan[], showValue = false) {

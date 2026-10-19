@@ -48,6 +48,10 @@ ROLES = [
      "https://job-boards.greenhouse.io/togetherai/jobs/5267198007", "Greenhouse"),
     ("e2e-waabi", "Waabi", "Software Engineering Intern", "Software Engineering",
      "https://jobs.lever.co/waabi/480d9d41-33d0-429a-8883-7f9ec305a30f/apply", "Lever"),
+    ("e2e-abridge", "Abridge", "Software Engineering Intern", "Software Engineering",
+     "https://jobs.ashbyhq.com/abridge/aab11857-7ed3-4fc5-aab3-35256601117e/application?embed=true", "Ashby"),
+    ("e2e-healthpeak", "Healthpeak Properties", "Forward Deployed Software Engineer Internship", "Software Engineering",
+     "https://healthpeak.applytojob.com/apply/ss4v1Qi95q/Forward-Deployed-Software-Engineer-Internship", "JazzHR"),
 ]
 
 
@@ -100,8 +104,10 @@ def main() -> None:
             (rid, company, title, category, json.dumps(["San Francisco, CA"]), json.dumps(["Summer 2027"]),
              json.dumps(["Bachelor's"]), "Other", url, "", "", "Simplify", ts, ts, system, "Easy apply",
              "One page, no account", 0, 1, now_iso(now), now_iso(now)))
-    together, waabi = ({"id": r[0], "company": r[1], "title": r[2], "category": r[3], "url": r[4], "system": r[5]} for r in ROLES)
-    run_prep(cfg, conn, together, Posting("checklist", [], "", together["url"]), FixedDrafts())
+    roles = {r[0]: {"id": r[0], "company": r[1], "title": r[2], "category": r[3], "url": r[4], "system": r[5]} for r in ROLES}
+    waabi = roles.pop("e2e-waabi")
+    for role in roles.values():  # finished prep with no free-text drafts: the copied fields are what's tested
+        run_prep(cfg, conn, role, Posting("checklist", [], "", role["url"]), FixedDrafts())
     lever_questions = parse_lever_apply((FORMS / "lever-waabi.rendered.html").read_text())
     run_prep(cfg, conn, waabi, Posting("lever", lever_questions, "Waabi builds self-driving trucks.", waabi["url"]),
              FixedDrafts())

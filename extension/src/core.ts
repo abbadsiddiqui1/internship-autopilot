@@ -43,6 +43,8 @@ export const NEVER = /captcha|password|passwd|one[-_ ]?time|otp\b|verification[-
 export function cleanLabel(text: string): string {
   return text
     .replace(/\s+/g, ' ')
+    .replace(/^\s*[*✱]\s*/u, '')
+    .replace(/\s*\((optional|required)\)\s*$/i, '')
     .replace(/\s*[*✱]\s*$/u, '')
     .replace(/\s*[*✱]\s*$/u, '')
     .trim()
@@ -108,7 +110,7 @@ export function looksSubmitted(url: string, text: string, formPresent: boolean):
   if (/greenhouse\.io$/.test(u.hostname) && /\/confirmation\/?$/.test(u.pathname)) return true
   if (/lever\.co$/.test(u.hostname) && /\/thanks\/?$/.test(u.pathname)) return true
   if (formPresent) return false
-  return /thank you for (applying|your application|your interest)|application (has been )?(submitted|received)|we('ve| have) received your application/i.test(
+  return /thank you for (applying|your application|your interest)|application (was |has been )?(successfully )?(submitted|received)|we('ve| have) received your application/i.test(
     text.slice(0, 20000),
   )
 }

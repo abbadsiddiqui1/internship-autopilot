@@ -9,8 +9,9 @@ import yaml
 from .config import Config
 
 PROFILE_TEMPLATE: dict[str, Any] = {
-    "contact": {"first_name": "", "last_name": "", "preferred_name": "", "email": "", "phone": "", "city": "",
-                "state": "", "country": "", "linkedin": "", "github": "", "portfolio": ""},
+    "contact": {"first_name": "", "last_name": "", "preferred_name": "", "email": "", "phone": "",
+                "address": "", "city": "", "state": "", "postal_code": "", "country": "",
+                "linkedin": "", "github": "", "portfolio": ""},
     "education": {"school": "", "degree": "", "major": "", "minor": "", "class_standing": "", "start_month": "",
                   "start_year": "", "graduation_month": "", "graduation_year": "", "gpa": "", "gpa_scale": "",
                   "coursework": []},

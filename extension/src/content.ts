@@ -14,7 +14,7 @@ import {
   summary,
 } from './core'
 
-type Kind = 'input' | 'react' | 'native-select' | 'radios' | 'checkboxes' | 'file'
+type Kind = 'input' | 'react' | 'native-select' | 'radios' | 'checkboxes' | 'file' | 'yesno' | 'autocomplete'
 interface Found {
   info: FieldInfo
   kind: Kind
@@ -23,9 +23,18 @@ interface Found {
 }
 interface Adapter {
   name: string
+  /** The application form, or null while it isn't on the page (some appear after I click Apply). */
   form(): HTMLElement | null
   /** The question text for a field, from the system's own markup. */
   questionLabel(el: HTMLElement): string | null
+  /** A stable key for the field (defaults to its name or id). */
+  key?(el: HTMLElement): string | null
+  /** Radios/checkboxes that answer one question (defaults to their name). */
+  groupKey?(el: HTMLInputElement): string | null
+  required?(el: HTMLElement): boolean | null
+  /** Controls this system draws its own way (Ashby's Yes/No and type-ahead). */
+  special?(el: HTMLElement): 'yesno' | 'autocomplete' | null
+  skip?(el: HTMLElement): boolean
   /** Wait after attaching the resume (Lever reads it and fills fields itself). */
   afterResumeMs: number
 }
@@ -58,10 +67,86 @@ const lever: Adapter = {
   afterResumeMs: 4000,
 }
 
-function adapterFor(host: string): Adapter | null {
-  if (/(^|\.)greenhouse\.io$/.test(host)) return greenhouse
-  if (/(^|\.)lever\.co$/.test(host)) return lever
-  return null
+const ashbyEntry = (el: Element) => el.closest<HTMLElement>('[data-field-path]')
+const ashby: Adapter = {
+  name: 'ashby',
+  form: () => {
+    // The smallest element holding every question (the EEO survey sits in its own section).
+    const entries = [...document.querySelectorAll<HTMLElement>('.ashby-application-form-field-entry, [data-field-path]')]
+    if (!entries.length) return null
+    let root: HTMLElement | null = entries[0]
+    while (root && !entries.every((e) => root!.contains(e))) root = root.parentElement
+    return root
+  },
+  questionLabel: (el) => {
+    const t = ashbyEntry(el)?.querySelector('.ashby-application-form-question-title')
+    return t ? text(t) : null
+  },
+  key: (el) => ashbyEntry(el)?.dataset.fieldPath ?? null,
+  groupKey: (el) => ashbyEntry(el)?.dataset.fieldPath ?? el.name,
+  required: (el) => /_required/.test(ashbyEntry(el)?.querySelector('.ashby-application-form-question-title')?.className ?? ''),
+  special: (el) => {
+    if (el.matches('input[type=checkbox]') && el.closest('.ashby-application-form-input-yesno')) return 'yesno'
+    if (el.matches('[role=combobox].ashby-application-form-input-autocomplete')) return 'autocomplete'
+    return null
+  },
+  // Texting consent is mine to give, never the extension's.
+  skip: (el) => (el as HTMLInputElement).name === 'communicationConsent',
+  afterResumeMs: 1500,
+}
+
+const APPLICATION_HINT = /e-?mail|first.?name|last.?name|full.?name|resume|\bcv\b/i
+/** Any other application form: the form with the most fields that looks like an application. */
+const generic: Adapter = {
+  name: 'generic',
+  // Checkboxes for one question often share a name stem (JazzHR: question-123-1, question-123-2).
+  groupKey: (el) => {
+    const stem = el.name.replace(/[-_]\d+$/, '')
+    if (stem === el.name) return el.name
+    const form = el.form ?? document
+    return [...form.querySelectorAll<HTMLInputElement>(`input[type=${el.type}]`)].some((o) => o !== el && o.name.startsWith(stem) && o.name !== el.name) ? stem : el.name
+  },
+  form: () => {
+    // A <form>, or (sites that don't use one, like Rippling) the dialog or main area holding the fields.
+    const forms = [...document.querySelectorAll<HTMLElement>('form'),
+      ...[document.querySelector<HTMLElement>('[role=dialog]'), document.querySelector<HTMLElement>('main')].filter(
+        (x): x is HTMLElement => !!x && !x.closest('form') && !x.querySelector('form'))]
+    const fillable = (f: HTMLElement) => f.querySelectorAll('input:not([type=hidden]):not([type=submit]):not([type=button]), textarea, select')
+    const looksLikeApplication = (f: HTMLElement) =>
+      [...fillable(f)].some((i) => APPLICATION_HINT.test(['name', 'id', 'autocomplete', 'aria-label', 'placeholder'].map((a) => i.getAttribute(a) ?? '').join(' ') +
+        ` ${(i as HTMLInputElement).labels?.[0]?.textContent ?? ''}`))
+    return forms.filter((f) => fillable(f).length >= 4 && looksLikeApplication(f)).sort((a, b) => fillable(b).length - fillable(a).length)[0] ?? null
+  },
+  questionLabel: (el) => {
+    if (el.matches('input[type=file]')) {
+      // Upload boxes: the first line of text in the nearest box around the input ("Resume*").
+      for (let box = el.parentElement, i = 0; box && i < 5; box = box.parentElement, i++) {
+        const first = (box.innerText ?? '').split('\n').map((t) => t.trim()).find((t) => t && !/^(choose|select|drop|no file|browse|upload|attach)\b|try (uploading )?again|error|failed|invalid|too large/i.test(t))
+        if (first && !NOT_A_LABEL.test(first)) return first
+      }
+      return null
+    }
+    if (!el.matches('input[type=radio], input[type=checkbox]')) return null
+    const legend = el.closest('fieldset')?.querySelector('legend')
+    if (legend) return text(legend)
+    // The nearest heading-like label above the group that isn't one of the options.
+    for (let box = el.parentElement; box && box !== document.body; box = box.parentElement) {
+      const lab = [...box.querySelectorAll('label, legend, .label, [class*=label]')].find((l) => !l.contains(el) && !l.querySelector('input'))
+      if (lab && text(lab)) return text(lab)
+    }
+    return null
+  },
+  afterResumeMs: 1500,
+}
+
+const SYSTEM_HOSTS: [RegExp, Adapter][] = [
+  [/(^|\.)greenhouse\.io$/, greenhouse],
+  [/(^|\.)lever\.co$/, lever],
+  [/(^|\.)ashbyhq\.com$/, ashby],
+]
+
+function adapterFor(host: string): Adapter {
+  return SYSTEM_HOSTS.find(([re]) => re.test(host))?.[1] ?? generic
 }
 
 // --- talking to the service worker and the page helper ----------------------------------------------------
@@ -102,12 +187,14 @@ function pageCall<T>(req: Record<string, unknown>, timeoutMs = 15000): Promise<T
 
 // --- finding fields --------------------------------------------------------------------------------------
 
-const keyOf = (el: HTMLElement) => el.getAttribute('name') || el.id || ''
+const keyOf = (el: HTMLElement, adapter: Adapter) => adapter.key?.(el) || el.getAttribute('name') || el.id || ''
 let autoKey = 0
 function tag(el: HTMLElement, key: string) {
   if (!el.dataset.autopilotKey) el.dataset.autopilotKey = key || `field-${++autoKey}`
   return el.dataset.autopilotKey
 }
+
+const NOT_A_LABEL = /^(attach|svgs not supported.*|file[-_ ]?input|textbox|input|search|choose file)$/i
 
 function labelFor(el: HTMLElement, adapter: Adapter): string {
   const byIds = el.getAttribute('aria-labelledby')
@@ -116,32 +203,39 @@ function labelFor(el: HTMLElement, adapter: Adapter): string {
     if (t) return t
   }
   const aria = el.getAttribute('aria-label')
-  if (aria && !/^attach$/i.test(aria)) return aria
+  if (aria && !NOT_A_LABEL.test(aria)) return aria
   const q = adapter.questionLabel(el)
   if (q) return q
   if (el.id) {
     const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`)
-    if (l && !/^attach$/i.test(text(l))) return text(l)
+    if (l && text(l) && !NOT_A_LABEL.test(text(l))) return text(l)
   }
   const wrap = el.closest('label')
-  if (wrap) return text(wrap)
-  return el.getAttribute('placeholder') || keyOf(el)
+  if (wrap && text(wrap)) return text(wrap)
+  return el.getAttribute('placeholder') || el.getAttribute('name') || el.id || ''
 }
 
-function requiredOf(el: HTMLElement, label: string): boolean {
+function requiredOf(el: HTMLElement, label: string, adapter: Adapter): boolean {
+  const own = adapter.required?.(el)
+  if (own) return true
   if ((el as HTMLInputElement).required || el.getAttribute('aria-required') === 'true') return true
   const group = el.closest('[aria-required]')
   if (group?.getAttribute('aria-required') === 'true') return true
   const li = el.closest('li.application-question')
-  return !!li?.querySelector('.application-label .required') || /[*✱]\s*$/.test(label)
+  return !!li?.querySelector('.application-label .required') || /(^\s*\*)|([*✱]\s*$)/.test(label)
 }
 
 function visibleBox(el: HTMLElement): HTMLElement {
   return (
-    el.closest<HTMLElement>('.select__control, .select-shell') ??
-    el.closest<HTMLElement>('.file-upload, li.application-question, .field-wrapper') ??
+    el.closest<HTMLElement>('.select__control, .select-shell, .ashby-application-form-input-yesno') ??
+    el.closest<HTMLElement>('.file-upload, li.application-question, .field-wrapper, [data-field-path]') ??
     el
   )
+}
+
+function optionLabel(i: HTMLInputElement): string {
+  const byFor = i.id ? document.querySelector(`label[for="${CSS.escape(i.id)}"]`) : null
+  return text(byFor) || text(i.closest('label')) || i.value || i.name
 }
 
 async function discover(form: HTMLElement, adapter: Adapter): Promise<Found[]> {
@@ -151,34 +245,51 @@ async function discover(form: HTMLElement, adapter: Adapter): Promise<Found[]> {
   for (const el of controls) {
     const input = el as HTMLInputElement
     const type = (input.type || el.tagName).toLowerCase()
-    const key = keyOf(el)
+    const key = keyOf(el, adapter)
     if (['hidden', 'submit', 'button', 'image', 'reset', 'password', 'search'].includes(type)) continue
-    if (NEVER.test(key) || NEVER.test(el.className) || el.closest('.iti__dropdown-content, .iti__country-list')) continue
-    if (el.getAttribute('aria-hidden') === 'true' && type !== 'file') continue
+    if (NEVER.test(key) || NEVER.test(input.name ?? '') || NEVER.test(el.className) || el.closest('.iti__dropdown-content, .iti__country-list')) continue
+    if (adapter.skip?.(el)) continue
     if (/requiredInput/.test(el.className)) continue
-    if (type === 'radio' || type === 'checkbox') {
-      const list = groups.get(input.name || key) ?? []
-      list.push(input)
-      groups.set(input.name || key, list)
+    const special = adapter.special?.(el)
+    if (el.getAttribute('aria-hidden') === 'true' && type !== 'file' && !special) continue
+    // Fields I can't see aren't mine to fill (file inputs and Ashby's Yes/No box are drawn by other elements).
+    if (type !== 'file' && !special && !el.getClientRects().length && !el.closest('.select-shell')) continue
+    const label = cleanLabel(labelFor(el, adapter))
+    if (special === 'yesno') {
+      const k = tag(el, key)
+      out.push({ info: { key: k, label, type: 'radio', required: requiredOf(el, label, adapter), options: ['Yes', 'No'] }, kind: 'yesno', els: [el], mark: visibleBox(el) })
       continue
     }
-    const label = cleanLabel(labelFor(el, adapter))
+    if (special === 'autocomplete') {
+      const k = tag(el, key)
+      out.push({ info: { key: k, label, type: 'search', required: requiredOf(el, label, adapter) }, kind: 'autocomplete', els: [el], mark: visibleBox(el) })
+      continue
+    }
+    if (type === 'radio' || type === 'checkbox') {
+      const g = adapter.groupKey?.(input) || input.name || key
+      const list = groups.get(g) ?? []
+      list.push(input)
+      groups.set(g, list)
+      continue
+    }
     const k = tag(el, key)
     if (el.getAttribute('role') === 'combobox') {
-      const meta = await pageCall<{ found: boolean; multi: boolean; async: boolean; options: string[] }>({ op: 'options', key: k }, 3000)
+      const meta = await pageCall<{ found: boolean; multi: boolean; async: boolean; options: string[] }>({ op: 'options', key: k }, 6000)
+      if (!meta?.found) unready.add(k)
+      else unready.delete(k)
       const t: FieldType = !meta?.found ? 'select' : meta.async ? 'search' : meta.multi ? 'multi_select' : 'select'
       // A dropdown React hasn't wired up yet is never typed into; the next pass picks it up.
-      out.push({ info: { key: k, label, type: t, required: requiredOf(el, label), options: meta?.found && !meta.async ? meta.options : [] }, kind: 'react', els: [el], mark: visibleBox(el) })
+      out.push({ info: { key: k, label, type: t, required: requiredOf(el, label, adapter), options: meta?.found && !meta.async ? meta.options : [] }, kind: 'react', els: [el], mark: visibleBox(el) })
       continue
     }
     if (type === 'file') {
-      out.push({ info: { key: k, label, type: 'file', required: requiredOf(el, label) }, kind: 'file', els: [el], mark: visibleBox(el) })
+      out.push({ info: { key: k, label, type: 'file', required: requiredOf(el, label, adapter) }, kind: 'file', els: [el], mark: visibleBox(el) })
     } else if (el.tagName === 'SELECT') {
       const sel = el as HTMLSelectElement
       const options = [...sel.options].filter((o) => o.value !== '').map((o) => o.text.trim())
-      out.push({ info: { key: k, label, type: sel.multiple ? 'multi_select' : 'select', required: requiredOf(el, label), options }, kind: 'native-select', els: [el], mark: el })
+      out.push({ info: { key: k, label, type: sel.multiple ? 'multi_select' : 'select', required: requiredOf(el, label, adapter), options }, kind: 'native-select', els: [el], mark: el })
     } else {
-      out.push({ info: { key: k, label, type: el.tagName === 'TEXTAREA' ? 'textarea' : 'text', required: requiredOf(el, label) }, kind: 'input', els: [el], mark: el })
+      out.push({ info: { key: k, label, type: el.tagName === 'TEXTAREA' ? 'textarea' : 'text', required: requiredOf(el, label, adapter) }, kind: 'input', els: [el], mark: el })
     }
   }
   for (const [name, inputs] of groups) {
@@ -186,13 +297,12 @@ async function discover(form: HTMLElement, adapter: Adapter): Promise<Found[]> {
     const k = tag(first, name)
     inputs.forEach((i) => (i.dataset.autopilotKey = k))
     const label = cleanLabel(adapter.questionLabel(first) ?? (first.closest('fieldset')?.querySelector('legend')?.textContent || name))
-    const options = inputs.map((i) => text(i.closest('label')) || i.value)
     const radio = first.type === 'radio'
     out.push({
-      info: { key: k, label, type: radio ? 'radio' : 'checkbox', required: inputs.some((i) => i.required) || requiredOf(first, label), options },
+      info: { key: k, label, type: radio ? 'radio' : 'checkbox', required: inputs.some((i) => i.required) || requiredOf(first, label, adapter), options: inputs.map(optionLabel) },
       kind: radio ? 'radios' : 'checkboxes',
       els: inputs,
-      mark: (first.closest<HTMLElement>('li.application-question, fieldset, [role=group]') ?? first),
+      mark: first.closest<HTMLElement>('li.application-question, [data-field-path], fieldset, [role=group]') ?? first,
     })
   }
   return out
@@ -200,6 +310,7 @@ async function discover(form: HTMLElement, adapter: Adapter): Promise<Found[]> {
 
 // --- filling ----------------------------------------------------------------------------------------------
 
+const unready = new Set<string>() // React dropdowns not wired up yet on the last pass
 const touchedByMe = new WeakSet<Element>() // fields I typed in myself (trusted events): never overwritten
 const filledByUs = new Map<string, string>() // key -> what we put there
 
@@ -249,21 +360,58 @@ async function apply(f: Found, p: FieldPlan, roleId: string | null): Promise<Fie
       case 'checkboxes': {
         const wanted = p.values ?? (p.value ? [p.value] : [])
         const inputs = f.els as HTMLInputElement[]
-        const labels = inputs.map((i) => text(i.closest('label')) || i.value)
+        const labels = inputs.map(optionLabel)
         let hit = 0
         inputs.forEach((i, n) => {
           const on = wanted.some((w) => sameOption([labels[n]], w))
-          if (on && !i.checked) {
-            i.checked = true
-            i.dispatchEvent(new Event('input', { bubbles: true }))
-            i.dispatchEvent(new Event('change', { bubbles: true }))
-          }
+          // Clicking the radio/checkbox input itself (a form control, never a button) is how React
+          // forms register the choice; setting .checked alone gets undone on the next render.
+          if (on && !i.checked) i.click()
           if (on) hit++
         })
         if (!hit) return { ...p, status: 'needs_input', note: `No option “${wanted.join(', ')}” here` }
         break
       }
+      case 'yesno': {
+        // Ashby draws Yes/No as two buttons over a hidden checkbox; the checkbox is the real input
+        // (checked = Yes, unchecked after an answer = No), so the buttons are never clicked.
+        const want = /^y/i.test(p.value ?? '') ? 'yes' : /^n/i.test(p.value ?? '') ? 'no' : null
+        if (!want) return { ...p, status: 'needs_input' }
+        const box = el.closest('.ashby-application-form-input-yesno')
+        const pressed = (o: string) => box?.querySelector(`[data-option="${o}"]`)?.getAttribute('aria-pressed') === 'true'
+        for (let i = 0; i < 3 && !pressed(want); i++) {
+          ;(el as HTMLInputElement).click()
+          await sleep(60)
+        }
+        if (!pressed(want)) return { ...p, status: 'needs_input', note: `Couldn't set “${p.value}”` }
+        break
+      }
+      case 'autocomplete': {
+        // A type-ahead the page fills from its own lookup: type the search, then choose the matching option.
+        const input = el as HTMLInputElement
+        let pick: string | null = null
+        for (const term of p.search ?? [p.value ?? '']) {
+          setNative(input, term)
+          input.dispatchEvent(new FocusEvent('focus'))
+          let options: HTMLElement[] = []
+          for (let i = 0; i < 25 && !options.length; i++) {
+            await sleep(200)
+            const listId = input.getAttribute('aria-controls')
+            const scope = (listId && document.getElementById(listId)) || document
+            options = [...scope.querySelectorAll<HTMLElement>('[role=option]')]
+          }
+          pick = pickOption(options.map((o) => text(o)), p.match ?? p.value ?? '')
+          const option = options.find((o) => text(o) === pick)
+          if (option) {
+            for (const type of ['mousedown', 'mouseup', 'click']) option.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }))
+            break
+          }
+        }
+        if (!pick) return { ...p, status: 'needs_input', note: `Pick “${p.value}” from the list yourself` }
+        return { ...p, value: pick }
+      }
       case 'react': {
+        if (unready.has(f.info.key)) return { ...p, status: 'pending', note: 'Waiting for the page' }
         if (p.action === 'search') {
           let pick: string | null = null
           for (const term of p.search ?? [p.value ?? '']) {
@@ -373,12 +521,16 @@ async function publish() {
   }
 }
 
-async function fillOnce(adapter: Adapter, form: HTMLElement) {
+let unreadyRetries = 0
+
+async function fillOnce(adapter: Adapter, initialForm: HTMLElement) {
   if (running) {
     rerun = true
     return
   }
   running = true
+  // Sites re-render: use the form that's on the page now.
+  const form = adapter.form() ?? initialForm
   try {
     ensureStyle()
     found = await discover(form, adapter)
@@ -402,6 +554,8 @@ async function fillOnce(adapter: Adapter, form: HTMLElement) {
     }
     state = { ...state, role: plan.role, plan: results, prep_state: plan.prep_state, prep_error: plan.prep_error, resume: plan.resume, drafts: plan.drafts, summary: summary(results), error: undefined }
     showPill(`Autopilot: ${state.summary}. Review, then submit yourself.`)
+    // Dropdowns the page hadn't wired up yet (busy pages): try those again shortly.
+    if (unready.size && unreadyRetries++ < 5) setTimeout(() => void fillOnce(adapter, form), 1500)
   } catch (e) {
     state = { ...state, error: (e as Error).message }
     showPill(`Autopilot: ${(e as Error).message}`)
@@ -421,7 +575,7 @@ function snapshotValues(): Promise<{ key: string; label: string; value: string; 
       const el = f.els[0] as HTMLInputElement
       let value = ''
       if (f.kind === 'input' || f.kind === 'native-select') value = f.kind === 'native-select' ? text((el as unknown as HTMLSelectElement).selectedOptions[0]) : el.value
-      else if (f.kind === 'radios' || f.kind === 'checkboxes') value = (f.els as HTMLInputElement[]).filter((i) => i.checked).map((i) => text(i.closest('label')) || i.value).join(', ')
+      else if (f.kind === 'radios' || f.kind === 'checkboxes') value = (f.els as HTMLInputElement[]).filter((i) => i.checked).map(optionLabel).join(', ')
       else if (f.kind === 'file') value = [...(el.files ?? [])].map((x) => x.name).join(', ')
       else if (f.kind === 'react') value = ((await pageCall<{ values: string[] }>({ op: 'current', key: f.info.key }, 2000))?.values ?? []).join(', ')
       const planned = state.plan.find((p) => p.key === f.info.key)
@@ -448,8 +602,8 @@ function watchSubmit(form: HTMLElement) {
   )
 }
 
-async function checkSubmitted(adapter: Adapter | null): Promise<boolean> {
-  const formPresent = !!adapter?.form()
+async function checkSubmitted(adapter: Adapter): Promise<boolean> {
+  const formPresent = !!adapter.form()
   if (!looksSubmitted(location.href, document.body?.innerText ?? '', formPresent)) return false
   try {
     const res = await bg<{ logged: boolean; company?: string }>({ type: 'submitted', url: location.href })
@@ -466,14 +620,18 @@ async function checkSubmitted(adapter: Adapter | null): Promise<boolean> {
 
 async function main() {
   const adapter = adapterFor(location.hostname)
-  if (!adapter) return
   if (await checkSubmitted(adapter)) return
-  let form: HTMLElement | null = null
-  for (let i = 0; i < 60 && !form; i++) {
-    form = adapter.form()
-    if (!form) await sleep(500)
-  }
-  if (!form) return
+  // Some systems show the form only after I click their Apply button: wait for it as long as the page is open.
+  const form = adapter.form() ?? (await new Promise<HTMLElement>((resolve) => {
+    const obs = new MutationObserver(() => {
+      const f = adapter.form()
+      if (f) {
+        obs.disconnect()
+        resolve(f)
+      }
+    })
+    obs.observe(document.documentElement, { childList: true, subtree: true })
+  }))
   // Server-rendered forms (Greenhouse) only work once React has attached to them.
   for (let i = 0; i < 40; i++) {
     const r = await pageCall<{ ready: boolean }>({ op: 'hydrated' }, 1000)
@@ -534,4 +692,9 @@ async function main() {
   })
 }
 
-void main()
+// Injected once per frame, whether by the manifest or by "Fill this page".
+const w = window as unknown as { __autopilotFill?: boolean }
+if (!w.__autopilotFill) {
+  w.__autopilotFill = true
+  void main()
+}

@@ -205,3 +205,26 @@ def test_application_records_resume_version(upstream, project, conn):
     run_sync(project, conn, now=NOW)
     app = api_client(project).post("/api/applications", json={"role_id": "swe-role"}).json()
     assert app["resume_version"] == "Software resume"
+
+
+def test_email_address_is_the_email_not_the_location():
+    prof = {**PROFILE}
+    for label in ("Email Address", "E-mail address", "Email"):
+        q = prep.Question("e", label, True, "text")
+        key = prep.standard_key(q)
+        assert key == "contact.email", label
+        assert prep.standard_answer(key, q, prof, {})["value"] == "test.person@example.com"
+    assert prep.standard_key(prep.Question("a", "Please provide your permanent address", True, "text")) == "location"
+
+
+def test_state_and_country_options_match_however_the_form_spells_them():
+    prof = {"contact": {"state": "TX", "country": "United States"}}
+    state = prep.Question("s", "State", True, "select", ["Tennessee", "Texas", "Utah"])
+    assert prep.standard_answer("contact.state", state, prof, {})["value"] == "Texas"
+    country = prep.Question("c", "Country", True, "select",
+                            ["United Kingdom", "United States of America", "United States Minor Outlying Islands"])
+    assert prep.standard_answer("contact.country", country, prof, {})["value"] == "United States of America"
+    assert prep.standard_key(prep.Question("c", "Country of residence", True, "select")) == "contact.country"
+    assert prep.standard_key(country) == "contact.country"
+    ny = prep.Question("s", "State", True, "select", ["NY", "TX"])
+    assert prep.standard_answer("contact.state", ny, {"contact": {"state": "New York"}}, {})["value"] == "NY"

@@ -40,8 +40,11 @@ date, age, U.S.-person status) are always copied, never drafted.
 
 ## Autopilot Fill: the Chrome extension (SPEC §15)
 
-Fills Greenhouse and Lever application forms (hosted or embedded on company sites) from your profile
-and prep. It never clicks Submit, Next or any other button, never touches passwords, verification codes
+Fills application forms from your profile and prep: Greenhouse and Lever (hosted or embedded on company
+sites) and Ashby, each with its own adapter, plus a general label-matching filler on the other Easy apply
+systems (JazzHR, Workable, Rippling, Jobvite, BambooHR, Pinpoint, SmartRecruiters, Recruitee, Teamtailor,
+Breezy). On any other site, open the side panel and press **Fill this page**: Chrome asks you to allow
+that one site first. It never clicks Submit, Next or any other button, never touches passwords, verification codes
 or CAPTCHAs, and never overwrites anything you typed. When you submit and the confirmation page appears,
 it logs the application with the answers you sent.
 
@@ -54,6 +57,11 @@ it logs the application with the answers you sent.
 3. Press **Apply** in the app. The form fills in as the page loads: green = copied from your profile,
    amber = check it (drafts, picks from the site's own lists), red = needs you. Click the extension
    icon for the side panel.
+
+Ashby's Yes/No questions look like buttons; the extension sets the hidden checkbox behind them instead
+of clicking. It asks for the `tabs` permission only to read the current tab's address for **Fill this
+page**. `npm run coverage` measures how much of real, live forms it fills (read-only, nothing sent) and
+writes `logs/reports/fill-coverage-<date>.md`.
 
 Attaching a file is the same as picking it yourself, so Greenhouse and Lever upload the resume to their
 own servers straight away (Lever also reads it to pre-fill fields; the extension then corrects them).

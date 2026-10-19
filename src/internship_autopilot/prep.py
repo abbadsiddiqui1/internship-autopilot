@@ -263,7 +263,12 @@ STANDARD_RULES: list[tuple[str, str]] = [
     (r"sponsor", "eligibility.needs_sponsorship"),
     (r"authori[sz]ed to work|legally (authorized|eligible|permitted)|work authori|eligible to work", "eligibility.authorized_to_work_us"),
     (r"\b18\b|years of age|your age|over the age", "eligibility.age_18_or_over"),
-    (r"^location$|current location|address|where are you (located|based)|\bcity\b", "location"),
+    (r"^country( of (residence|citizenship))?$|^(current )?country$", "contact.country"),
+    (r"^city$", "contact.city"), (r"^state(/province)?$|^province$", "contact.state"),
+    (r"^(street )?address( line 1)?$", "contact.address"), (r"^(postal|zip)( code)?$|^postcode$", "contact.postal_code"),
+    (r"(currently|presently)? ?(based|located|living|reside) in the (united states|u\.?s\.?a?\.?)\b|^(do|are) you (currently )?(live|reside) in the (us|united states)",
+     "contact.in_us"),
+    (r"^location$|current location|(?<!mail )(?<!e-mail )\baddress|where are you (located|based)|\bcity\b", "location"),
     (r"relocat", "eligibility.willing_to_relocate"),
     (r"on-?site|in[- ]person|in[- ](the|our)?\s*office|days\s*(/|per|a|each)\s*week|hybrid|\bour \w[\w ]* office", "eligibility.onsite_ok"),
     (r"preferred (first )?name", "contact.preferred_name"),
@@ -303,7 +308,8 @@ def standard_key(q: Question) -> str | None:
     text = q.label.lower().strip()
     for pattern, key in STANDARD_RULES:
         if re.search(pattern, text):
-            if key == "eligibility.availability" and (q.type == "textarea" or re.match(r"how (many|long)|are you", text)):
+            if key == "eligibility.availability" and (q.type == "textarea" or re.match(r"how (many|long)|are you", text)
+                                                      or "additional" in text):
                 return None  # essays, "how many months…" and yes/no availability questions aren't a list of terms
             return key
     if q.section == "eeo":
@@ -419,6 +425,30 @@ def pick_degree(value: str, options: list[str]) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
+US_STATES = dict(zip(
+    "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA "
+    "RI SC SD TN TX UT VT VA WA WV WI WY".split(),
+    ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "District of Columbia",
+     "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine",
+     "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada",
+     "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma",
+     "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont",
+     "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"], strict=True))
+US_NAMES = ("United States", "United States of America", "USA", "US", "U.S.")
+
+
+def place_names(key: str, value: str) -> list[str]:
+    """The ways forms spell my state or country: 'TX' / 'Texas', 'United States' / 'United States of America' / 'USA'."""
+    v = value.strip()
+    if key == "contact.state":
+        full = US_STATES.get(v.upper())
+        abbr = next((a for a, n in US_STATES.items() if n.lower() == v.lower()), None)
+        return [x for x in (v, full, abbr) if x]
+    if v.lower() in (n.lower() for n in US_NAMES):
+        return [v, *(n for n in US_NAMES if n.lower() != v.lower())]
+    return [v]
+
+
 def _option_core(o: str) -> str:
     """'United States +1' -> 'united states'; '(Optional)' style suffixes dropped."""
     return re.sub(r"\s*(\+\d[\d-]*|\([^)]*\))\s*$", "", o.lower()).strip()
@@ -476,6 +506,10 @@ def standard_answer(key: str, q: Question, prof: dict[str, Any], answers: dict[s
         frm, to = g(prof, "eligibility.available_from"), g(prof, "eligibility.available_to")
         value = ", ".join(terms) + (f" ({frm} to {to})" if frm and to else "")
         source = "eligibility.available_terms/from/to"
+    elif key == "contact.in_us":
+        country = str(g(prof, "contact.country") or "").strip().lower()
+        value = None if not country else country in ("united states", "united states of america", "usa", "us", "u.s.")
+        source = "contact.country"
     elif key == "answers.how_heard":
         value = answers.get("how_heard") or ""
         source = "answers.how_heard"
@@ -514,6 +548,8 @@ def standard_answer(key: str, q: Question, prof: dict[str, Any], answers: dict[s
             picked = _yes_no(value, q.options)
         elif key == "education.degree":
             picked = pick_degree(str(value), q.options)
+        elif key in ("contact.country", "contact.state"):
+            picked = next((p for p in (_pick(v, q.options) for v in place_names(key, str(value))) if p), None)
         else:
             picked = _pick(str(value), q.options)
         if picked is None:

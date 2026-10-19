@@ -19,6 +19,8 @@ const FORM = {
   lever: 'form#application-form, .application-form, form',
   ashby: 'form, [class*="application-form"], input[type=file]',
   smartrecruiters: 'form, oc-oneclick-form, input',
+  workable: 'form input[name=email], form input[type=email]',
+  jazzhr: 'form input[type=email], form input[name*=email]',
 }
 
 const [name, url, ...searches] = process.argv.slice(2)
@@ -43,11 +45,20 @@ await page.waitForTimeout(1500)
 for (const pair of searches) {
   const [key, term] = pair.split(/=(.*)/s)
   const n = await page.evaluate(async ([key, term]) => {
-    const el = document.getElementById(key)
-    const fk = el && Object.keys(el).find((k) => k.startsWith('__reactFiber$'))
+    const el = document.getElementById(key) ?? document.querySelector(`[data-field-path="${key}"] input[role=combobox]`)
+    if (!el) return -1
+    const fk = Object.keys(el).find((k) => k.startsWith('__reactFiber$'))
     let s = null
     for (let f = fk ? el[fk] : null; f; f = f.return) if (f.stateNode?.selectOption) { s = f.stateNode; break }
-    if (!s) return -1
+    if (!s) {
+      // A type-ahead that isn't react-select (Ashby): type the term the way the extension does.
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, term)
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+      el.dispatchEvent(new Event('change', { bubbles: true }))
+      el.dispatchEvent(new FocusEvent('focus'))
+      await new Promise((r) => setTimeout(r, 3000))
+      return document.querySelectorAll('[role=option]').length
+    }
     if (s.props.loadOptions && s.props.handleScrolledToBottom !== undefined) return ((await s.props.loadOptions(term, [], { page: 1 }))?.options ?? []).length
     s.props.onInputChange?.(term, { action: 'input-change', prevInputValue: '' })
     await new Promise((r) => setTimeout(r, 3000))

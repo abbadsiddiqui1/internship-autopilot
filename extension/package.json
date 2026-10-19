@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "e2e": "npm run build && playwright test",
-    "capture": "node scripts/capture-forms.mjs"
+    "capture": "node scripts/capture-forms.mjs",
+    "coverage": "node scripts/fill-coverage.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",

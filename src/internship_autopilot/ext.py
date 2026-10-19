@@ -18,15 +18,7 @@ from .db import connect, now_iso, transaction
 RECENT_OPEN_MINUTES = 30
 GENERIC_WORDS = {"university", "college", "of", "the", "at", "and", "state", "institute", "school", "technology",
                  "community", "in", "for", "science", "sciences", "arts"}
-US_STATES = dict(zip(
-    "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA "
-    "RI SC SD TN TX UT VT VA WA WV WI WY".split(),
-    ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "District of Columbia",
-     "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine",
-     "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada",
-     "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma",
-     "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont",
-     "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"], strict=True))
+US_STATES = prep.US_STATES
 UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 
 
@@ -51,6 +43,10 @@ def ats_ids(url: str) -> set[tuple[str, str]]:
         out.add(("ashby", m.group(0)))
     if "smartrecruiters.com" in host and (m := re.search(r"/(\d{10,})", path)):
         out.add(("smartrecruiters", m.group(1)))
+    if "workable.com" in host and (m := re.search(r"/j/([0-9A-F]{6,})", path, re.I)):
+        out.add(("workable", m.group(1).upper()))
+    if "applytojob.com" in host and (m := re.search(r"/apply/([A-Za-z0-9]{6,})", path)):
+        out.add(("jazzhr", m.group(1)))
     if "myworkdayjobs.com" in host and (m := re.search(r"_((?:JR|R|REQ)?[-\d]{4,}[\w-]*)$", path.rstrip("/").split("/")[-1])):
         out.add(("workday", m.group(1).lower()))
     return out
@@ -167,6 +163,15 @@ KEY_RULES: list[tuple[str, str]] = [
     (r"^start-year--\d+$", "education.start_year"), (r"^end-month--\d+$", "education.graduation_month"),
     (r"^end-year--\d+$", "education.graduation_year"), (r"^resume$", "documents.resume"),
     (r"^cover_letter$", "documents.cover_letter"), (r"^transcript$", "documents.transcript"),
+    # Ashby system fields
+    (r"^_systemfield_name$", "full_name"), (r"^_systemfield_email$", "contact.email"),
+    (r"^_systemfield_resume$", "documents.resume"), (r"^_systemfield_location$", "location"),
+    # Workable / JazzHR and other plain forms
+    (r"^(firstname|first-name|resumator-firstname-value)$", "contact.first_name"),
+    (r"^(lastname|last-name|resumator-lastname-value)$", "contact.last_name"),
+    (r"^(city|resumator-city-value)$", "contact.city"), (r"^(state|resumator-state-value)$", "contact.state"),
+    (r"^(address|resumator-address-value|street)$", "contact.address"),
+    (r"^(postcode|postal|zip|zipcode|resumator-postal-value)$", "contact.postal_code"),
 ]
 FILE_KINDS = {"documents.resume": "resume", "documents.cover_letter": "cover_letter",
               "documents.transcript": "transcript"}
@@ -284,6 +289,8 @@ def fill_for(f: Field, prof: dict[str, Any], answers: dict[str, Any], category: 
         elif key == "education.degree" and f.options:
             picked = prep.pick_degree(profile.get(prof, key) or "", f.options)
             a = {"value": picked, "source": key, "missing": None} if picked else prep.standard_answer(key, q, prof, answers, category)
+        elif key == "contact.preferred_name" and f.required and not profile.get(prof, key):
+            a = prep.standard_answer("contact.first_name", q, prof, answers, category)  # required: my first name
         else:
             a = prep.standard_answer(key, q, prof, answers, category)
         value = a["value"]

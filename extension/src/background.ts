@@ -74,10 +74,18 @@ async function handle(msg: Record<string, any>, sender: chrome.runtime.MessageSe
       return api('/api/ext/plan', { method: 'POST', body: JSON.stringify({ role_id: msg.role_id, fields: msg.fields }) })
     case 'file':
       return fileB64(msg.kind, msg.role_id)
-    case 'state':
-      if (tabId != null && (msg.state.plan?.length || msg.state.error || msg.state.submitted || msg.state.frame === 'top'))
-        await chrome.storage.session.set({ [tabKey(tabId)]: { ...msg.state, at: Date.now() } })
+    case 'state': {
+      // A page can have several frames running the filler; the tab shows the one with the real form
+      // (the most fields it could fill), and that frame's later updates.
+      if (tabId == null) return { ok: true }
+      const frameId = sender.frameId ?? 0
+      const useful = (st: any) => (st?.plan ?? []).filter((p: any) => p.status !== 'skip').length
+      const cur = (await chrome.storage.session.get(tabKey(tabId)))[tabKey(tabId)] as any
+      const keep = cur && cur.frameId !== frameId && !msg.state.submitted && useful(cur) > useful(msg.state)
+      if (!keep && (msg.state.plan?.length || msg.state.error || msg.state.submitted || msg.state.frame === 'top'))
+        await chrome.storage.session.set({ [tabKey(tabId)]: { ...msg.state, frameId, at: Date.now() } })
       return { ok: true }
+    }
     case 'snapshot':
       if (tabId != null) await chrome.storage.session.set({ [snapKey(tabId)]: { role_id: msg.role_id, values: msg.values, at: Date.now() } })
       return { ok: true }
@@ -96,6 +104,13 @@ async function handle(msg: Record<string, any>, sender: chrome.runtime.MessageSe
       const cur = (await chrome.storage.session.get(tabKey(tabId)))[tabKey(tabId)] ?? {}
       await chrome.storage.session.set({ [tabKey(tabId)]: { ...cur, submitted: true, at: Date.now() } })
       return { logged: true, company: app.company }
+    }
+    case 'fill-page': {
+      // "Fill this page" on a site the extension doesn't run on by itself: Chrome asked me for access
+      // to this one site (in the side panel, on my click); then the same fill engine runs there.
+      await chrome.scripting.executeScript({ target: { tabId: msg.tabId, allFrames: true }, files: ['page.js'], world: 'MAIN' })
+      await chrome.scripting.executeScript({ target: { tabId: msg.tabId, allFrames: true }, files: ['content.js'] })
+      return { ok: true }
     }
     case 'open-app': {
       const { app } = await settings()
