@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { Chip, btnCls, cx, inputCls, primaryBtnCls, useToast } from '../components/ui'
+import { ResumesCard } from './ResumesCard'
 
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json }
 type Obj = { [k: string]: Json }
@@ -25,9 +26,15 @@ const SECTION_TITLES: Record<string, string> = {
   eeo: 'Voluntary EEO (blank = “Decline to answer”)',
   test_scores: 'Test scores',
 }
+const FIELD_HELP: Record<string, string> = {
+  section: 'Resume heading (blank = Work Experience; e.g. Leadership)',
+  tech: 'Technologies (shown after the name)',
+  other: 'Other schools on your resume (one per line: School | detail | date)',
+  college: 'College within the school (shown on your resume)',
+}
 const ITEM_FIELDS: Record<string, string[]> = {
-  experience: ['company', 'title', 'location', 'start', 'end', 'bullets', 'in_resumes'],
-  projects: ['name', 'role', 'dates', 'link', 'bullets', 'in_resumes'],
+  experience: ['company', 'title', 'location', 'start', 'end', 'section', 'bullets', 'in_resumes'],
+  projects: ['name', 'role', 'dates', 'link', 'tech', 'bullets', 'in_resumes'],
 }
 const ANSWER_HELP: Record<string, string> = {
   why_company: 'What you care about in a company and why (raw notes; rewritten for each company)',
@@ -54,8 +61,10 @@ export function ProfileTab() {
   const [prof, setProf] = useState<Obj>({})
   const [ans, setAns] = useState<Obj>({})
   const [dirty, setDirty] = useState(false)
+  const [rev, setRev] = useState(0) // bumps on every load so the resumes card re-reads the saved profile
 
   const load = (d: ProfileResponse) => {
+    setRev((r) => r + 1)
     setData(d)
     setProf(d.profile)
     setAns(d.answers)
@@ -107,6 +116,7 @@ export function ProfileTab() {
       <div className="mx-auto grid max-w-6xl gap-8 p-6 lg:grid-cols-[1fr_280px]">
         <div className="space-y-8">
           <ExtensionCard />
+          <ResumesCard rev={rev} dirty={dirty} onProfileChanged={() => api<ProfileResponse>('/api/profile').then(load).catch(() => {})} />
           {Object.keys(SECTION_TITLES).map((k) => (
             <section key={k} aria-label={SECTION_TITLES[k]}>
               <h2 className="mb-2 text-sm font-semibold">{SECTION_TITLES[k]}</h2>
@@ -193,7 +203,7 @@ function Fields({ obj, section, onChange }: { obj: Obj; section: string; onChang
         }
         return (
           <label key={k} htmlFor={id} className="flex flex-col gap-1 text-sm">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400">{label(k)}</span>
+            <span className="text-xs text-zinc-600 dark:text-zinc-400">{FIELD_HELP[k] ?? label(k)}</span>
             {input}
           </label>
         )
@@ -211,7 +221,7 @@ function ItemList({ items, fields, name, onChange }: { items: Obj[]; fields: str
           <div className="grid gap-2 sm:grid-cols-2">
             {fields.map((f) => (
               <label key={f} className={cx('flex flex-col gap-1 text-sm', (f === 'bullets' || f === 'in_resumes') && 'sm:col-span-2')}>
-                <span className="text-xs text-zinc-600 dark:text-zinc-400">{f === 'bullets' ? 'Bullets (one per line, exactly as on your resume)' : f === 'in_resumes' ? 'On which resumes (none checked = all)' : label(f)}</span>
+                <span className="text-xs text-zinc-600 dark:text-zinc-400">{f === 'bullets' ? 'Bullets (one per line, exactly as on your resume)' : f === 'in_resumes' ? 'On which resumes (none checked = all)' : FIELD_HELP[f] ?? label(f)}</span>
                 {f === 'in_resumes' ? (
                   <span className="flex flex-wrap gap-3 text-xs">
                     {VARIANTS.map(([k, n]) => {

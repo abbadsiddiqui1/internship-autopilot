@@ -486,6 +486,13 @@ company's facts with sources, and they must not share the same text.
   changes in the Today tab for one-click approval; never send email.
 - Phone access: Tailscale to reach the Mac, or deploy to Railway with a login.
 - Resume variants: pick bullets per role and export a PDF from a template.
+  *Built (Oct 28, 2026):* `resumes.py` renders one resume per role category (Software, Data / AI / ML,
+  Product, Quant, Hardware, plus Default) from `profile.yaml` through `templates/resume.html`, printed by
+  headless Chrome into `profile/resumes/generated/`. Each variant keeps its section order and the bullets
+  it leaves off in `resume_layouts`; entries use `in_resumes` (shared with prep's bullet suggestions).
+  Text is copied word for word, never reworded. Experience entries carry a `section` heading (e.g.
+  Leadership); `education.other` lists other schools. A built resume is sent only after **Use**; an
+  uploaded PDF stays in use until then. Saving the profile rebuilds built resumes that are in use.
 
 **Phases 8–11: our own autofill extension and apply sessions (§15).** Same rules as every
 phase: tests pass, demo, then continue. None of these phases ever clicks Submit or Next.

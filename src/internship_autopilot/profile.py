@@ -14,7 +14,8 @@ PROFILE_TEMPLATE: dict[str, Any] = {
                 "linkedin": "", "github": "", "portfolio": ""},
     "education": {"school": "", "degree": "", "major": "", "minor": "", "class_standing": "", "start_month": "",
                   "start_year": "", "graduation_month": "", "graduation_year": "", "gpa": "", "gpa_scale": "",
-                  "coursework": []},
+                  "coursework": [], "college": "",
+                  "other": []},  # other schools for the resume, one per line: "School | detail | date"
     # Copied into forms exactly, never drafted. Use true/false for the yes/no ones.
     "eligibility": {"authorized_to_work_us": None, "needs_sponsorship_now": None, "needs_sponsorship_future": None,
                     "us_person_status": "",  # US Citizen | Lawful Permanent Resident | Protected Person | None
@@ -25,13 +26,16 @@ PROFILE_TEMPLATE: dict[str, Any] = {
                   "transcript": "", "cover_letter": ""},
     "current_company": "",
     # in_resumes: which resume variants list this entry (empty = all); prep picks bullets from the chosen one
-    "experience": [],  # each: {company, title, location, start, end, bullets: [...], in_resumes: [...]}
+    # section: the resume heading it goes under (blank = "Work Experience"; e.g. "Leadership")
+    "experience": [],  # each: {company, title, location, start, end, section, bullets: [...], in_resumes: [...]}
     "projects": [],  # each: {name, role, dates, link, bullets: [...], in_resumes: [...]}
     "skills": {"languages": [], "frameworks": [], "tools": []},
     "preferences": {"role_ranking": [], "tech_interests": [], "top_languages": []},
     # Voluntary self-identification. Leave blank for "Decline to answer".
     "eeo": {"gender": "", "race_ethnicity": "", "hispanic_latino": "", "veteran": "", "disability": ""},
     "test_scores": {},
+    # Per resume variant: section order and bullets left off (edited in the Profile tab's Resumes card)
+    "resume_layouts": {},
 }
 
 ANSWERS_TEMPLATE: dict[str, Any] = {

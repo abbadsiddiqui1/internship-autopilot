@@ -688,9 +688,10 @@ def run_prep(cfg: Config, conn: sqlite3.Connection, role: dict[str, Any], postin
     variant, resume_path = profile.resume_for(prof, role.get("category"))
     bullets, kw_missing = [], []
     if llm and posting.description:
-        pool = [b.strip() for section in ("experience", "projects") for e in prof.get(section) or []
-                if not e.get("in_resumes") or variant in e.get("in_resumes")
-                for b in (e.get("bullets") or []) if isinstance(b, str) and b.strip()]
+        from . import resumes  # the bullets this variant's resume shows
+
+        pool = [b for section in ("experience", "projects") for e in resumes.entries(prof, section, variant)
+                for b in e["bullets"]]
         if pool:
             idx = llm.pick_bullets(posting.description[:8000], pool)
             bullets = [pool[i] for i in dict.fromkeys(idx) if isinstance(i, int) and 0 <= i < len(pool)][:6]

@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- The resume template (SPEC §12 Phase 7). The name, contact line and body are filled from profile.yaml by
+     resumes.py; edit the styles here to change how every generated resume looks. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>$title</title>
+<style>
+  @page { size: Letter; margin: 0.5in 0.6in; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Calibri, Carlito, "Helvetica Neue", Arial, sans-serif; font-size: 10.5pt; line-height: 1.22; color: #000; }
+  a { color: #1a0dab; }
+  header { text-align: center; margin-bottom: 4pt; }
+  h1 { margin: 0; font-size: 16pt; letter-spacing: 0.5pt; text-transform: uppercase; }
+  .contact { font-size: 9.5pt; white-space: nowrap; }
+  section { margin-top: 7pt; }
+  h2 { margin: 0 0 3pt; padding-bottom: 2pt; font-size: 10.5pt; text-transform: uppercase; border-bottom: 0.75pt solid #777; }
+  .row { display: flex; justify-content: space-between; gap: 12pt; }
+  .row em { white-space: nowrap; }
+  .entry { margin-bottom: 3pt; break-inside: avoid; }
+  ul { margin: 1pt 0 0; padding-left: 16pt; }
+  li { margin: 0.5pt 0; }
+</style>
+</head>
+<body>
+<header><h1>$name</h1><div class="contact">$contact</div></header>
+$body
+</body>
+</html>

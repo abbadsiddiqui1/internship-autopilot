@@ -69,6 +69,15 @@ own servers straight away (Lever also reads it to pre-fill fields; the extension
 The local API now needs a token: the app's page gets it as a cookie, the extension by pairing. If an
 old tab shows "Not authorized", reload it.
 
+### Resumes by role type
+
+Profile → **Resumes by role type** builds a one-page resume for each kind of role (Software, Data / AI /
+ML, Product, Quant, Hardware) from your profile, word for word. For each one, pick the projects,
+experience and bullets it shows and the order of its sections, press **Build preview** to see the PDF,
+then **Use** to send it with that kind of role. Until you press Use, the resume you uploaded is sent.
+After you edit your profile, resumes in use are rebuilt when you save. The look is set in
+`src/internship_autopilot/templates/resume.html`. Printing needs Google Chrome.
+
 ### Workday
 
 Each company's Workday site is its own account: sign in (or create the account) yourself; the extension

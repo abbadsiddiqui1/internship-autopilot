@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import applications, auth, autoprep, companies, ext, notify, prep, roles, sessions, today
+from . import applications, auth, autoprep, companies, ext, notify, prep, resumes, roles, sessions, today
 from . import profile as profile_mod
 from .config import PROJECT_ROOT, Config, load_config
 from .db import connect, now_iso
@@ -228,7 +228,48 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     @app.put("/api/profile")
     def put_profile(body: dict[str, Any]) -> dict[str, Any]:
         profile_mod.save_profile(cfg, body.get("profile", body))
-        return profile_payload()
+        # Generated resumes in use are rebuilt so what gets uploaded matches the profile just saved.
+        try:
+            rebuilt, error = resumes.rebuild_in_use(cfg), None
+        except resumes.ResumeError as e:
+            rebuilt, error = [], str(e)
+        return {**profile_payload(), "resumes_rebuilt": rebuilt, "resume_error": error}
+
+    # --- resume variants (Phase 7) ---
+
+    def _resumes(conn: sqlite3.Connection) -> dict[str, Any]:
+        counts = dict(conn.execute("SELECT category, COUNT(*) FROM roles WHERE is_open = 1 GROUP BY category").fetchall())
+        return {"variants": resumes.overview(cfg, profile_mod.load_profile(cfg), counts),
+                "sections": resumes.SECTIONS}
+
+    def _resume_call(fn: Any, *a: Any) -> Any:
+        try:
+            return fn(*a)
+        except resumes.ResumeError as e:
+            raise HTTPException(400, str(e)) from e
+
+    @app.get("/api/resumes")
+    def list_resumes(conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return _resumes(conn)
+
+    @app.put("/api/resumes/{variant}")
+    def resume_layout(variant: str, body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        _resume_call(resumes.set_layout, cfg, variant, body)
+        return _resumes(conn)
+
+    @app.post("/api/resumes/{variant}/build")
+    def resume_build(variant: str, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return {"built": _resume_call(resumes.build, cfg, variant), **_resumes(conn)}
+
+    @app.post("/api/resumes/{variant}/use")
+    def resume_use(variant: str, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return {"built": _resume_call(resumes.use, cfg, variant), **_resumes(conn)}
+
+    @app.get("/api/resumes/{variant}/pdf")
+    def resume_pdf(variant: str) -> FileResponse:
+        if variant not in resumes.variants() or not (path := resumes.out_path(cfg, variant)).is_file():
+            raise HTTPException(404, "Not built yet")
+        return FileResponse(path, media_type="application/pdf", headers={"Cache-Control": "no-store"})
 
     @app.get("/api/answers")
     def get_answers() -> dict[str, Any]:
