@@ -28,7 +28,7 @@ const TRIPWIRE = `
   }
   document.addEventListener('click', (e) => {
     const t = e.target && e.target.closest && e.target.closest('button, input[type=submit], input[type=button], [role=button], a')
-    if (t) window.__ap.clicks.push({ text: (t.textContent || t.value || t.tagName).trim().slice(0, 40), trusted: e.isTrusted })
+    if (t) window.__ap.clicks.push({ text: (t.textContent || t.value || t.tagName).trim().slice(0, 40), trusted: e.isTrusted, id: t.getAttribute('data-automation-id') })
   }, true)
   document.addEventListener('submit', (e) => count(e.target), true)
   const submit = HTMLFormElement.prototype.submit
@@ -48,7 +48,7 @@ export async function appGet<T>(page: Page, path: string): Promise<T> {
 
 /** Clicks on buttons/links and submissions recorded in a frame, excluding ones the test itself made. */
 export async function tripwire(frame: { evaluate: Page['evaluate'] }) {
-  return frame.evaluate(() => (window as unknown as { __ap: { clicks: { text: string; trusted: boolean }[]; submits: number } }).__ap)
+  return frame.evaluate(() => (window as unknown as { __ap: { clicks: { text: string; trusted: boolean; id: string | null }[]; submits: number } }).__ap)
 }
 
 async function pairExtension(context: BrowserContext) {

@@ -9,7 +9,8 @@ phase's acceptance checks.
 ## Hard rules
 - Never submit an application, create an employer account, enter passwords or solve CAPTCHAs.
   I submit every application myself. The extension (SPEC §15) only fills fields: it never
-  clicks Submit, Next or any other button.
+  clicks Submit, Next or any other button. The one exception: it may open a Workday dropdown
+  (drawn as a button) to choose an option in it, never Save and Continue, Next, Back or Submit.
 - Run on localhost only. Never commit personal data: `profile/`, `data/*.db`, `data/backups/`,
   `prep/`, `logs/` and `.env` stay gitignored.
 - The two sources are my forks of SimplifyJobs/Summer2027-Internships and

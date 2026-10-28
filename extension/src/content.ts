@@ -1,6 +1,7 @@
 // The fill engine (SPEC §15.4). Finds the fields on an application form, asks the app what goes in
-// each, fills them the way typing or picking would, and marks what it did. It has no code that clicks
-// buttons: Submit, Next and everything else stay with me. It never overwrites a field I typed in.
+// each, fills them the way typing or picking would, and marks what it did. The only buttons it clicks
+// are Workday dropdowns (to choose an option); Submit, Next, Save and Continue and everything else stay
+// with me. It never overwrites a field I typed in.
 import {
   cleanLabel,
   type FieldInfo,
@@ -35,7 +36,7 @@ interface Adapter {
   /** Controls this system draws its own way (Ashby's Yes/No and type-ahead). */
   special?(el: HTMLElement): 'yesno' | 'autocomplete' | null
   skip?(el: HTMLElement): boolean
-  /** Choices drawn as buttons (Workday dropdowns): listed for me to pick, never clicked. */
+  /** Choices drawn as buttons (Workday dropdowns): opened only to choose the matching option. */
   pickers?(form: HTMLElement): HTMLElement[]
   /** Account pages (sign in / create account): the extension fills nothing there. */
   accountPage?(): boolean
@@ -346,6 +347,29 @@ const filledByUs = new Map<string, string>() // key -> what we put there
 
 document.addEventListener('input', (e) => { if (e.isTrusted && e.target instanceof Element) touchedByMe.add(e.target) }, true)
 document.addEventListener('change', (e) => { if (e.isTrusted && e.target instanceof Element) touchedByMe.add(e.target) }, true)
+// A dropdown button I opened myself is mine too.
+document.addEventListener('click', (e) => {
+  const b = e.isTrusted && e.target instanceof Element ? e.target.closest('button[aria-haspopup=listbox]') : null
+  if (b) touchedByMe.add(b)
+}, true)
+
+// The one kind of button the extension may click: a Workday dropdown, to choose an option in it.
+// Anything that could move, save or send the application is refused here, whatever the adapter found.
+const NOT_A_DROPDOWN = /submit|next|continue|save|apply|back|sign.?in|create.?account|delete|remove|upload|add\b/i
+function isDropdown(el: Element): el is HTMLButtonElement {
+  return el.tagName === 'BUTTON' && el.getAttribute('aria-haspopup') === 'listbox' && (el as HTMLButtonElement).type !== 'submit'
+    && !!el.closest(WD_FIELD) && !NOT_A_DROPDOWN.test(el.getAttribute('data-automation-id') ?? '')
+    && !/pageFooter|bottom-navigation/i.test(el.closest('[data-automation-id]')?.getAttribute('data-automation-id') ?? '')
+}
+const PLACEHOLDER = /^(select one|select|choose one|--)?$/i
+const press = (el: Element) => {
+  for (const type of ['mousedown', 'mouseup', 'click']) el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, button: 0 }))
+}
+const visibleOptions = (btn: Element) => {
+  const id = btn.getAttribute('aria-controls')
+  const scope = (id && document.getElementById(id)) || [...document.querySelectorAll('[role=listbox]')].filter((l) => l.getClientRects().length).pop()
+  return scope ? [...scope.querySelectorAll<HTMLElement>('[role=option]')].filter((o) => o.getClientRects().length) : []
+}
 
 function setNative(el: HTMLInputElement | HTMLTextAreaElement, value: string) {
   const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
@@ -403,9 +427,29 @@ async function apply(f: Found, p: FieldPlan, roleId: string | null): Promise<Fie
         break
       }
       case 'pick': {
-        // A dropdown drawn as a button: the extension never clicks buttons, so it says what to pick.
-        if (p.value && text(el) === p.value) break
-        return { ...p, status: p.value ? 'needs_input' : p.status, note: p.value ? `Choose “${p.value}”` : p.note }
+        // A Workday dropdown drawn as a button: open it, choose the matching option, and nothing else.
+        // If it already shows a choice (mine, or Workday's from my resume) it's left alone.
+        if (!p.value) return p
+        const ask = { ...p, status: 'needs_input' as const, note: `Choose “${p.value}”` }
+        if (!isDropdown(el)) return ask
+        const shown = text(el)
+        if (!PLACEHOLDER.test(shown)) return shown === p.value || sameOption([shown], p.match ?? p.value) ? { ...p, value: shown } : { ...p, status: 'skip', note: `Left as “${shown}”` }
+        press(el)
+        let options: HTMLElement[] = []
+        for (let i = 0; i < 20 && !options.length; i++) {
+          await sleep(150)
+          options = visibleOptions(el)
+        }
+        const pick = pickOption(options.map((o) => text(o)), p.match ?? p.value)
+        const option = options.find((o) => text(o) === pick)
+        if (!option || option.querySelector('button, a, [type=submit]')) {
+          el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+          return ask
+        }
+        press(option)
+        for (let i = 0; i < 10 && PLACEHOLDER.test(text(el)); i++) await sleep(100)
+        if (text(el) !== pick) return ask
+        return { ...p, value: pick }
       }
       case 'yesno': {
         // Ashby draws Yes/No as two buttons over a hidden checkbox; the checkbox is the real input

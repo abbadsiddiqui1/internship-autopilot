@@ -638,7 +638,11 @@ New table `application_answers (application_id, label, value, source)` (migratio
    enter dates in the form's own format.
 4. **Never touch:** buttons of any kind (Submit, Next, Save and Continue, Apply), password
    fields, CAPTCHA frames, account sign-up forms, email verification code fields. Adapters only
-   have "fill field" actions; there's no "click button" action in the code at all.
+   have "fill field" actions. The single exception is a Workday dropdown (a
+   `button[aria-haspopup=listbox]` inside a form field): the extension opens it only to choose the
+   matching option, and a guard refuses any button whose id or container says next, continue, save,
+   submit, apply, back, sign in or create account. If no option matches, it closes the list and
+   lists the field for me.
 5. **Show what happened:** green outline = filled from the profile, amber = draft to review,
    red = needs me; the side panel lists the amber and red ones with jump links.
 6. **Re-fill on change:** watch for fields that appear later (conditional questions, the next
@@ -674,7 +678,8 @@ What Phase 9 found (`npm run coverage`, `logs/reports/fill-coverage-<date>.md`):
 Phase 11 (Workday) status: every application step is behind a per-company login, and accounts are
 mine to create, so real step pages can't be saved without me. Built and tested: the account-page guard
 on J&J's real sign-in page (nothing filled, honeypot untouched), text/file/radio filling on each step as
-it opens, Workday dropdowns (drawn as buttons) listed as "Choose X" instead of clicked, the list of
+it opens, Workday dropdowns (drawn as buttons) opened to choose the matching option (empty ones only; when no
+option matches, listed as "Choose X"), the list of
 Workday sites I've signed in to, and the side panel's **Save this form**, which writes the current
 page without values to `logs/captures/`. Step tests use pages written from Workday's markup
 conventions until real captures replace them.
@@ -701,6 +706,7 @@ conventions until real captures replace them.
 - Playwright loads the built extension into Chromium (`--load-extension`) against a local fixture
   server and a test app instance (the `.e2e/` profile is the fictional test person). For each
   fixture it checks the filled values, the attached file, the highlighted fields, untouched
-  passwords and zero clicks on any button (a test listener on every button fails the test).
+  passwords and zero clicks on any button (a test listener on every button fails the test), except
+  the Workday dropdowns it chose an option in; Save and Continue is never clicked.
 - Fill logic that doesn't depend on a page (label resolution, value formatting, matching)
   gets Vitest unit tests; the matching rules in `/api/ext/plan` get pytest tests.
