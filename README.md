@@ -72,9 +72,9 @@ old tab shows "Not authorized", reload it.
 ### Workday
 
 Each company's Workday site is its own account: sign in (or create the account) yourself; the extension
-fills nothing on sign-in pages. After that, each page fills as it opens; Workday's dropdowns are buttons,
-so the side panel lists them ("Country: choose United States") for you to pick, and you press Save and
-Continue. The Profile tab lists the Workday sites you've signed in to (names only). On a Workday page that
+fills nothing on sign-in pages. After that, each page fills as it opens, including Workday's dropdowns:
+the extension opens each empty one and chooses the matching option. When none matches, the side panel
+lists it ("Country: choose United States") for you to pick. You always press Save and Continue. The Profile tab lists the Workday sites you've signed in to (names only). On a Workday page that
 isn't filled well, press **Save this form** in the side panel: it saves the page without any values to
 `logs/captures/` so fill rules can be built for it.
 
