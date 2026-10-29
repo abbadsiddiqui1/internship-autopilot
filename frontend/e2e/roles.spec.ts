@@ -96,6 +96,7 @@ test('keyboard: j moves selection, / focuses search', async ({ page }) => {
 
 test('2,000 rows scroll smoothly (virtualized)', async ({ page }) => {
   await page.getByLabel('Degree').selectOption('any')
+  await page.getByRole('button', { name: 'US only' }).click() // every row, wherever it is
   const c = await counts(page)
   expect(c.easy + c.other).toBeGreaterThanOrEqual(2000)
   const stats = await page.evaluate(async () => {

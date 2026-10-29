@@ -16,6 +16,7 @@ export interface Role {
   tier_reason: string
   on_easy_list: boolean
   is_open: boolean
+  in_us: boolean
   date_posted: number
   first_seen_at: string
   closed_at: string | null

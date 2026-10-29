@@ -1,5 +1,6 @@
 """Reading roles with my per-role state and application status, plus the Roles tab filters (SPEC §6.1)."""
 import json
+import re
 import sqlite3
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -14,6 +15,36 @@ LEFT JOIN applications a ON a.id = (SELECT MAX(id) FROM applications WHERE role_
 """
 BACHELORS = "Bachelor's"
 
+# Where a role is (SPEC §6.1 "US only"). The lists write US places as "City, ST", a state's name, or a
+# short form; everything abroad names its country ("London, UK", "Toronto, ON, Canada", "Singapore").
+US_STATE_CODES = set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM "
+                     "NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY PR".split())
+US_STATE_NAMES = {n.lower() for n in (
+    "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "District of Columbia",
+    "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine",
+    "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada",
+    "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma",
+    "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont",
+    "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming", "Puerto Rico")}
+US_SHORT = {"nyc", "sf", "la", "south sf", "bay area", "sf bay area", "dc", "united states", "united states of america",
+            "usa", "us", "u.s.", "remote", "remote in usa", "remote in us", "remote in the us", "remote (us)"}
+
+
+def location_in_us(loc: str) -> bool:
+    l = loc.strip().rstrip(".")
+    low = l.lower()
+    if low in US_SHORT or low in US_STATE_NAMES:
+        return True
+    if m := re.search(r",\s*([A-Z]{2})$", l):
+        return m.group(1) in US_STATE_CODES
+    return bool(re.search(r",\s*(usa|united states)$", low))
+
+
+def in_us(locations: list[str]) -> bool:
+    """At least one of the role's locations is in the US. A role with no location listed counts as US
+    rather than vanishing from every list."""
+    return not locations or any(location_in_us(x) for x in locations)
+
 
 @dataclass
 class Filters:
@@ -22,6 +53,7 @@ class Filters:
     q: str = ""
     location: str = ""
     remote: bool = False
+    us_only: bool = True  # only roles with a US location
     degree: str = "bachelors"  # "bachelors" (open to Bachelor's or none listed) or "any"
     posted_within: int | None = None
     sponsorship: str | None = None  # a sponsorship value, or "not-specified"
@@ -39,6 +71,7 @@ def _row(r: sqlite3.Row) -> dict[str, Any]:
     d["skipped"] = bool(d["skipped"])
     d["on_easy_list"] = bool(d["on_easy_list"])
     d["is_open"] = bool(d["is_open"])
+    d["in_us"] = in_us(d["locations"])
     return d
 
 
@@ -68,6 +101,8 @@ def matches(role: dict[str, Any], f: Filters, now: datetime, new_days: int = 3) 
     if f.view == "skipped" and not role["skipped"]:
         return False
     if f.view == "open" and f.hide_skipped and role["skipped"]:
+        return False
+    if f.us_only and not role["in_us"]:
         return False
     if f.tier and role["tier"] != f.tier:
         return False

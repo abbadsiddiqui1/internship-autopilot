@@ -31,6 +31,7 @@ export interface Filters {
   categories: string[]
   location: string
   remote: boolean
+  usOnly: boolean
   degree: 'bachelors' | 'any'
   postedWithin: number | null
   sponsorship: string
@@ -45,6 +46,7 @@ export const DEFAULT_FILTERS: Filters = {
   categories: [],
   location: '',
   remote: false,
+  usOnly: true,
   degree: 'bachelors',
   postedWithin: null,
   sponsorship: '',
@@ -61,6 +63,7 @@ export function matches(r: Role, f: Filters, nowSec: number): boolean {
   } else if (!r.is_open) return false
   if (f.view === 'skipped' && !r.skipped) return false
   if (f.view === 'open' && f.hideSkipped && r.skipped) return false
+  if (f.usOnly && !r.in_us) return false
   if (f.categories.length && !f.categories.includes(r.category)) return false
   if (f.q.trim()) {
     const hay = [r.company, r.title, ...r.locations].join(' ').toLowerCase()

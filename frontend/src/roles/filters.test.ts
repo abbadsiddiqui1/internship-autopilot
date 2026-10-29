@@ -6,7 +6,7 @@ const role = (over: Partial<Role> = {}): Role => ({
   id: 'r1', company: 'Acme', title: 'Software Engineer Intern', category: 'Software Engineering',
   locations: ['New York, NY'], terms: ['Summer 2027'], degrees: ["Bachelor's"], sponsorship: 'Other',
   url: 'https://jobs.lever.co/acme/1', simplify_url: '', system: 'Lever', tier: 'Easy apply', tier_reason: '',
-  on_easy_list: false, is_open: true, date_posted: NOW - 5 * 86400, first_seen_at: '', closed_at: null,
+  on_easy_list: false, is_open: true, in_us: true, date_posted: NOW - 5 * 86400, first_seen_at: '', closed_at: null,
   priority: 0, notes: null, skipped: false, opened_at: null, application_id: null, application_status: null,
   is_new: false, ...over,
 })
@@ -28,6 +28,12 @@ test('location text or Remote', () => {
   expect(matches(role(), { ...DEFAULT_FILTERS, remote: true }, NOW)).toBe(false)
   expect(matches(role({ locations: ['Remote in USA'] }), { ...DEFAULT_FILTERS, remote: true }, NOW)).toBe(true)
   expect(matches(role(), { ...DEFAULT_FILTERS, location: 'new york', remote: true }, NOW)).toBe(true)
+})
+
+test('US only is on by default and hides roles outside the US', () => {
+  const toronto = role({ locations: ['Toronto, ON, Canada'], in_us: false })
+  expect(matches(toronto, DEFAULT_FILTERS, NOW)).toBe(false)
+  expect(matches(toronto, { ...DEFAULT_FILTERS, usOnly: false }, NOW)).toBe(true)
 })
 
 test('views: skipped hidden by default, Skipped and Closed views', () => {

@@ -213,6 +213,7 @@ export function RolesTab({ reloadToken, onApply, onPrep, onFiltersChange }: Role
             className={cx(inputCls, 'w-36')}
           />
           <Toggle on={filters.remote} onClick={() => set('remote', !filters.remote)}>Remote</Toggle>
+          <Toggle on={filters.usOnly} onClick={() => set('usOnly', !filters.usOnly)}>US only</Toggle>
           <select aria-label="Degree" value={filters.degree} onChange={(e) => set('degree', e.target.value as Filters['degree'])} className={inputCls}>
             <option value="bachelors">Bachelor's or none listed</option>
             <option value="any">Any degree</option>

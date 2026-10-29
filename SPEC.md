@@ -175,7 +175,9 @@ Safari so it opens like a Mac app.
 
 ### 6.1 Roles tab (the main view)
 
-- Header: search box; filter chips for category, location (text match + "Remote"),
+- Header: search box; filter chips for category, location (text match + "Remote"), "US only" (on by
+  default: a role counts as US if any location is "City, ST", a state, or a US short form like NYC, SF or
+  "Remote in USA"; it also limits Today, background prep and the ready list),
   degree (default: roles open to Bachelor's or with no degree listed), posted within
   (3 / 7 / 14 / 30 days), sponsorship, "Hide applied", "Hide skipped", "Only new".
   Counts update live ("Easy apply 212 · Everything else 618").

@@ -27,6 +27,7 @@ def saved_filters(conn: sqlite3.Connection) -> roles.Filters:
     f = get_setting(conn, FILTERS_KEY) or {}
     return roles.Filters(
         categories=f.get("categories", []), location=f.get("location", ""), remote=bool(f.get("remote")),
+        us_only=bool(f.get("usOnly", True)),
         degree=f.get("degree", "bachelors"), sponsorship=f.get("sponsorship") or None,
         hide_applied=bool(f.get("hideApplied")), hide_skipped=bool(f.get("hideSkipped", True)))
 
