@@ -2,7 +2,7 @@
 // replays the saved application forms offline (tests/fixtures/forms). Every page also gets a tripwire
 // that records any click on a button or link and any submission of the application form, so tests
 // can prove the extension never clicks or submits anything.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { type BrowserContext, test as base, chromium, expect, type Page, type Worker } from '@playwright/test'
@@ -65,7 +65,10 @@ async function pairExtension(context: BrowserContext) {
 
 export const test = base.extend<{ context: BrowserContext; worker: Worker }>({
   // biome-ignore lint: Playwright fixture signature
-  context: async ({}, use) => {
+  context: async ({}, use, testInfo) => {
+    // The saved forms are copies of company pages (their scripts included), kept on this Mac and out of
+    // the repo. In a fresh clone, capture them first: npm run capture.
+    testInfo.skip(!existsSync(FORMS), 'saved application forms not present (run npm run capture)')
     const dist = resolve(HERE, '../dist')
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',

@@ -144,6 +144,8 @@ def test_without_api_key_standard_answers_still_work(me, conn):
     assert prep.load_prep(conn, "r-muon")["answers"]
 
 
+@pytest.mark.skipif(not (FIX / "lever_apply.html").exists(),
+                    reason="saved Lever page not in the repo; recreate it with scripts/capture_prep_fixtures.py")
 def test_lever_apply_form(me, conn):
     questions = parse_lever_apply((FIX / "lever_apply.html").read_text())
     role = {**ROLE, "id": "r-lever", "company": "Rhombus", "system": "Lever"}

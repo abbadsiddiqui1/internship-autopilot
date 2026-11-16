@@ -110,7 +110,8 @@ def main() -> None:
     waabi = roles.pop("e2e-waabi")
     for role in roles.values():  # finished prep with no free-text drafts: the copied fields are what's tested
         run_prep(cfg, conn, role, Posting("checklist", [], "", role["url"]), FixedDrafts())
-    lever_questions = parse_lever_apply((FORMS / "lever-waabi.rendered.html").read_text())
+    saved = FORMS / "lever-waabi.rendered.html"  # third-party page: kept locally, not in the repo
+    lever_questions = parse_lever_apply(saved.read_text()) if saved.exists() else []
     run_prep(cfg, conn, waabi, Posting("lever", lever_questions, "Waabi builds self-driving trucks.", waabi["url"]),
              FixedDrafts())
     conn.close()

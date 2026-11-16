@@ -35,3 +35,8 @@ extension/node_modules/
 extension/dist/
 extension/test-results/
 extension/playwright-report/
+
+# Saved copies of company application pages (their scripts included): local test fixtures only,
+# recreated with extension/scripts/capture-forms.mjs and scripts/capture_prep_fixtures.py
+/tests/fixtures/forms/
+/tests/fixtures/prep/lever_apply.html
