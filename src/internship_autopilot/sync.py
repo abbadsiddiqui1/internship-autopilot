@@ -142,7 +142,7 @@ def _sync(cfg: Config, conn: sqlite3.Connection, run_id: int, fetch: bool, now: 
     progress("Validating listings.json")
     sha, upstream_time = simplify.head(repo)
     listings = simplify.load_listings(repo)
-    rules = simplify.read_rules(repo)
+    rules = simplify.read_rules(repo, cfg.raw.get("simplify_timezone", simplify.DEFAULT_TZ))
     simplify.check_categories(listings, rules)
     check = simplify.self_check(repo, rules, sha, listings, now)
     open_now = simplify.open_listings(listings, rules, now)

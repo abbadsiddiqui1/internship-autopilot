@@ -3,6 +3,9 @@
 # Source lists (SPEC §3). Each is its own git clone with an `upstream` remote.
 simplify_repo: sources/Summer2027-Internships
 simplify_branch: dev
+# The time zone upstream's scripts run in. Its 2-month stale cutoff uses local wall-clock time, so this
+# matters across daylight-saving changes; the sync stops if upstream's README commits show another zone.
+simplify_timezone: America/Los_Angeles
 easy_repo: sources/easy-application
 easy_branch: master
 

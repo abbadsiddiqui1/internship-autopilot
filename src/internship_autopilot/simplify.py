@@ -8,9 +8,11 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 LISTINGS_PATH = ".github/scripts/listings.json"
 README_COMMIT_PREFIX = "Updating READMEs"
+DEFAULT_TZ = "America/Los_Angeles"
 FETCH_RETRY_SECONDS = 30
 TERM = "Summer 2027"
 
@@ -54,6 +56,9 @@ class Rules:
     stale_months_simplify: int
     stale_months_other: int
     category_map: dict[str, str]
+    # Upstream's scripts compare naive local times (datetime.now() vs datetime.fromtimestamp()) on a machine
+    # set to this zone, so across a daylight-saving change a listing's age is off by an hour. Ported as is.
+    tz: ZoneInfo = ZoneInfo(DEFAULT_TZ)
 
 
 @dataclass
@@ -159,7 +164,7 @@ def _find(pattern: str, text: str, where: str, flags: int = 0) -> re.Match[str]:
     raise SyncError(f"Can't find /{pattern}/ in {where}; upstream code changed")
 
 
-def read_rules(repo: Path) -> Rules:
+def read_rules(repo: Path, tz: str = DEFAULT_TZ) -> Rules:
     const_p, cmds_p, cat_p = (repo / "list_updater" / f for f in ("constants.py", "commands.py", "category.py"))
     for p in (const_p, cmds_p, cat_p):
         if not p.exists():
@@ -174,7 +179,7 @@ def read_rules(repo: Path) -> Rules:
     category_map = dict(re.findall(r'"([^"]+)":\s*"([^"]+)"', map_src))
     if not category_map:
         raise SyncError(f"category_mapping in {cat_p} is empty; upstream code changed")
-    return Rules(blocked, earliest, simp, non, category_map)
+    return Rules(blocked, earliest, simp, non, category_map, ZoneInfo(tz))
 
 
 def is_summer(l: Listing, rules: Rules) -> bool:
@@ -188,8 +193,9 @@ def is_summer(l: Listing, rules: Rules) -> bool:
 
 
 def is_stale(l: Listing, rules: Rules, at: datetime) -> bool:
-    """upstream listings.mark_stale_listings (runs on a UTC GitHub runner)"""
-    age_months = (at - datetime.fromtimestamp(l["date_posted"], UTC)).days / 30
+    """upstream listings.mark_stale_listings, in its machine's local wall-clock time (see Rules.tz)"""
+    local = lambda t: t.astimezone(rules.tz).replace(tzinfo=None)  # noqa: E731
+    age_months = (local(at) - local(datetime.fromtimestamp(l["date_posted"], UTC))).days / 30
     limit = rules.stale_months_simplify if l["source"] == "Simplify" else rules.stale_months_other
     return age_months >= limit
 
@@ -235,12 +241,30 @@ README_COUNT_RE = r"### Browse (\d+) Internship Roles by Category"
 BUILD_WINDOW = timedelta(minutes=10)
 
 
+README_TIME_RE = re.compile(rf"^{README_COMMIT_PREFIX} at (\w+ \d{{1,2}}, \d{{4}} \d{{2}}:\d{{2}}:\d{{2}})")
+
+
+def check_clock(subject: str, committed: datetime, rules: Rules) -> None:
+    """The README commit says when it was built in upstream's local time; it must match the commit time in
+    the zone we assume, or our stale cutoff would drift by hours."""
+    m = README_TIME_RE.match(subject)
+    if not m:
+        return  # upstream's fallback message ("Auto commit: update README") carries no time
+    stamped = datetime.strptime(m.group(1), "%B %d, %Y %H:%M:%S")
+    expected = committed.astimezone(rules.tz).replace(tzinfo=None)
+    if abs(stamped - expected) > BUILD_WINDOW:
+        off = round((stamped - committed.replace(tzinfo=None)).total_seconds() / 3600, 1)
+        raise SyncError(f"Upstream's clock changed: its README commit says {m.group(1)} (UTC{off:+g}), not "
+                        f"{rules.tz.key} time. Set simplify_timezone in config.yaml to upstream's zone.")
+
+
 def self_check(repo: Path, rules: Rules, head_sha: str, head_listings: list[Listing], now: datetime) -> SelfCheck:
     """The computed open count must equal the README's 'Browse N' for the commit that built it."""
     out = git(repo, "log", "-1", "--format=%H %ct", f"--grep=^{README_COMMIT_PREFIX}").split()
     if not out:
         raise SyncError(f"No '{README_COMMIT_PREFIX}' commit found in {repo}")
     rsha, rtime = out[0], datetime.fromtimestamp(int(out[1]), UTC)
+    check_clock(git(repo, "log", "-1", "--format=%s", rsha), rtime, rules)
     readme_count = int(_find(README_COUNT_RE, git(repo, "show", f"{rsha}:README.md"), f"README.md at {rsha[:9]}").group(1))
 
     warnings: list[str] = []

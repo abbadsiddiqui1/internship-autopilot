@@ -1,6 +1,6 @@
 import json
 import subprocess
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -171,3 +171,32 @@ def test_fetch_is_retried_once(upstream, project, conn, monkeypatch):
     upstream.publish([listing("a")], readme_count=1)
     assert run_sync(project, conn, now=NOW).computed_count == 1
     assert len(calls) == 2
+
+
+def test_stale_cutoff_uses_upstreams_pacific_wall_clock_across_daylight_saving():
+    """Nov 15, 2026: two onsemi roles posted Sep 17 01:07 UTC (PDT) were 60 days 0:24 old in real time
+    but 59 days 23:24 on upstream's Pacific wall clock (PST), so the README still listed them."""
+    from zoneinfo import ZoneInfo
+
+    from internship_autopilot.simplify import Rules, is_stale
+
+    rules = Rules(frozenset(), 0, 2, 2, {}, ZoneInfo("America/Los_Angeles"))
+    posted = int(datetime(2026, 9, 17, 1, 7, 33, tzinfo=UTC).timestamp())
+    built = datetime(2026, 11, 16, 1, 32, 9, tzinfo=UTC)
+    role = {"date_posted": posted, "source": "Simplify"}
+    assert not is_stale(role, rules, built)
+    assert is_stale(role, rules, built + timedelta(minutes=40))
+    assert is_stale(role, Rules(frozenset(), 0, 2, 2, {}, ZoneInfo("UTC")), built)  # the old, UTC reading
+
+
+def test_sync_stops_if_upstream_builds_in_another_time_zone():
+    from zoneinfo import ZoneInfo
+
+    from internship_autopilot.simplify import Rules, SyncError, check_clock
+
+    rules = Rules(frozenset(), 0, 2, 2, {}, ZoneInfo("America/Los_Angeles"))
+    at = datetime(2026, 11, 16, 1, 32, 9, tzinfo=UTC)
+    check_clock("Updating READMEs at November 15, 2026 17:32:09", at, rules)
+    check_clock("Auto commit: update README", at, rules)  # upstream's fallback message has no time
+    with pytest.raises(SyncError, match="clock changed.*UTC\\+0"):
+        check_clock("Updating READMEs at November 16, 2026 01:32:09", at, rules)

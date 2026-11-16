@@ -6,6 +6,7 @@ import subprocess
 import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 import yaml
@@ -96,7 +97,9 @@ class Upstream:
             (self.path / "README.md").write_text(
                 f"# Summer 2027 Tech Internships\n\n### Browse {readme_count} Internship Roles by Category\n\n---\n")
             _git(self.path, "add", "-A")
-            _git(self.path, "commit", "-q", "--allow-empty", "-m", "Updating READMEs at test time")
+            # Upstream stamps the message with its local (Pacific) build time.
+            stamp = datetime.now(ZoneInfo("America/Los_Angeles")).strftime("%B %d, %Y %H:%M:%S")
+            _git(self.path, "commit", "-q", "--allow-empty", "-m", f"Updating READMEs at {stamp}")
 
 
 @pytest.fixture(autouse=True)
