@@ -40,8 +40,11 @@ async function render() {
   if (!st) {
     root.innerHTML = `<h1>Autopilot Fill</h1><p class="muted">Press Apply in the app. On Greenhouse, Lever, Ashby, Workable, JazzHR and the other
       Easy apply systems, fields fill in as the form appears. On any other application page, use Fill this page.</p>
-      <div class="row"><button id="fill-page">Fill this page</button><button id="open-app">Open the app</button></div><p id="fill-note" class="small muted"></p>`
+      <div class="row"><button id="fill-page">Fill this page</button><button id="open-app">Open the app</button>
+      <button id="capture" title="Saves this page, without any values, to logs/captures/ on this Mac so fill rules can be built for it">Save this form</button></div>
+      <p id="fill-note" class="small muted"></p><p id="capture-note" class="small muted"></p>`
     document.getElementById('open-app')!.onclick = () => chrome.runtime.sendMessage({ type: 'open-app' })
+    document.getElementById('capture')!.onclick = capture
     document.getElementById('fill-page')!.onclick = fillThisPage
     return
   }
@@ -85,10 +88,7 @@ async function render() {
   document.getElementById('next-role')?.addEventListener('click', () => sessionAct('session-next'))
   document.getElementById('skip-role')?.addEventListener('click', () => sessionAct('session-next', true))
   document.getElementById('stop-session')?.addEventListener('click', () => sessionAct('session-stop'))
-  document.getElementById('capture')!.onclick = async () => {
-    const res = tabId == null ? null : await chrome.tabs.sendMessage(tabId, { type: 'capture' })
-    document.getElementById('capture-note')!.textContent = res?.saved ? `Saved ${res.saved}` : res?.error ?? 'Nothing to save on this page'
-  }
+  document.getElementById('capture')!.onclick = capture
   document.getElementById('refill')!.onclick = () => tabId != null && chrome.tabs.sendMessage(tabId, { type: 'refill' })
   document.getElementById('open-app')!.onclick = () => chrome.runtime.sendMessage({ type: 'open-app' })
   document.getElementById('role')?.addEventListener('change', (e) => {
@@ -101,6 +101,16 @@ async function render() {
   root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
     b.onclick = () => navigator.clipboard.writeText(b.dataset.copy ?? '').then(() => (b.textContent = 'Copied'))
   })
+}
+
+async function capture() {
+  const note = document.getElementById('capture-note')!
+  try {
+    const res = tabId == null ? null : await chrome.tabs.sendMessage(tabId, { type: 'capture' })
+    note.textContent = res?.saved ? `Saved ${res.saved}` : res?.error ?? 'Nothing to save on this page'
+  } catch {
+    note.textContent = 'This page isn’t one the extension runs on. Press Fill this page first, then Save this form.'
+  }
 }
 
 async function fillThisPage() {

@@ -788,18 +788,6 @@ async function main() {
       void fillOnce(adapter, form!).then(() => reply({ ok: true }))
       return true
     }
-    if (msg.type === 'capture') {
-      // A copy of this page's form for building fill rules, with every value I typed or that was filled removed.
-      const doc = document.documentElement.cloneNode(true) as HTMLElement
-      doc.querySelectorAll('script, style, noscript, svg, img, iframe, #autopilot-pill, link').forEach((x) => x.remove())
-      doc.querySelectorAll('input, textarea').forEach((i) => {
-        i.removeAttribute('value')
-        if (i.tagName === 'TEXTAREA') i.textContent = ''
-      })
-      doc.querySelectorAll('[data-autopilot-status]').forEach((x) => x.removeAttribute('data-autopilot-status'))
-      void bg<{ saved: string }>({ type: 'capture', url: location.href, html: `<!doctype html>${doc.outerHTML}` }).then(reply, (e) => reply({ error: String(e) }))
-      return true
-    }
     if (msg.type === 'reveal') {
       const f = found.find((x) => x.info.key === msg.key)
       f?.mark.scrollIntoView({ block: 'center', behavior: 'smooth' })
@@ -810,9 +798,43 @@ async function main() {
   })
 }
 
+function capturePage(): Promise<{ saved: string }> {
+  // A copy of this page's form for building fill rules, with every value I typed or that was filled removed.
+  // Some forms (SmartRecruiters, for one) are built from web components whose fields live in shadow roots,
+  // which a plain copy leaves out, so those are written into the copy too.
+  const roots: ShadowRoot[] = []
+  const walk = (n: Document | ShadowRoot) =>
+    n.querySelectorAll('*').forEach((e) => {
+      if (e.shadowRoot) {
+        roots.push(e.shadowRoot)
+        walk(e.shadowRoot)
+      }
+    })
+  walk(document)
+  const fields = (n: Document | ShadowRoot) => n.querySelectorAll('input, textarea, select').length
+  const shadowFields = roots.reduce((a, r) => a + fields(r), 0)
+  let html = (document.documentElement as HTMLElement & { getHTML(o: object): string }).getHTML({ serializableShadowRoots: true, shadowRoots: roots })
+  html = html
+    .replace(/<(script|style|noscript|svg)\b[\s\S]*?<\/\1>/gi, '')
+    .replace(/<(img|link|iframe)\b[^>]*>/gi, '')
+    .replace(/\s(value|data-autopilot-status)="[^"]*"/gi, '')
+    .replace(/\stitle="Autopilot:[^"]*"/g, '')
+    .replace(/(<textarea\b[^>]*>)[\s\S]*?(<\/textarea>)/gi, '$1$2')
+    .replace(/<div id="autopilot-pill"[\s\S]*?<\/div>/, '')
+  const note = `<!-- autopilot capture: ${fields(document)} fields in the page, ${shadowFields} in ${roots.length} shadow roots, ` +
+    `${document.querySelectorAll('iframe').length} iframes (${[...document.querySelectorAll('iframe')].map((f) => f.src.split('?')[0]).join(' ')}) -->`
+  return bg<{ saved: string }>({ type: 'capture', url: location.href, html: `<!doctype html>${note}\n<html>${html}</html>` })
+}
+
 // Injected once per frame, whether by the manifest or by "Fill this page".
 const w = window as unknown as { __autopilotFill?: boolean }
 if (!w.__autopilotFill) {
   w.__autopilotFill = true
+  // "Save this form" works on any page, including ones where no form was recognized (the top frame answers).
+  chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+    if (msg.type !== 'capture' || window !== window.top) return false
+    capturePage().then(reply, (e) => reply({ error: String(e) }))
+    return true
+  })
   void main()
 }
