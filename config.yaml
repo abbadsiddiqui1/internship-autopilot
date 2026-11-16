@@ -38,7 +38,7 @@ open_command: ["open", "-a", "Google Chrome", "{url}"]
 prep:
   auto:
     enabled: true
-    max_per_day: 15
+    max_per_day: 50
 
 # The Autopilot Fill Chrome extension (SPEC §15). Its ID comes from the fixed public key in
 # extension/manifest.json; only this extension may pair with the app.
