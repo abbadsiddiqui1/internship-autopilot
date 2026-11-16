@@ -42,3 +42,16 @@ def test_us_only_is_on_by_default_for_today_and_background_prep(upstream, projec
     # Turning it off in the Roles tab brings them back.
     notify.set_setting(conn, notify.FILTERS_KEY, {"usOnly": False})
     assert {r["id"] for r in autoprep.waiting(conn)} == {"us", "ca"}
+
+
+def test_changing_my_categories_drops_queued_and_ready_roles_outside_them(upstream, project, conn):
+    upstream.publish([listing("sw", company="S", category="Software"), listing("hw", company="H", category="Hardware")],
+                     readme_count=2)
+    run_sync(project, conn, now=NOW)
+    for rid in ("sw", "hw"):
+        conn.execute("INSERT INTO prep_queue (role_id, queued_at, status) VALUES (?, 'now', 'queued')", (rid,))
+        conn.execute("INSERT INTO prep (role_id, created_at) VALUES (?, 'now')", (rid,))
+    assert {r["id"] for r in autoprep.waiting(conn)} == {"sw", "hw"}
+    notify.set_setting(conn, notify.FILTERS_KEY, {"categories": ["Software Engineering"]})
+    assert [r["id"] for r in autoprep.waiting(conn)] == ["sw"]
+    assert [r["id"] for r in autoprep.ready(conn)] == ["sw"]

@@ -68,10 +68,21 @@ export function RolesTab({ reloadToken, onApply, onPrep, onFiltersChange }: Role
       .catch((e: Error) => setError(e.message))
   }, [reloadToken])
 
+  // The server's saved filters (which also drive Today and background prep) win over this browser's copy;
+  // nothing is saved back until they've been read, so opening the tab never undoes them.
+  const [loaded, setLoaded] = useState(false)
   useEffect(() => {
+    api<{ value: Partial<Filters> | null }>('/api/settings/roles.filters')
+      .then((r) => { if (r.value) setFilters((f) => ({ ...DEFAULT_FILTERS, ...r.value, q: f.q })) })
+      .catch(() => {})
+      .finally(() => setLoaded(true))
+  }, [])
+
+  useEffect(() => {
+    if (!loaded) return
     saveFilters(filters)
     onFiltersChange?.(filters)
-  }, [filters, onFiltersChange])
+  }, [filters, onFiltersChange, loaded])
 
   const nowSec = Date.now() / 1000
   const staleSec = (data?.stale_warning_weeks ?? 6) * 7 * 86400

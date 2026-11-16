@@ -49,9 +49,9 @@ def used_today(conn: sqlite3.Connection, now: datetime | None = None) -> int:
 def waiting(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Queued roles still open and not applied to, in the order they'll be prepared."""
     queued = {r[0] for r in conn.execute("SELECT role_id FROM prep_queue WHERE status = 'queued'")}
-    us_only = saved_filters(conn).us_only
+    f, now = saved_filters(conn), datetime.now(UTC)  # my filters may have changed since a role was queued
     rows = [r for r in roles.all_roles(conn) if r["id"] in queued and r["is_open"] and not r["application_id"]
-            and (r["in_us"] or not us_only)]
+            and roles.matches(r, f, now)]
     rows.sort(key=lambda r: (r["tier"] != "Easy apply", -r["date_posted"]))
     return rows
 
@@ -91,12 +91,12 @@ def _default_prepare(cfg: Config, conn: sqlite3.Connection) -> Prepare:
 
 
 def ready(conn: sqlite3.Connection) -> list[dict[str, Any]]:
-    """Open roles with prep done, not applied to and not skipped: Easy apply first, newest first."""
+    """Open roles with prep done that pass my saved filters, not applied to or skipped: Easy apply first, newest first."""
     prepped = {r[0] for r in conn.execute("SELECT role_id FROM prep")}
-    us_only = saved_filters(conn).us_only
+    f, now = saved_filters(conn), datetime.now(UTC)
     rows = [r for r in roles.all_roles(conn)
             if r["id"] in prepped and r["is_open"] and not r["application_id"] and not r["skipped"]
-            and (r["in_us"] or not us_only)]
+            and roles.matches(r, f, now)]
     rows.sort(key=lambda r: (r["tier"] != "Easy apply", -r["date_posted"]))
     return rows
 
