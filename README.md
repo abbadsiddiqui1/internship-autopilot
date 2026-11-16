@@ -1,13 +1,64 @@
 # Internship Autopilot
 
-A private Mac app that collects Summer 2027 internships from two GitHub lists, shows Easy apply
-roles first, tracks applications, sends a daily digest, and prepares each application so you only
-review and click Submit. It never submits anything itself. The full plan is `SPEC.md`; standing
-rules are in `CLAUDE.md`.
+A personal Mac app and Chrome extension that turn a ~1,400-role internship search into a short daily
+routine: it syncs Summer 2027 postings from two public GitHub lists, ranks the ones with simple
+applications first, prepares each application ahead of time, and fills the form in the browser so I
+only review and press Submit. **It never submits anything itself.** A person stays in charge of every
+application.
+
+**Stack:** Python 3.12 · FastAPI · SQLite · React + TypeScript (Vite, Tailwind, TanStack Table) ·
+Chrome extension (Manifest V3) · Claude API (optional) · Playwright · pytest · Vitest
+
+## What it does
+
+- **Sync with built-in checks.** Pulls the SimplifyJobs list twice a day, applies the list's own
+  open-role rules (ported from its Python source, read at sync time), and checks the result against
+  the count printed in the list's README. Any mismatch, schema change or parse error stops the sync with
+  a banner instead of silently dropping roles. This once caught a one-hour daylight-saving difference
+  in how upstream ages postings.
+- **Ranks what's quick to apply to.** Classifies 1,400+ open roles by application system (20+ systems: Greenhouse,
+  Lever, Ashby, Workday, iCIMS and more) and puts one-page, no-account forms first. Filters for
+  category, location (US only), degree, sponsorship and recency.
+- **Prepares applications in the background.** After each sync it fetches each new posting's form
+  questions from the job board's public API and maps them to profile fields: contact, education,
+  eligibility, EEO and links. With an API key, it drafts written answers from my own notes and the
+  posting, marks any missing fact as `[NEEDS YOUR INPUT]` and flags drafts too similar to ones already
+  sent. Eligibility answers (work authorization, sponsorship, GPA, dates) are always copied, never written by the model.
+- **Fills forms in the browser.** A Chrome extension with adapters for Greenhouse, Lever, Ashby and
+  Workday, plus a label-matching filler for 10 other systems. It handles React-controlled inputs,
+  custom dropdowns, type-ahead location pickers and resume uploads. It never clicks Submit, Next or
+  any navigation button, never touches passwords, verification codes or CAPTCHAs, and never overwrites
+  anything typed by hand. Tests replay saved forms offline with a tripwire that fails on any button
+  click or form submission.
+- **Runs apply sessions.** "Start session" walks through the prepared roles. The extension detects
+  each system's confirmation page, logs the application with the answers sent, and offers the next role.
+- **Builds a resume for each role type.** Builds a one-page PDF for each role category (software, ML,
+  product, quant) from the profile, word for word, with per-variant bullet and section choices.
+  Printed by headless Chrome.
+- **Tracks and nudges.** Application tracker with statuses and follow-ups, a Today view, a macOS
+  daily digest, backups and LaunchAgent scheduling.
+
+## Engineering notes
+
+- **Local-only and locked down.** The API listens on localhost and needs a token: the web UI gets an
+  HttpOnly SameSite=Strict cookie, and the extension pairs with a one-time code. Requests from any
+  other origin are refused.
+- **Polite HTTP.** One request at a time per host, 10 in total, one retry, responses cached. It
+  doesn't get around bot protection: sites that block automation are reported, not worked around.
+- **Personal data stays out of git.** The profile, resume, database, prep, logs and API key are
+  gitignored, and tests use a fictional "Test Person". Saved copies of company application pages used
+  by the extension's end-to-end tests are also kept out of the repo (see Tests).
+- **About 9,000 lines of code:** 5.2k lines of Python, 2.8k lines of React/TypeScript and 1.5k lines
+  for the extension. Tests cover each part: about 140 pytest tests, plus Vitest and Playwright suites
+  for the UI and the extension.
+
+The full plan is in `SPEC.md`; standing rules for the coding agent that helped build it are in `CLAUDE.md`.
+
+## Running it yourself
 
 Open it at **http://localhost:8765** (localhost only).
 
-## Setup
+### Setup
 
 ```sh
 brew install uv node
@@ -90,7 +141,7 @@ isn't filled well, press **Save this form** in the side panel: it saves the page
 ## Apply sessions and background prep (SPEC §15.6)
 
 After each sync, new roles that pass your saved Roles filters are prepared in the background, Easy apply
-first, up to `prep.auto.max_per_day` (15) a day in `config.yaml`; the notification and Today say how many
+first, up to `prep.auto.max_per_day` (50) a day in `config.yaml`; the notification and Today say how many
 are ready. **Today → Start session** (or **Start session** on the Roles tab for the roles shown) opens the
 first role; the extension fills it; you review and submit; it logs the application from the confirmation
 page and the side panel's **Next role** opens the next one. **Skip** moves on without applying. The
@@ -131,6 +182,11 @@ cd frontend && npm test                        # filter logic (Vitest)
 cd frontend && npm run e2e                     # Playwright UI tests on a throwaway .e2e/ database
 cd extension && npm test && npm run e2e        # extension: unit tests, then real saved forms replayed offline
 ```
+
+The extension's end-to-end tests replay saved copies of real application pages. Those copies include
+the companies' own scripts, so they stay out of the repo; recreate them with
+`cd extension && npm run capture` (read-only: it never fills or submits anything). Without them, those
+tests are skipped.
 
 Playwright's Chromium is installed inside `node_modules`
 (`PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install chromium`).
