@@ -45,7 +45,10 @@ const ANSWER_HELP: Record<string, string> = {
 }
 const BOOL_FIELDS = /authorized|sponsorship|age_18|relocate|onsite_ok/
 
-const VARIANTS: [string, string][] = [['software', 'Software'], ['ai_ml', 'Data / AI / ML'], ['product', 'Product'], ['quant', 'Quant'], ['hardware', 'Hardware']]
+const VARIANTS: [string, string][] = [
+  ['software', 'SWE'], ['ai_ml', 'AI / ML'], ['product', 'Product / TPM'], ['security', 'Security & Identity'],
+  ['platform', 'Platform Engineering'], ['fintech', 'Fintech / Banks'],
+]
 const DOCS: [string, string][] = [
   ['resume', 'Default resume'],
   ...VARIANTS.map(([k, n]): [string, string] => [`resume_${k}`, `${n} resume`]),
@@ -122,6 +125,11 @@ export function ProfileTab() {
               <h2 className="mb-2 text-sm font-semibold">{SECTION_TITLES[k]}</h2>
               {k === 'documents' ? (
                 <div className="space-y-2 text-sm">
+                  <p className="text-xs text-zinc-500">
+                    Each role gets the resume that fits it best: the job title first (security, platform/infra, product/TPM,
+                    AI/ML), then the company (banks, trading firms, fintech), then the list's category, else SWE. Missing types
+                    fall back to the next best. You can switch it for any one role in its prep panel.
+                  </p>
                   {DOCS.map(([d, name]) => {
                     const docs = (prof.documents as Obj) ?? {}
                     const v = (d.startsWith('resume_') ? ((docs.resumes as Obj) ?? {})[d.slice(7)] : docs[d]) as string

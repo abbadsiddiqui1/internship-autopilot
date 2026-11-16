@@ -11,7 +11,7 @@ interface Generated { path: string; pages: number; built_at: string; stale: bool
 export interface Variant {
   variant: string
   label: string
-  category: string | null
+  used_for: string
   open_roles: number | null
   in_use: string
   using_generated: boolean
@@ -80,7 +80,7 @@ export function ResumesCard({ rev, dirty, onProfileChanged }: { rev: number; dir
           : <Chip>{v.variant === 'default' ? 'nothing' : 'the default resume'}</Chip>}
         {g && <Chip tone={g.pages > 1 ? 'amber' : 'zinc'}>{g.pages} page{g.pages === 1 ? '' : 's'}</Chip>}
         {g?.stale && <Chip tone="amber">preview out of date</Chip>}
-        {v.category && <span className="text-zinc-500">for {v.category} roles</span>}
+        {v.used_for && <span className="text-zinc-500">for {v.used_for}</span>}
       </div>
 
       <div className="mt-3 grid gap-4 lg:grid-cols-[1fr_minmax(0,1.1fr)]">

@@ -182,7 +182,7 @@ def test_resume_variant_follows_role_category(project, conn):
     profile.save_answers(project, ANSWERS)
     swe = {**ROLE, "category": "Software Engineering"}
     r = run_prep(project, conn, swe, gh_posting(), FakeLLM("ok"))
-    assert by_label(r, "Resume/CV")["value"] == "Upload profile/resumes/software.pdf (Software resume)"
+    assert by_label(r, "Resume/CV")["value"] == "Upload profile/resumes/software.pdf (SWE resume)"
     assert r["resume"]["variant"] == "software"
     assert r["resume_bullets"] == ["Wrote C++ drivers"]  # only bullets on the software resume
 
@@ -191,8 +191,13 @@ def test_resume_variant_follows_role_category(project, conn):
     assert by_label(r, "Resume/CV")["value"].startswith("Upload profile/resumes/ai_ml.pdf")
     assert r["resume_bullets"] == ["Trained a vision model"]
 
-    quant = {**ROLE, "id": "r-q", "category": "Quantitative Finance"}  # no quant resume: default
+    quant = {**ROLE, "id": "r-q", "category": "Quantitative Finance"}  # no fintech resume: the general SWE one
     r = run_prep(project, conn, quant, gh_posting(), FakeLLM("ok"))
+    assert by_label(r, "Resume/CV")["value"] == "Upload profile/resumes/software.pdf (SWE resume)"
+    assert "no Fintech / Banks resume uploaded" in r["resume"]["reason"]
+
+    profile.save_profile(project, {**prof, "documents": {"resume": "profile/resume.pdf"}})  # only a default
+    r = run_prep(project, conn, {**quant, "id": "r-q2"}, gh_posting(), FakeLLM("ok"))
     assert by_label(r, "Resume/CV")["value"] == "Upload profile/resume.pdf (Default resume)"
 
 
@@ -206,7 +211,7 @@ def test_application_records_resume_version(upstream, project, conn):
     upstream.publish([listing("swe-role")], readme_count=1)
     run_sync(project, conn, now=NOW)
     app = api_client(project).post("/api/applications", json={"role_id": "swe-role"}).json()
-    assert app["resume_version"] == "Software resume"
+    assert app["resume_version"] == "SWE resume"
 
 
 def test_email_address_is_the_email_not_the_location():

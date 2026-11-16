@@ -76,7 +76,7 @@ def test_layout_reorders_sections_hides_bullets_and_toggles_entries(project, pro
     # Hiding an entry that was on every resume keeps it on all the others; other variants are unchanged.
     assert set(p["experience"][1]["in_resumes"]) == set(profile.RESUME_VARIANTS) - {"software"}
     assert p["projects"][1]["in_resumes"] == ["ai_ml", "software"]
-    assert "Grocer" in resumes.render_html(p, "quant") and BULLETS["kv"][1] in unescape(resumes.render_html(p, "quant"))
+    assert "Grocer" in resumes.render_html(p, "fintech") and BULLETS["kv"][1] in unescape(resumes.render_html(p, "fintech"))
     # Taking an entry off its only resume doesn't turn it back into "every resume".
     resumes.set_layout(project, "ai_ml", {"entries": {"projects": {"1": False}}})
     resumes.set_layout(project, "software", {"entries": {"projects": {"1": False}}})
@@ -132,3 +132,62 @@ def test_pdf_and_bad_variants_404_or_400(project, prof):
 
 def test_page_count():
     assert resumes.page_count(b"%PDF /Type /Pages /Type /Page /Type/Page") == 2
+
+
+ALL_SIX = {v: f"profile/resumes/{v}.pdf" for v in profile.RESUME_VARIANTS}
+
+
+@pytest.mark.parametrize("title, company, category, want", [
+    ("Software Engineer Intern", "Acme", "Software Engineering", "software"),
+    ("Security Engineer Intern", "JPMorgan Chase & Co.", "Software Engineering", "security"),  # the job beats the company
+    ("Identity and Access Management Intern", "Okta", "Software Engineering", "security"),
+    ("Software Engineer Intern", "Goldman Sachs", "Software Engineering", "fintech"),
+    ("Software Engineer Intern", "Midland States Bank", "Software Engineering", "fintech"),
+    ("Quant Developer Intern", "Five Rings", "Quantitative Finance", "fintech"),
+    ("Site Reliability Engineer Intern", "Datadog", "Software Engineering", "platform"),
+    ("Software Engineer Intern - Cloud Infrastructure", "Acme", "Software Engineering", "platform"),
+    ("Technical Product Manager Intern", "Acme", "Product Management", "product"),
+    ("Technical Program Manager Intern", "Acme", "Software Engineering", "product"),
+    ("Machine Learning Engineer Intern", "Stripe", "Data Science, AI & Machine Learning", "ai_ml"),
+    ("Data Scientist Intern", "Acme", "Data Science, AI & Machine Learning", "ai_ml"),
+    ("Software Engineer Intern", "Commonwealth Fusion Systems", "Software Engineering", "software"),  # not "wealth"
+    ("Software Engineer Intern", "Great American Insurance Company", "Software Engineering", "software"),
+])
+def test_the_chooser_picks_a_resume_from_title_then_company_then_category(title, company, category, want):
+    role = {"title": title, "company": company, "category": category}
+    c = profile.resume_choice({"documents": {"resumes": ALL_SIX}}, role)
+    assert c["variant"] == want and c["path"] == f"profile/resumes/{want}.pdf" and c["reason"]
+
+
+def test_missing_resume_types_fall_back_and_say_so():
+    role = {"title": "Security Engineer Intern", "company": "Visa", "category": "Software Engineering"}
+    only = lambda *vs: {"documents": {"resume": "profile/resume.pdf", "resumes": {v: ALL_SIX[v] for v in vs}}}  # noqa: E731
+    assert profile.resume_choice(only("fintech", "software"), role)["variant"] == "fintech"  # next best: the company
+    c = profile.resume_choice(only("software"), role)
+    assert c["variant"] == "software" and "no Security & Identity resume uploaded" in c["reason"]
+    c = profile.resume_choice(only(), role)
+    assert (c["variant"], c["path"]) == ("default", "profile/resume.pdf")
+
+
+def test_i_can_override_the_resume_for_one_role(upstream, project, conn):
+    from internship_autopilot import ext
+    from internship_autopilot.sync import run_sync
+
+    from .conftest import NOW
+
+    p = profile.load_profile(project)
+    p["documents"]["resumes"] = dict(ALL_SIX)
+    profile.save_profile(project, p)
+    for v in ALL_SIX:
+        (project.path("profile_dir") / "resumes").mkdir(parents=True, exist_ok=True)
+        (project.path("profile_dir") / "resumes" / f"{v}.pdf").write_bytes(b"%PDF-1.4 " + v.encode())
+    upstream.publish([listing("r1", company="Acme", title="Software Engineer Intern")], readme_count=1)
+    run_sync(project, conn, now=NOW)
+    c = api_client(project)
+    assert ext.document_for(project, "resume", c.get("/api/roles").json()["roles"][0]).name == "software.pdf"
+    role = c.patch("/api/roles/r1/state", json={"resume_variant": "platform"}).json()
+    assert role["resume_variant"] == "platform"
+    assert c.get("/api/ext/file/resume", params={"role_id": "r1"}).content == b"%PDF-1.4 platform"
+    assert c.patch("/api/roles/r1/state", json={"resume_variant": "nope"}).status_code == 400
+    c.patch("/api/roles/r1/state", json={"resume_variant": None})
+    assert c.get("/api/ext/file/resume", params={"role_id": "r1"}).content == b"%PDF-1.4 software"

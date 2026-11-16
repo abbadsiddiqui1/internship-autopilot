@@ -129,11 +129,7 @@ export function PrepPanel() {
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 text-sm">
         {notFound && !busy && <p>No prep yet for this role.</p>}
         {busy && <p className="text-zinc-500">Reading the form and drafting answers… this can take a minute.</p>}
-        {prep?.resume && (
-          <p data-testid="prep-resume" className="text-xs">
-            <strong>Send:</strong> {prep.resume.path ? `${prep.resume.label} (${prep.resume.path})` : `${prep.resume.label}: not uploaded yet (Profile tab)`}
-          </p>
-        )}
+        {role && <ResumePick roleId={role.id} />}
         {prep?.note && <p className="rounded bg-amber-50 px-2 py-1 text-xs text-amber-900 dark:bg-amber-950 dark:text-amber-200">{prep.note}</p>}
         {prep && prep.missing.length > 0 && (
           <div className="rounded border border-amber-300 bg-amber-50 p-2 text-xs dark:border-amber-800 dark:bg-amber-950">
@@ -247,4 +243,49 @@ function highlight(text: string) {
     <span key={`t${i}`}>{p}</span>,
     marks[i] ? <mark key={`m${i}`} className="rounded bg-amber-200 px-0.5 text-amber-950">{marks[i]}</mark> : null,
   ])
+}
+
+interface ResumeChoice {
+  variant: string
+  label: string
+  path: string
+  reason: string
+  override: string | null
+  options: { variant: string; label: string; uploaded: boolean }[]
+}
+
+/** Which resume this role gets and why; I can switch it for this role (the extension uploads my choice). */
+function ResumePick({ roleId }: { roleId: string }) {
+  const toast = useToast()
+  const [c, setC] = useState<ResumeChoice | null>(null)
+  useEffect(() => {
+    setC(null)
+    api<ResumeChoice>(`/api/roles/${encodeURIComponent(roleId)}/resume`).then(setC).catch(() => {})
+  }, [roleId])
+  if (!c) return null
+  const change = async (variant: string) => {
+    try {
+      await api(`/api/roles/${encodeURIComponent(roleId)}/state`, { method: 'PATCH', json: { resume_variant: variant || null } })
+      setC(await api<ResumeChoice>(`/api/roles/${encodeURIComponent(roleId)}/resume`))
+    } catch (e) {
+      toast((e as Error).message, { tone: 'error' })
+    }
+  }
+  return (
+    <div data-testid="prep-resume" className="text-xs">
+      <p>
+        <strong>Send:</strong> {c.path ? c.label : `${c.label}: none uploaded yet (Profile → Documents)`}
+        <span className="text-zinc-500"> because {c.reason}</span>
+      </p>
+      <label className="mt-1 flex items-center gap-2">
+        <span className="text-zinc-500">Use instead:</span>
+        <select aria-label="Resume for this role" value={c.override ?? ''} onChange={(e) => change(e.target.value)} className={inputCls}>
+          <option value="">Automatic</option>
+          {c.options.map((o) => (
+            <option key={o.variant} value={o.variant} disabled={!o.uploaded}>{o.label}{o.uploaded ? '' : ' (not uploaded)'}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+  )
 }

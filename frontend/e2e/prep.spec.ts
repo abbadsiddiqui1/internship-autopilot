@@ -18,6 +18,10 @@ test('profile edits shrink the checklist; prep copies profile fields and is show
   await page.getByTestId('role-row').first().getByRole('button', { name: 'Prep' }).click()
   const panel = page.getByRole('complementary', { name: 'Prep panel' })
   await panel.getByRole('button', { name: 'Generate prep' }).click()
+  // Which resume goes with this role, why, and a switch for this role only.
+  await expect(panel.getByTestId('prep-resume')).toContainText('Send:')
+  await expect(panel.getByTestId('prep-resume')).toContainText('because')
+  await expect(panel.getByLabel('Resume for this role')).toHaveValue('')
   const fieldsTable = panel.getByRole('region', { name: 'Form fields' })
   await expect(fieldsTable).toContainText('Test')
   await expect(fieldsTable).toContainText('test.person@example.com')

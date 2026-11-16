@@ -33,6 +33,17 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
           "November", "December"]
 
 
+USED_FOR = {
+    "software": "general software engineering roles",
+    "ai_ml": "AI, ML and data roles",
+    "product": "product and technical program management roles",
+    "security": "security and identity roles",
+    "platform": "platform, infrastructure, cloud and SRE roles",
+    "fintech": "roles at banks, trading firms and fintech companies",
+    "default": "anything with no better match",
+}
+
+
 class ResumeError(RuntimeError):
     pass
 
@@ -266,14 +277,13 @@ def rebuild_in_use(cfg: Config) -> list[str]:
 
 
 def overview(cfg: Config, prof: dict[str, Any], open_counts: dict[str, int]) -> list[dict[str, Any]]:
-    cat_of = {v: c for c, v in profile_mod.CATEGORY_RESUME.items()}
     out = []
     for v, name in variants().items():
         g = generated(cfg, v, prof)
         using = in_use(prof, v)
         out.append({
-            "variant": v, "label": name, "category": cat_of.get(v),
-            "open_roles": open_counts.get(cat_of.get(v, ""), 0) if v != "default" else None,
+            "variant": v, "label": name, "used_for": USED_FOR.get(v, ""),
+            "open_roles": open_counts.get(v, 0) if v != "default" else None,
             "in_use": using, "using_generated": bool(g and using == g["path"]), "generated": g,
             "layout": layout(prof, v),
             "sections": {s: [{"title": e.get("name") or ", ".join(x for x in (e.get("company"), e.get("title")) if x),

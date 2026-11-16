@@ -495,6 +495,12 @@ company's facts with sources, and they must not share the same text.
   Text is copied word for word, never reworded. Experience entries carry a `section` heading (e.g.
   Leadership); `education.other` lists other schools. A built resume is sent only after **Use**; an
   uploaded PDF stays in use until then. Saving the profile rebuilds built resumes that are in use.
+  *Six resume types (Nov 16, 2026):* SWE, AI / ML, Product / TPM, Security & Identity, Platform
+  Engineering and Fintech / Banks. `profile.resume_choice` picks one per role: the title first (security,
+  product/program management, platform/infra/cloud/SRE, AI/ML/data), then the company (banks, trading firms,
+  payments, fintech; not insurance), then the list category, else SWE; a type with no file falls back to the
+  next. `role_state.resume_variant` overrides it per role (prep panel "Use instead"); the extension uploads
+  whatever the chooser returns.
 
 **Phases 8–11: our own autofill extension and apply sessions (§15).** Same rules as every
 phase: tests pass, demo, then continue. None of these phases ever clicks Submit or Next.

@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 ROLE_SQL = """
-SELECT r.*, s.priority, s.notes, s.skipped, s.opened_at,
+SELECT r.*, s.priority, s.notes, s.skipped, s.opened_at, s.resume_variant,
        a.id AS application_id, a.status AS application_status
 FROM roles r
 LEFT JOIN role_state s ON s.role_id = r.id
@@ -140,7 +140,7 @@ def filter_roles(roles: list[dict[str, Any]], f: Filters, now: datetime | None =
 
 
 def set_state(conn: sqlite3.Connection, role_id: str, **changes: Any) -> None:
-    allowed = {k: v for k, v in changes.items() if k in ("priority", "notes", "skipped", "opened_at")}
+    allowed = {k: v for k, v in changes.items() if k in ("priority", "notes", "skipped", "opened_at", "resume_variant")}
     if "priority" in allowed and allowed["priority"] is not None and not 0 <= int(allowed["priority"]) <= 3:
         raise ValueError("priority must be 0-3")
     if "skipped" in allowed:

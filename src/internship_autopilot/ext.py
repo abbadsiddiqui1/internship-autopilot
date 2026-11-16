@@ -228,26 +228,26 @@ def search_terms(key: str, value: str, prof: dict[str, Any]) -> tuple[list[str],
 def plan(cfg: Config, conn: sqlite3.Connection, role: dict[str, Any] | None, raw_fields: list[dict[str, Any]],
          jobs: PrepJobs | None = None) -> dict[str, Any]:
     prof, answers = profile.load_profile(cfg), profile.load_answers(cfg)
-    category = role.get("category") if role else None
     p = prep.load_prep(conn, role["id"]) if role else None
     state = jobs.state(conn, role["id"]) if role and jobs else ("ready" if p else "none")
     if role and jobs and state == "none":
         jobs.start(role)
         state = "running"
-    out = [fill_for(Field.parse(d), prof, answers, category, p, state, cfg) for d in raw_fields]
-    variant, path = profile.resume_for(prof, category)
+    out = [fill_for(Field.parse(d), prof, answers, role, p, state, cfg) for d in raw_fields]
+    choice = profile.resume_choice(prof, role)
     return {
         "role": brief(role) if role else None,
         "prep_state": state,
         "prep_error": jobs.errors.get(role["id"]) if role and jobs else None,
-        "resume": {"variant": variant, "label": profile.resume_label(variant), "path": path},
+        "resume": {"variant": choice["variant"], "label": profile.resume_label(choice["variant"]), "path": choice["path"],
+                   "reason": choice["reason"]},
         "fields": out,
         "drafts": [a for a in (p or {}).get("answers", []) if a.get("kind") in ("known", "new")],
         "missing": (p or {}).get("missing", []),
     }
 
 
-def fill_for(f: Field, prof: dict[str, Any], answers: dict[str, Any], category: str | None,
+def fill_for(f: Field, prof: dict[str, Any], answers: dict[str, Any], role: dict[str, Any] | str | None,
              p: dict[str, Any] | None, prep_state: str, cfg: Config) -> dict[str, Any]:
     base = {"key": f.key, "label": f.label, "type": f.type, "required": f.required}
 
@@ -267,7 +267,7 @@ def fill_for(f: Field, prof: dict[str, Any], answers: dict[str, Any], category: 
     if f.type == "file":
         kind = FILE_KINDS.get(key or "") or ("resume" if re.search(r"(?i)resume|\bcv\b", f.label) else None)
         if kind == "resume":
-            variant, path = profile.resume_for(prof, category)
+            variant, path = profile.resume_for(prof, role)
             if path and document_path(cfg, path):
                 return result("fill", "file", file=kind, value=profile.resume_label(variant), source=path)
             return blank("Upload a resume in the Profile tab", "documents.resume")
@@ -284,18 +284,18 @@ def fill_for(f: Field, prof: dict[str, Any], answers: dict[str, Any], category: 
     if key:
         if key.endswith(("_month",)):
             month = prep.month_name(profile.get(prof, key))
-            a = {"value": month, "source": key, "missing": None} if month else prep.standard_answer(key, q, prof, answers, category)
+            a = {"value": month, "source": key, "missing": None} if month else prep.standard_answer(key, q, prof, answers, role)
             if month and f.options:
                 picked = prep._pick(month, f.options)
                 a = {"value": picked, "source": key, "missing": None} if picked else \
                     {"value": prep.NEEDS.format(month), "source": key, "missing": key}
         elif key == "education.degree" and f.options:
             picked = prep.pick_degree(profile.get(prof, key) or "", f.options)
-            a = {"value": picked, "source": key, "missing": None} if picked else prep.standard_answer(key, q, prof, answers, category)
+            a = {"value": picked, "source": key, "missing": None} if picked else prep.standard_answer(key, q, prof, answers, role)
         elif key == "contact.preferred_name" and f.required and not profile.get(prof, key):
-            a = prep.standard_answer("contact.first_name", q, prof, answers, category)  # required: my first name
+            a = prep.standard_answer("contact.first_name", q, prof, answers, role)  # required: my first name
         else:
-            a = prep.standard_answer(key, q, prof, answers, category)
+            a = prep.standard_answer(key, q, prof, answers, role)
         value = a["value"]
         if value.startswith("[NEEDS YOUR INPUT"):
             return blank(value[len("[NEEDS YOUR INPUT: "):-1], a["source"], eligibility)
@@ -346,10 +346,10 @@ def document_path(cfg: Config, stored: str) -> Path | None:
     return path if path.is_file() and path.is_relative_to(base) else None
 
 
-def document_for(cfg: Config, kind: str, category: str | None) -> Path | None:
+def document_for(cfg: Config, kind: str, role: dict[str, Any] | str | None) -> Path | None:
     prof = profile.load_profile(cfg)
     if kind == "resume":
-        _, stored = profile.resume_for(prof, category)
+        _, stored = profile.resume_for(prof, role)
     elif kind in ("transcript", "cover_letter"):
         stored = profile.get(prof, f"documents.{kind}") or ""
     else:
@@ -367,8 +367,8 @@ def record_submitted(cfg: Config, conn: sqlite3.Connection, role_id: str, values
         raise ValueError(f"No role {role_id}")
     prof = profile.load_profile(cfg)
 
-    def pick(category: str | None) -> str | None:
-        variant, path = profile.resume_for(prof, category)
+    def pick(r: dict[str, Any]) -> str | None:
+        variant, path = profile.resume_for(prof, r)
         return profile.resume_label(variant) if path else None
 
     app = applications.create(conn, {"role_id": role_id, "notes": f"Logged by the extension from {page_url}"},

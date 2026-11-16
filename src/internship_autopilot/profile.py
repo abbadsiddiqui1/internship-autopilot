@@ -1,6 +1,7 @@
 """profile/profile.yaml and profile/answers.yaml (SPEC §11). Both are mine and gitignored; the app
 only ever copies from them (eligibility answers) or tailors from them (short answers)."""
 import copy
+import re
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +23,8 @@ PROFILE_TEMPLATE: dict[str, Any] = {
                     "age_18_or_over": None, "willing_to_relocate": None,
                     "onsite_ok": None, "available_terms": [], "available_from": "", "available_to": ""},
     # resume = the default; resumes = one per role category (prep picks the matching one)
-    "documents": {"resume": "", "resumes": {"software": "", "ai_ml": "", "product": "", "quant": "", "hardware": ""},
+    "documents": {"resume": "", "resumes": {"software": "", "ai_ml": "", "product": "", "security": "", "platform": "",
+                                            "fintech": ""},
                   "transcript": "", "cover_letter": ""},
     "current_company": "",
     # in_resumes: which resume variants list this entry (empty = all); prep picks bullets from the chosen one
@@ -129,19 +131,97 @@ def missing(profile: dict[str, Any], answers: dict[str, Any]) -> list[dict[str, 
     return out
 
 
-RESUME_VARIANTS = {"software": "Software", "ai_ml": "Data / AI / ML", "product": "Product", "quant": "Quant",
-                   "hardware": "Hardware"}
+# One resume per kind of role I apply to. The chooser below picks one for each role from its title, its
+# company and its list category; I can override it for any role.
+RESUME_VARIANTS = {"software": "SWE", "ai_ml": "AI / ML", "product": "Product / TPM",
+                   "security": "Security & Identity", "platform": "Platform Engineering", "fintech": "Fintech / Banks"}
+# The title says what the job is, so it wins over the company; first match wins.
+TITLE_RULES: list[tuple[str, str, str]] = [
+    ("security", "security or identity work",
+     r"secur|identity|\biam\b|appsec|cyber|infosec|threat|vulnerab|penetration|pentest|red team|"
+     r"blue team|cryptograph|zero trust|authentication|access management|incident response|forensic"),
+    ("product", "product or program management",
+     r"product manag|product owner|product analyst|program manag|\btpm\b|\bapm\b|product management"),
+    ("platform", "platform or infrastructure work",
+     r"platform|infrastructure|\binfra\b|site reliability|\bsre\b|devops|dev ops|\bcloud\b|reliability|"
+     r"production engineer|kubernetes|developer productivity|developer experience|release engineer|"
+     r"distributed systems|\bnetwork(ing)? engineer"),
+    ("ai_ml", "AI, ML or data work",
+     r"machine learning|\bml\b|\bai\b|artificial intelligence|data scien|deep learning|\bllm|\bnlp\b|"
+     r"computer vision|gen ?ai|generative|applied scien|research scien|data engineer|data analy|analytics"),
+]
+# Banks, trading firms, payments and other fintech: by name, or by words that only finance companies use.
+FINTECH_WORDS = (r"\bbank|bancorp|banco\b|financial|\bfinance\b|securities|capital markets|asset management|"
+                 r"investments?\b|\btrading\b|payments?\b|credit union|\bwealth\b|brokerage|\bfintech|\bcredit\b|"
+                 r"\bfund\b|\bquant")
+FINTECH_COMPANIES = {
+    "jpmorgan", "jp morgan", "jpmorganchase", "goldman sachs", "morgan stanley", "citi", "citigroup", "citadel",
+    "wells fargo", "capital one", "american express", "amex", "visa", "mastercard", "stripe", "plaid", "robinhood",
+    "coinbase", "chime", "sofi", "brex", "ramp", "paypal", "block", "square", "affirm", "klarna", "marqeta",
+    "fidelity", "vanguard", "charles schwab", "schwab", "blackrock", "two sigma", "jane street", "d. e. shaw",
+    "de shaw", "hudson river trading", "jump trading", "point72", "millennium", "bridgewater", "susquehanna",
+    "sig", "imc", "optiver", "drw", "akuna", "virtu", "tower research", "bloomberg", "nasdaq", "cme group",
+    "intercontinental exchange", "ice", "state street", "bny", "bny mellon", "northern trust", "pnc", "truist",
+    "us bank", "u.s. bank", "td", "hsbc", "barclays", "deutsche bank", "ubs", "rbc", "bmo", "discover",
+    "synchrony", "ally", "fannie mae", "freddie mac", "moody's", "s&p global", "msci", "fiserv", "fis",
+    "global payments", "intuit", "nubank", "mercury", "wise", "revolut", "carta", "addepar", "bill.com",
+    "toast", "adyen", "ripple", "kraken", "gemini", "circle", "chicago trading company", "five rings",
+    "old mission", "peak6", "wolverine trading", "geneva trading", "belvedere trading", "flow traders",
+    "man group", "aqr", "renaissance technologies", "voleon", "cubist", "balyasny", "schonfeld", "verition",
+    "lazard", "evercore", "jefferies", "raymond james", "edward jones", "lpl financial", "t. rowe price",
+    "invesco", "franklin templeton", "nuveen", "tiaa", "wealthfront", "betterment", "jpmorgan chase",
+}
 CATEGORY_RESUME = {"Software Engineering": "software", "Data Science, AI & Machine Learning": "ai_ml",
-                   "Product Management": "product", "Quantitative Finance": "quant", "Hardware Engineering": "hardware"}
+                   "Product Management": "product", "Quantitative Finance": "fintech"}
 
 
-def resume_for(prof: dict[str, Any], category: str | None) -> tuple[str, str]:
-    """(variant, path) of the resume to send for a role category; falls back to the default resume."""
-    variant = CATEGORY_RESUME.get(category or "", "")
-    path = (get(prof, "documents.resumes") or {}).get(variant) if variant else ""
-    if path:
-        return variant, path
-    return "default", get(prof, "documents.resume") or ""
+def is_fintech(company: str) -> bool:
+    c = re.sub(r"\s+", " ", (company or "").lower()).strip()
+    base = re.sub(r"[,.]?\s+(inc|llc|ltd|corp|corporation|co|group|holdings|& co)\.?$", "", c)
+    if c in FINTECH_COMPANIES or base in FINTECH_COMPANIES or re.search(FINTECH_WORDS, c):
+        return True
+    # Longer names also match inside a fuller one ("JPMorgan Chase & Co."); short ones (ICE, TD) only exactly.
+    return any(len(n) >= 5 and re.search(rf"(^|\W){re.escape(n)}(\W|$)", c) for n in FINTECH_COMPANIES)
+
+
+def resume_candidates(role: dict[str, Any] | str | None) -> list[tuple[str, str]]:
+    """The resume types a role calls for, best first, each with the reason: (variant, why)."""
+    if isinstance(role, str) or role is None:  # just a list category
+        role = {"category": role}
+    out: list[tuple[str, str]] = []
+    if (chosen := role.get("resume_variant")) in RESUME_VARIANTS:
+        out.append((chosen, "you chose it for this role"))
+    title = (role.get("title") or "").lower()
+    for variant, why, pattern in TITLE_RULES:
+        if re.search(pattern, title):
+            out.append((variant, f"the title mentions {why}"))
+    if is_fintech(role.get("company") or ""):
+        out.append(("fintech", f"{role.get('company')} is a bank or fintech company"))
+    if v := CATEGORY_RESUME.get(role.get("category") or ""):
+        out.append((v, f"it's listed under {role.get('category')}"))
+    out.append(("software", "it's the general resume for engineering roles"))
+    seen: dict[str, str] = {}
+    for v, why in out:
+        seen.setdefault(v, why)  # keep each type once, with its first (strongest) reason
+    return list(seen.items())
+
+
+def resume_choice(prof: dict[str, Any], role: dict[str, Any] | str | None) -> dict[str, str]:
+    """The resume to send: the best type I have a file for, else my default resume."""
+    files = get(prof, "documents.resumes") or {}
+    wanted = resume_candidates(role)
+    for variant, why in wanted:
+        if files.get(variant):
+            note = "" if variant == wanted[0][0] else f" (no {RESUME_VARIANTS[wanted[0][0]]} resume uploaded)"
+            return {"variant": variant, "path": files[variant], "reason": why + note, "wanted": wanted[0][0]}
+    return {"variant": "default", "path": get(prof, "documents.resume") or "", "wanted": wanted[0][0],
+            "reason": f"no {RESUME_VARIANTS[wanted[0][0]]} resume uploaded, so the default"}
+
+
+def resume_for(prof: dict[str, Any], role: dict[str, Any] | str | None) -> tuple[str, str]:
+    """(variant, path) of the resume to send for a role (or a bare list category)."""
+    c = resume_choice(prof, role)
+    return c["variant"], c["path"]
 
 
 def resume_label(variant: str) -> str:

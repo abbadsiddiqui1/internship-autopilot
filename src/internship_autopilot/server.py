@@ -78,6 +78,7 @@ class RoleState(BaseModel):
     priority: int | None = None
     notes: str | None = None
     skipped: bool | None = None
+    resume_variant: str | None = None  # a key of profile.RESUME_VARIANTS, or null to let the chooser pick
 
 
 def create_app(cfg: Config | None = None) -> FastAPI:
@@ -136,11 +137,26 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     def patch_role_state(role_id: str, body: RoleState, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
         if roles.get_role(conn, role_id) is None:
             raise HTTPException(404, f"No role {role_id}")
+        changes = body.model_dump(exclude_unset=True)
+        if changes.get("resume_variant") not in (None, *profile_mod.RESUME_VARIANTS):
+            raise HTTPException(400, f"Unknown resume type {changes['resume_variant']}")
         try:
-            roles.set_state(conn, role_id, **body.model_dump(exclude_unset=True))
+            roles.set_state(conn, role_id, **changes)
         except ValueError as e:
             raise HTTPException(400, str(e)) from e
         return roles.get_role(conn, role_id)
+
+    @app.get("/api/roles/{role_id}/resume")
+    def role_resume(role_id: str, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        """Which resume this role gets and why, plus the types I can switch it to."""
+        if (role := roles.get_role(conn, role_id)) is None:
+            raise HTTPException(404, f"No role {role_id}")
+        prof = profile_mod.load_profile(cfg)
+        choice = profile_mod.resume_choice(prof, role)
+        files = profile_mod.get(prof, "documents.resumes") or {}
+        return {**choice, "label": profile_mod.resume_label(choice["variant"]), "override": role.get("resume_variant"),
+                "options": [{"variant": v, "label": n, "uploaded": bool(files.get(v))}
+                            for v, n in profile_mod.RESUME_VARIANTS.items()]}
 
     @app.post("/api/roles/{role_id}/open")
     def open_role(role_id: str, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
@@ -162,8 +178,8 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     def create_application(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
         prof = profile_mod.load_profile(cfg)
 
-        def pick(category: str | None) -> str | None:
-            variant, path = profile_mod.resume_for(prof, category)
+        def pick(r: dict[str, Any]) -> str | None:
+            variant, path = profile_mod.resume_for(prof, r)
             return profile_mod.resume_label(variant) if path else None
 
         return applications.create(conn, body, resume_picker=pick)
@@ -238,7 +254,13 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     # --- resume variants (Phase 7) ---
 
     def _resumes(conn: sqlite3.Connection) -> dict[str, Any]:
-        counts = dict(conn.execute("SELECT category, COUNT(*) FROM roles WHERE is_open = 1 GROUP BY category").fetchall())
+        # How many of the roles I'm looking at (my saved filters) call for each resume type.
+        f, now = notify.saved_filters(conn), datetime.now(UTC)
+        counts: dict[str, int] = {}
+        for r in roles.all_roles(conn):
+            if roles.matches(r, f, now):
+                v = profile_mod.resume_candidates(r)[0][0]
+                counts[v] = counts.get(v, 0) + 1
         return {"variants": resumes.overview(cfg, profile_mod.load_profile(cfg), counts),
                 "sections": resumes.SECTIONS}
 
@@ -343,7 +365,7 @@ def create_app(cfg: Config | None = None) -> FastAPI:
     @app.get("/api/ext/file/{kind}")
     def ext_file(kind: str, role_id: str | None = None, conn: sqlite3.Connection = Depends(db)) -> FileResponse:
         role = roles.get_role(conn, role_id) if role_id else None
-        path = ext.document_for(cfg, kind, role.get("category") if role else None)
+        path = ext.document_for(cfg, kind, role)
         if path is None:
             raise HTTPException(404, f"No {kind} in your profile")
         prof = profile_mod.load_profile(cfg)

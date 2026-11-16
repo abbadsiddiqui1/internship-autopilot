@@ -155,7 +155,7 @@ test('after I submit, the confirmation page logs the application with what I sen
   const apps = (await appGet<{ applications: any[] }>(page, '/api/applications')).applications
   const app = apps.find((a) => a.role_id === 'e2e-together')
   expect(app.status).toBe('Applied')
-  expect(app.resume_version).toBe('Software resume')
+  expect(app.resume_version).toBe('SWE resume')
   const detail = await appGet<{ answers: { label: string; value: string }[] }>(page, `/api/applications/${app.id}`)
   const sent = Object.fromEntries(detail.answers.map((a) => [a.label, a.value]))
   expect(sent['First Name']).toBe('Test')

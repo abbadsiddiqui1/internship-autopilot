@@ -31,7 +31,7 @@ export interface Plan {
   role: { id: string; company: string; title: string } | null
   prep_state: 'none' | 'running' | 'ready' | 'error'
   prep_error?: string | null
-  resume: { variant: string; label: string; path: string }
+  resume: { variant: string; label: string; path: string; reason?: string }
   fields: FieldPlan[]
   drafts: { id: string; label: string; draft?: string | null; status?: string; required: boolean }[]
   missing: string[]

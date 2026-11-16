@@ -85,22 +85,24 @@ def list_all(conn: sqlite3.Connection, today: date | None = None, app_id: int | 
 
 def create(conn: sqlite3.Connection, data: dict[str, Any], now: datetime | None = None,
            resume_version: str | None = None, resume_picker: Any = None) -> dict[str, Any]:
-    """resume_picker(category) -> label of the resume sent for that category (records resume_version)."""
+    """resume_picker(role) -> label of the resume sent for that role (records resume_version)."""
     _default_resume = resume_picker or (lambda _c: None)
     data = _clean(data)
     today = (now.date() if now else date.today()).isoformat()
     if role_id := data.get("role_id"):
-        role = conn.execute("SELECT company, title, url, tier, category FROM roles WHERE id = ?", (role_id,)).fetchone()
+        role = conn.execute("SELECT r.company, r.title, r.url, r.tier, r.category, s.resume_variant FROM roles r "
+                            "LEFT JOIN role_state s ON s.role_id = r.id WHERE r.id = ?", (role_id,)).fetchone()
         if role is None:
             raise ApplicationError(f"No role {role_id}")
         existing = conn.execute("SELECT id FROM applications WHERE role_id = ?", (role_id,)).fetchone()
         if existing:
             return get(conn, existing["id"])  # one application per role
         role_data = dict(role)
-        category = role_data.pop("category")
+        picked_for = dict(role_data)
+        role_data.pop("category"), role_data.pop("resume_variant")
         data = {**role_data, **{k: v for k, v in data.items() if v not in (None, "")}}
         if resume_version is None and "resume_version" not in data:
-            resume_version = _default_resume(category)
+            resume_version = _default_resume(picked_for)
         if resume_version:
             data.setdefault("resume_version", resume_version)
     elif not (data.get("company") and data.get("title")):

@@ -12,24 +12,24 @@ test('a resume per role type: pick bullets, preview the PDF, and use it for that
   await expect(page.getByRole('button', { name: 'Saved' })).toBeVisible()
 
   const card = page.getByRole('region', { name: 'Resumes by role type' })
-  await card.getByRole('tab', { name: /Software/ }).click()
+  await card.getByRole('tab', { name: /SWE/ }).click()
   await expect(card.getByText('Zz Raft Store')).toBeVisible()
   await expect(card.getByTestId('resume-status')).toContainText('the default resume')
 
-  // Leave one bullet off the Software resume only.
+  // Leave one bullet off the SWE resume only.
   await card.getByRole('checkbox', { name: 'Wrote a chaos test harness.' }).click()
   await expect(card.getByRole('checkbox', { name: 'Wrote a chaos test harness.' })).not.toBeChecked()
-  await card.getByRole('tab', { name: /Quant/ }).click()
+  await card.getByRole('tab', { name: /Fintech/ }).click()
   await expect(card.getByRole('checkbox', { name: 'Wrote a chaos test harness.' })).toBeChecked()
-  await card.getByRole('tab', { name: /Software/ }).click()
+  await card.getByRole('tab', { name: /SWE/ }).click()
 
   await card.getByRole('button', { name: 'Build preview' }).click()
-  await expect(card.getByTitle('Software resume preview')).toBeVisible({ timeout: 30_000 })
+  await expect(card.getByTitle('SWE resume preview')).toBeVisible({ timeout: 30_000 })
   await expect(card.getByTestId('resume-status')).toContainText('1 page')
   const pdf = await page.request.get('/api/resumes/software/pdf')
   expect((await pdf.body()).subarray(0, 4).toString()).toBe('%PDF')
 
-  await card.getByRole('button', { name: 'Use for Software roles' }).click()
+  await card.getByRole('button', { name: 'Use for SWE roles' }).click()
   await expect(card.getByTestId('resume-status')).toContainText('this built resume')
   await expect(card.getByRole('button', { name: 'In use' })).toBeDisabled()
   // The Documents section now points at the built file.

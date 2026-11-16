@@ -65,7 +65,7 @@ async function render() {
         ? `<button id="next-role" class="primary">${inSession.left ? `Next role (${inSession.left} left)` : 'Finish session'}</button>`
         : `<button id="skip-role">Skip this role</button>`}<button id="stop-session">Stop session</button></div></div>` : ''}
     ${st.error ? `<p class="warn">${esc(st.error)}</p>` : ''}
-    <p><strong>${esc(st.summary)}</strong>${st.resume?.path ? `<br><span class="small muted">Resume: ${esc(st.resume.label)}</span>` : ''}</p>
+    <p><strong>${esc(st.summary)}</strong>${st.resume?.path ? `<br><span class="small muted" title="${esc(st.resume.reason ?? '')}">Resume: ${esc(st.resume.label)}${st.resume.reason ? ` · ${esc(st.resume.reason)}` : ''}</span>` : ''}</p>
     <p class="small muted">Nothing is submitted for you. Review every field, then click the form's own Submit.</p>
     ${st.prep_state === 'running' ? `<p class="small muted">Drafting answers in the app…</p>` : ''}
     ${st.prep_error ? `<p class="warn small">Prep failed: ${esc(st.prep_error)}</p>` : ''}

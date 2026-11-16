@@ -196,7 +196,7 @@ def test_greenhouse_plan_copies_profile_facts_and_eligibility(me, conn):
     assert (resume["action"], resume["file"], resume["source"]) == ("file", "resume", "profile/resumes/software.pdf")
     assert by_key(r, "cover_letter")["status"] == "skip"
     assert by_key(r, "question_99")["status"] == "pending"  # no prep yet: drafts come later
-    assert r["resume"]["label"] == "Software resume"
+    assert r["resume"]["label"] == "SWE resume"
 
 
 def test_plan_fills_reviewed_drafts_and_never_pastes_placeholders(me, conn):
@@ -225,7 +225,7 @@ def test_lever_plan(me, conn):
     assert by_key(r, "cards[x][field0]")["value"] == "Summer 2027"
     assert by_key(r, "cards[x][field1]")["status"] in ("pending", "needs_input")  # "how many months" isn't a term list
     assert by_key(r, "cards[x][field5]")["value"] == "No"
-    assert by_key(r, "resume")["source"] == "profile/resume.pdf"  # no quant resume: the default one
+    assert by_key(r, "resume")["source"] == "profile/resumes/software.pdf"  # no fintech resume: the general SWE one
 
 
 def test_plan_starts_prep_in_the_background(me, conn, monkeypatch):
@@ -257,7 +257,7 @@ def test_submitted_logs_the_application_with_what_was_sent(me, conn):
               {"key": "question_99", "label": "Why Together?*", "value": "Because of open models.", "source": "draft"},
               {"key": "phone", "label": "Phone", "value": ""}]
     app = c.post("/api/ext/submitted", json={"role_id": "gh", "values": values, "url": GH_URL + "/confirmation"}).json()
-    assert app["status"] == "Applied" and app["resume_version"] == "Software resume" and app["answers_saved"] == 2
+    assert app["status"] == "Applied" and app["resume_version"] == "SWE resume" and app["answers_saved"] == 2
     again = c.post("/api/ext/submitted", json={"role_id": "gh", "values": values, "url": GH_URL}).json()
     assert again["id"] == app["id"]  # one application per role
     assert [a["label"] for a in ext.submitted_answers(conn, app["id"])] == ["First Name", "Why Together?"]
