@@ -344,6 +344,14 @@ async function discover(form: HTMLElement, adapter: Adapter): Promise<Found[]> {
 const unready = new Set<string>() // React dropdowns not wired up yet on the last pass
 const touchedByMe = new WeakSet<Element>() // fields I typed in myself (trusted events): never overwritten
 const filledByUs = new Map<string, string>() // key -> what we put there
+// File fields get a file at most once per page. Sites remove a file with their own button, and some swap the
+// input for a fresh empty one after an upload, so an empty file field doesn't mean "fill me": after the first
+// attach (or my own upload) it's mine. Only "Fill again" in the side panel attaches again.
+const fileDone = new Set<string>()
+document.addEventListener('change', (e) => {
+  const t = e.target
+  if (e.isTrusted && t instanceof HTMLInputElement && t.type === 'file' && t.dataset.autopilotKey) fileDone.add(t.dataset.autopilotKey)
+}, true)
 
 document.addEventListener('input', (e) => { if (e.isTrusted && e.target instanceof Element) touchedByMe.add(e.target) }, true)
 document.addEventListener('change', (e) => { if (e.isTrusted && e.target instanceof Element) touchedByMe.add(e.target) }, true)
@@ -513,6 +521,7 @@ async function apply(f: Found, p: FieldPlan, roleId: string | null): Promise<Fie
         const input = el as HTMLInputElement
         if (!p.file) return p
         if (input.files?.length && filledByUs.get(f.info.key) === p.source) break
+        if (fileDone.has(f.info.key)) return { ...p, status: 'skip', note: 'You removed or replaced this file, so it stays your choice' }
         const doc = await bg<{ name: string; b64: string }>({ type: 'file', kind: p.file, role_id: roleId })
         const dt = new DataTransfer()
         dt.items.add(fileFrom(doc.b64, doc.name))
@@ -520,6 +529,7 @@ async function apply(f: Found, p: FieldPlan, roleId: string | null): Promise<Fie
         input.dispatchEvent(new Event('input', { bubbles: true }))
         input.dispatchEvent(new Event('change', { bubbles: true }))
         filledByUs.set(f.info.key, p.source ?? '')
+        fileDone.add(f.info.key)
         return { ...p, value: doc.name }
       }
     }
@@ -774,6 +784,7 @@ async function main() {
   chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
     if (msg.type === 'refill') {
       if (msg.role_id !== undefined) state = { ...state, roleId: msg.role_id }
+      fileDone.clear() // I asked for it: files are attached again (e.g. after choosing another resume)
       void fillOnce(adapter, form!).then(() => reply({ ok: true }))
       return true
     }

@@ -213,3 +213,29 @@ test('never overwrites what I typed', async ({ context, worker }) => {
   await page.waitForTimeout(1500)
   await expect(page.locator('#first_name')).toHaveValue('Testy')
 })
+
+test('a resume I removed (or replaced with my own) is not attached again', async ({ context, worker }) => {
+  const page = await context.newPage()
+  // Greenhouse uploads each attached file straight away and then empties its file input, so uploads are
+  // what count (offline here, so each upload is aborted).
+  let uploads = 0
+  page.on('request', (r) => { if (r.method() === 'POST' && r.url().includes('s3.amazonaws.com')) uploads++ })
+  await page.goto(GH_URL)
+  await expect(page.locator('#autopilot-pill')).toContainText(/filled/, { timeout: 45_000 })
+  await expect.poll(() => uploads, { timeout: 20_000 }).toBe(1)
+  // Greenhouse drops the file input once it has a file. Pressing its remove button brings a fresh, empty one
+  // back (same id), with no event a person typed; uploading my own file goes through the same swap.
+  await page.locator('.file-upload[aria-labelledby="upload-label-resume"] .file-upload__wrapper').evaluate((w) => {
+    w.innerHTML = '<input id="resume" class="visually-hidden" type="file" accept=".pdf,.doc,.docx,.txt,.rtf">'
+  })
+  const resume = '#resume'
+  await page.waitForTimeout(4000) // the extension re-checks the form after page changes
+  expect(await page.locator(resume).evaluate((el: HTMLInputElement) => el.files?.length ?? 0)).toBe(0)
+  expect(uploads).toBe(1)
+  const st = await worker.evaluate(async () => Object.values(await chrome.storage.session.get(null)).find((v: any) => v?.plan?.length) as any)
+  expect(st.plan.find((p: any) => p.key === 'resume').note).toContain('You removed or replaced this file')
+  // Pressing Fill again in the side panel is asking for it: the resume is attached again.
+  const tabId = await worker.evaluate(async () => (await chrome.tabs.query({ url: 'https://job-boards.greenhouse.io/togetherai/*' }))[0].id)
+  await worker.evaluate(async (id) => { await chrome.tabs.sendMessage(id!, { type: 'refill' }) }, tabId)
+  await expect.poll(() => page.locator(resume).evaluate((el: HTMLInputElement) => el.files?.length ?? 0)).toBe(1)
+})
