@@ -223,6 +223,10 @@ test('a resume I removed (or replaced with my own) is not attached again', async
   await page.goto(GH_URL)
   await expect(page.locator('#autopilot-pill')).toContainText(/filled/, { timeout: 45_000 })
   await expect.poll(() => uploads, { timeout: 20_000 }).toBe(1)
+  // Every resume is uploaded under the same plain name, so the page says which one it was.
+  await expect(page.locator('#autopilot-pill')).toContainText('SWE resume attached')
+  const first = await worker.evaluate(async () => Object.values(await chrome.storage.session.get(null)).find((v: any) => v?.plan?.length) as any)
+  expect(first.plan.find((p: any) => p.key === 'resume').note).toBe('SWE resume attached as “Test Person Resume.pdf”')
   // Greenhouse drops the file input once it has a file. Pressing its remove button brings a fresh, empty one
   // back (same id), with no event a person typed; uploading my own file goes through the same swap.
   await page.locator('.file-upload[aria-labelledby="upload-label-resume"] .file-upload__wrapper').evaluate((w) => {

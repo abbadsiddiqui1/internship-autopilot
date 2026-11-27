@@ -530,7 +530,8 @@ async function apply(f: Found, p: FieldPlan, roleId: string | null): Promise<Fie
         input.dispatchEvent(new Event('change', { bubbles: true }))
         filledByUs.set(f.info.key, p.source ?? '')
         fileDone.add(f.info.key)
-        return { ...p, value: doc.name }
+        // The file keeps a plain name for the recruiter; say which of my resumes it is.
+        return { ...p, value: doc.name, note: p.file === 'resume' && p.value ? `${p.value} attached as “${doc.name}”` : p.note }
       }
     }
   } catch (e) {
@@ -642,7 +643,8 @@ async function fillOnce(adapter: Adapter, initialForm: HTMLElement) {
       results.push(r)
     }
     state = { ...state, role: plan.role, plan: results, prep_state: plan.prep_state, prep_error: plan.prep_error, resume: plan.resume, drafts: plan.drafts, summary: summary(results), error: undefined }
-    showPill(`Autopilot: ${state.summary}. Review, then submit yourself.`)
+    const sent = results.find((r) => r.file === 'resume' && r.status !== 'needs_input' && r.status !== 'skip')
+    showPill(`Autopilot: ${state.summary}${sent && plan.resume?.label ? ` · ${plan.resume.label} attached` : ''}. Review, then submit yourself.`)
     // Dropdowns the page hadn't wired up yet (busy pages): try those again shortly.
     if (unready.size && unreadyRetries++ < 5) setTimeout(() => void fillOnce(adapter, form), 1500)
   } catch (e) {

@@ -169,7 +169,7 @@ FINTECH_COMPANIES = {
     "old mission", "peak6", "wolverine trading", "geneva trading", "belvedere trading", "flow traders",
     "man group", "aqr", "renaissance technologies", "voleon", "cubist", "balyasny", "schonfeld", "verition",
     "lazard", "evercore", "jefferies", "raymond james", "edward jones", "lpl financial", "t. rowe price",
-    "invesco", "franklin templeton", "nuveen", "tiaa", "wealthfront", "betterment", "jpmorgan chase",
+    "invesco", "franklin templeton", "nuveen", "tiaa", "wealthfront", "betterment", "jpmorgan chase", "icapital", "icapital network", "addepar",
 }
 CATEGORY_RESUME = {"Software Engineering": "software", "Data Science, AI & Machine Learning": "ai_ml",
                    "Product Management": "product", "Quantitative Finance": "fintech"}
