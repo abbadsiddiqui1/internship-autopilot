@@ -8,6 +8,7 @@ import {
   type FieldPlan,
   type FieldType,
   looksSubmitted,
+  saysAlreadyApplied,
   NEVER,
   type Plan,
   pickOption,
@@ -716,6 +717,24 @@ async function checkSubmitted(adapter: Adapter): Promise<boolean> {
   return true
 }
 
+// The site says I applied before: log it so the app stops offering this role. Only for a role matched by its
+// own link (or the session's current role), never a guess.
+let alreadyLogged = false
+async function checkAlreadyApplied(): Promise<void> {
+  if (alreadyLogged || !state.roleId || !['id', 'url', 'session'].includes(state.how ?? '')) return
+  if (!saysAlreadyApplied(document.body?.innerText ?? '')) return
+  alreadyLogged = true
+  try {
+    const res = await bg<{ company?: string; session?: { left: number } | null }>({ type: 'already-applied', role_id: state.roleId, url: location.href })
+    state = { ...state, submitted: true }
+    const next = res.session ? ` · Next role in the side panel (${res.session.left} left)` : ''
+    showPill(`Autopilot: this site says you already applied${res.company ? ` to ${res.company}` : ''}, so it's logged as Applied ✓${next}`)
+    await publish()
+  } catch {
+    alreadyLogged = false
+  }
+}
+
 async function main() {
   const adapter = adapterFor(location.hostname)
   if (await checkSubmitted(adapter)) return
@@ -753,6 +772,7 @@ async function main() {
     await publish()
     return
   }
+  await checkAlreadyApplied()
   await fillOnce(adapter, form)
   watchSubmit(form)
 
@@ -782,6 +802,7 @@ async function main() {
   // Single-page confirmation (Greenhouse shows it without a reload).
   let lastUrl = location.href
   const watchUrl = window.setInterval(async () => {
+    void checkAlreadyApplied()
     if (location.href !== lastUrl || !document.contains(current) || Date.now() - submitAt < 120_000) {
       lastUrl = location.href
       if (await checkSubmitted(adapter)) clearInterval(watchUrl)

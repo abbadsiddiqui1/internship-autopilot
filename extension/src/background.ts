@@ -53,6 +53,22 @@ async function fileB64(kind: string, roleId: string | null) {
 const tabKey = (tabId: number) => `tab:${tabId}`
 const snapKey = (tabId: number) => `snap:${tabId}`
 
+/** I clicked Submit on this tab (a fresh snapshot exists) but no confirmation page was recognized: log it anyway,
+ *  with what I sent, so a role I applied to never comes back. Returns whether it logged one. */
+async function logClickedSubmit(tabId: number, roleId?: string | null): Promise<boolean> {
+  const snap = (await chrome.storage.session.get(snapKey(tabId)))[snapKey(tabId)] as
+    | { role_id: string | null; values: unknown[]; at: number }
+    | undefined
+  if (!snap?.role_id || Date.now() - snap.at > SNAPSHOT_MINUTES * 60_000) return false
+  if (roleId && snap.role_id !== roleId) return false
+  await api('/api/ext/submitted', {
+    method: 'POST',
+    body: JSON.stringify({ role_id: snap.role_id, values: snap.values, url: '(you clicked Submit; no confirmation page was recognized)' }),
+  })
+  await chrome.storage.session.remove(snapKey(tabId))
+  return true
+}
+
 async function handle(msg: Record<string, any>, sender: chrome.runtime.MessageSender): Promise<unknown> {
   const tabId = sender.tab?.id ?? msg.tabId
   switch (msg.type) {
@@ -118,17 +134,18 @@ async function handle(msg: Record<string, any>, sender: chrome.runtime.MessageSe
       return api('/api/ext/capture', { method: 'POST', body: JSON.stringify({ url: msg.url, html: msg.html }) })
     case 'session':
       return api('/api/sessions/current')
+    case 'already-applied':
+      // The site itself says I applied before: log it (no answers to save; they were sent back then).
+      return api('/api/ext/submitted', {
+        method: 'POST',
+        body: JSON.stringify({ role_id: msg.role_id, values: [], url: `${msg.url} (the site said you had already applied)` }),
+      })
     case 'session-next': {
       // Opens the next role in a new tab (the app opens it, like Apply); skip = move on without applying.
-      // applied = I say I submitted it (its confirmation page wasn't recognized): log it with what I sent.
-      if (msg.applied && tabId != null) {
-        const snap = (await chrome.storage.session.get(snapKey(tabId)))[snapKey(tabId)] as { role_id: string | null; values: unknown[] } | undefined
-        if (snap?.role_id && snap.role_id === msg.role_id) {
-          await api('/api/ext/submitted', { method: 'POST', body: JSON.stringify({ role_id: snap.role_id, values: snap.values, url: msg.url ?? '' }) })
-          await chrome.storage.session.remove(snapKey(tabId))
-        }
-      }
-      return api(`/api/sessions/${msg.id}/next`, { method: 'POST', body: JSON.stringify({ skip: !!msg.skip, applied: !!msg.applied }) })
+      // If I clicked Submit on this role, it's logged as applied even when I press Skip.
+      const logged = tabId != null && (await logClickedSubmit(tabId, msg.role_id).catch(() => false))
+      const applied = !!msg.applied || logged
+      return api(`/api/sessions/${msg.id}/next`, { method: 'POST', body: JSON.stringify({ skip: !!msg.skip && !applied, applied }) })
     }
     case 'session-stop':
       return api(`/api/sessions/${msg.id}/stop`, { method: 'POST' })
@@ -147,7 +164,10 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
 })
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  void chrome.storage.session.remove([tabKey(tabId), snapKey(tabId)])
+  // Closing the tab after clicking Submit: log it before forgetting the tab.
+  void logClickedSubmit(tabId)
+    .catch(() => false)
+    .finally(() => chrome.storage.session.remove([tabKey(tabId), snapKey(tabId)]))
 })
 
 chrome.runtime.onInstalled.addListener(async (details) => {

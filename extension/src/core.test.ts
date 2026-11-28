@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanLabel, looksSubmitted, NEVER, pickOption, sameOption, summary } from './core'
+import { cleanLabel, looksSubmitted, NEVER, pickOption, sameOption, saysAlreadyApplied, summary } from './core'
 
 describe('pickOption', () => {
   it('prefers the exact option', () => {
@@ -40,6 +40,15 @@ describe('labels and options', () => {
   it('never touches passwords, captchas or codes', () => {
     for (const s of ['g-recaptcha-response', 'password', 'otp', 'verification_code', 'h-captcha-response', 'beecatcher']) expect(NEVER.test(s)).toBe(true)
     for (const s of ['first_name', 'question_123', 'email']) expect(NEVER.test(s)).toBe(false)
+  })
+})
+
+describe('already applied', () => {
+  it('recognizes the site saying I applied before', () => {
+    expect(saysAlreadyApplied("You've already applied to this job.")).toBe(true)
+    expect(saysAlreadyApplied('You have already submitted an application for this position')).toBe(true)
+    expect(saysAlreadyApplied('Have you applied to Acme before? Yes / No')).toBe(false)
+    expect(saysAlreadyApplied('Apply for this job')).toBe(false)
   })
 })
 

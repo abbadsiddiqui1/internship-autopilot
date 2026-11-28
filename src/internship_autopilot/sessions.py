@@ -37,6 +37,16 @@ def get(conn: sqlite3.Connection, sid: int) -> dict[str, Any] | None:
     return _row(conn, conn.execute("SELECT * FROM apply_sessions WHERE id = ?", (sid,)).fetchone())
 
 
+def applied_jobs(conn: sqlite3.Connection) -> set[tuple[str, str]]:
+    """(company, title) of everything I applied to: the same job is often listed twice under different links."""
+    return {(c.strip().lower(), t.strip().lower()) for c, t in conn.execute("SELECT company, title FROM applications")
+            if c and t}
+
+
+def same_job_applied(role: dict[str, Any], jobs: set[tuple[str, str]]) -> bool:
+    return (role["company"].strip().lower(), role["title"].strip().lower()) in jobs
+
+
 def skipped_before(conn: sqlite3.Connection, besides: int | None = None) -> set[str]:
     """Roles I skipped in an earlier session: later sessions leave them out (Apply on the Roles tab still works)."""
     out: set[str] = set()
@@ -48,9 +58,10 @@ def skipped_before(conn: sqlite3.Connection, besides: int | None = None) -> set[
 def create(conn: sqlite3.Connection, role_ids: list[str], now: datetime | None = None) -> dict[str, Any]:
     """A new session (stopping any active one) over open roles I haven't applied to, in the given order."""
     known = {r["id"]: r for r in roles.all_roles(conn)}
-    skipped = skipped_before(conn)
+    skipped, jobs = skipped_before(conn), applied_jobs(conn)
     ids = [i for i in dict.fromkeys(role_ids)
-           if i in known and known[i]["is_open"] and not known[i]["application_id"] and i not in skipped]
+           if i in known and known[i]["is_open"] and not known[i]["application_id"] and i not in skipped
+           and not same_job_applied(known[i], jobs)]
     if not ids:
         raise SessionError("None of those roles are open, not yet applied to and not skipped in an earlier session")
     with transaction(conn):

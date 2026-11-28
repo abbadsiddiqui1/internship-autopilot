@@ -16,7 +16,7 @@ test('fills the Lever form: resume first, then the profile, drafts and radios', 
   await expect(page.locator(q('org'))).toHaveValue('Campus Robotics Lab')
   await expect(page.locator(q('urls[LinkedIn or Personal Website ]'))).toHaveValue('https://www.linkedin.com/in/test-person')
   await expect(page.locator(q('urls[GitHub]'))).toHaveValue('https://github.com/test-person')
-  await expect(page.locator(q('urls[Portfolio ]'))).toHaveValue('') // none in the profile; optional
+  await expect(page.locator(q('urls[Portfolio ]'))).toHaveValue('https://github.com/test-person') // no portfolio: GitHub
   await expect(page.locator(q(`${CARD}[field0]`))).toHaveValue('Summer 2027') // when can you start
   // "How many months": not a profile fact, so it gets the role's draft, marked for review (amber).
   await expect(page.locator(q(`${CARD}[field1]`))).toHaveValue(/^E2E draft for Waabi/)

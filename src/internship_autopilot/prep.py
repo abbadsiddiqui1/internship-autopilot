@@ -479,6 +479,10 @@ def standard_answer(key: str, q: Question, prof: dict[str, Any], answers: dict[s
     elif key == "location":
         value = ", ".join(x for x in (g(prof, "contact.city"), g(prof, "contact.state")) if x)
         source = "contact.city + contact.state"
+    elif key == "contact.portfolio":
+        # No portfolio site: my GitHub is my portfolio.
+        value = g(prof, "contact.portfolio") or g(prof, "contact.github")
+        source = "contact.portfolio" if g(prof, "contact.portfolio") else "contact.github"
     elif key == "education.graduation":
         m, y = month_name(g(prof, "education.graduation_month")), g(prof, "education.graduation_year")
         value = f"{m} {y}".strip() if y else ""

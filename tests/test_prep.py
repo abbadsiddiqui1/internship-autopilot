@@ -235,3 +235,12 @@ def test_state_and_country_options_match_however_the_form_spells_them():
     assert prep.standard_key(country) == "contact.country"
     ny = prep.Question("s", "State", True, "select", ["NY", "TX"])
     assert prep.standard_answer("contact.state", ny, {"contact": {"state": "New York"}}, {})["value"] == "NY"
+
+
+def test_portfolio_questions_get_the_github_link_when_there_is_no_portfolio():
+    q = prep.Question(id="q", label="Portfolio URL", required=False, type="text")
+    prof = {"contact": {"github": "https://github.com/test-person", "portfolio": ""}}
+    a = prep.standard_answer("contact.portfolio", q, prof, {})
+    assert (a["value"], a["source"]) == ("https://github.com/test-person", "contact.github")
+    prof["contact"]["portfolio"] = "https://test-person.dev"
+    assert prep.standard_answer("contact.portfolio", q, prof, {})["value"] == "https://test-person.dev"

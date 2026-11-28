@@ -114,3 +114,10 @@ export function looksSubmitted(url: string, text: string, formPresent: boolean):
     text.slice(0, 20000),
   )
 }
+
+/** The site says I applied to this job before (e.g. Ashby, after I submitted it once already). */
+export function saysAlreadyApplied(text: string): boolean {
+  return /you('ve| have) already (applied|submitted an application)|already (applied|submitted an application) (to|for) this (job|position|role|posting)|application (for this (job|position|role) )?already exists|duplicate application/i.test(
+    text.slice(0, 20000),
+  )
+}

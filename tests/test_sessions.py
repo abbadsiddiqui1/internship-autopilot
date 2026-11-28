@@ -147,6 +147,12 @@ def test_a_role_skipped_in_one_session_is_left_out_of_later_ones(project, conn, 
     assert [r["id"] for r in sessions.create(conn, ["s1", "s2", "s3"])["roles"]] == ["s2", "s3"]
 
 
+def test_the_same_job_under_another_link_counts_as_applied(project, conn, three):
+    conn.execute("UPDATE roles SET company = 'Co', title = 'SWE Intern' WHERE id IN ('s1', 's2')")
+    conn.execute("INSERT INTO applications (role_id, company, title, status) VALUES ('s1', 'Co', 'SWE Intern', 'Applied')")
+    assert [r["id"] for r in sessions.create(conn, ["s1", "s2", "s3"])["roles"]] == ["s3"]
+
+
 def test_session_from_today_ready_list(project, conn, three):
     for rid in ("s3", "s1"):
         conn.execute("INSERT INTO prep (role_id, created_at) VALUES (?, 'now')", (rid,))

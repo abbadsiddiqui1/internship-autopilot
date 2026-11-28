@@ -6,7 +6,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
-from . import prep, roles
+from . import prep, roles, sessions
 from .config import Config
 from .db import now_iso
 from .notify import saved_filters
@@ -49,9 +49,9 @@ def used_today(conn: sqlite3.Connection, now: datetime | None = None) -> int:
 def waiting(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Queued roles still open and not applied to, in the order they'll be prepared."""
     queued = {r[0] for r in conn.execute("SELECT role_id FROM prep_queue WHERE status = 'queued'")}
-    f, now = saved_filters(conn), datetime.now(UTC)  # my filters may have changed since a role was queued
+    f, now, jobs = saved_filters(conn), datetime.now(UTC), sessions.applied_jobs(conn)  # my filters may have changed since a role was queued
     rows = [r for r in roles.all_roles(conn) if r["id"] in queued and r["is_open"] and not r["application_id"]
-            and roles.matches(r, f, now)]
+            and roles.matches(r, f, now) and not sessions.same_job_applied(r, jobs)]
     rows.sort(key=lambda r: (r["tier"] != "Easy apply", -r["date_posted"]))
     return rows
 
@@ -93,10 +93,10 @@ def _default_prepare(cfg: Config, conn: sqlite3.Connection) -> Prepare:
 def ready(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     """Open roles with prep done that pass my saved filters, not applied to or skipped: Easy apply first, newest first."""
     prepped = {r[0] for r in conn.execute("SELECT role_id FROM prep")}
-    f, now = saved_filters(conn), datetime.now(UTC)
+    f, now, jobs = saved_filters(conn), datetime.now(UTC), sessions.applied_jobs(conn)
     rows = [r for r in roles.all_roles(conn)
             if r["id"] in prepped and r["is_open"] and not r["application_id"] and not r["skipped"]
-            and roles.matches(r, f, now)]
+            and roles.matches(r, f, now) and not sessions.same_job_applied(r, jobs)]
     rows.sort(key=lambda r: (r["tier"] != "Easy apply", -r["date_posted"]))
     return rows
 
