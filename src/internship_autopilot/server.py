@@ -436,7 +436,12 @@ def create_app(cfg: Config | None = None) -> FastAPI:
 
     @app.post("/api/sessions/{sid}/next")
     def next_in_session(sid: int, body: dict[str, Any] | None = None, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
-        return {"session": open_current(conn, sessions.advance(conn, sid, skip=bool((body or {}).get("skip"))))}
+        body = body or {}
+        s = sessions.get(conn, sid)
+        if body.get("applied") and s and s["current"]:
+            # "I submitted it": the confirmation page wasn't recognized, so log it from here.
+            ext.record_submitted(cfg, conn, s["current"]["id"], [], "the apply session (you marked it submitted)")
+        return {"session": open_current(conn, sessions.advance(conn, sid, skip=bool(body.get("skip"))))}
 
     @app.post("/api/sessions/{sid}/stop")
     def stop_session(sid: int, conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:

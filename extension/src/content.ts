@@ -678,6 +678,7 @@ function snapshotValues(): Promise<{ key: string; label: string; value: string; 
 function watchSubmit(form: HTMLElement) {
   // Passive: record what's on the form when I submit. Never prevents or triggers anything.
   const record = () => {
+    submitAt = Date.now()
     void snapshotValues().then((values) => bg({ type: 'snapshot', role_id: state.roleId, values }).catch(() => {}))
   }
   form.addEventListener('submit', record, true)
@@ -693,8 +694,12 @@ function watchSubmit(form: HTMLElement) {
   )
 }
 
+// When I last clicked Submit: some systems (Ashby) swap in their thank-you message without a new page.
+let submitAt = 0
+
 async function checkSubmitted(adapter: Adapter): Promise<boolean> {
-  const formPresent = !!adapter.form()
+  const f = adapter.form()
+  const formPresent = !!f && f.getClientRects().length > 0 // a hidden form counts as gone
   if (!looksSubmitted(location.href, document.body?.innerText ?? '', formPresent)) return false
   try {
     const res = await bg<{ logged: boolean; company?: string; role?: State['role']; session?: { left: number } | null }>({ type: 'submitted', url: location.href })
@@ -777,7 +782,7 @@ async function main() {
   // Single-page confirmation (Greenhouse shows it without a reload).
   let lastUrl = location.href
   const watchUrl = window.setInterval(async () => {
-    if (location.href !== lastUrl || !document.contains(current)) {
+    if (location.href !== lastUrl || !document.contains(current) || Date.now() - submitAt < 120_000) {
       lastUrl = location.href
       if (await checkSubmitted(adapter)) clearInterval(watchUrl)
     }

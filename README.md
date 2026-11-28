@@ -159,7 +159,7 @@ After each sync, new roles that pass your saved Roles filters are prepared in th
 first, up to `prep.auto.max_per_day` (50) a day in `config.yaml`; the notification and Today say how many
 are ready. **Today → Start session** (or **Start session** on the Roles tab for the roles shown) opens the
 first role; the extension fills it; you review and submit; it logs the application from the confirmation
-page and the side panel's **Next role** opens the next one. **Skip** moves on without applying. The
+page and the side panel's **Next role** opens the next one. **Skip** moves on without applying, and later sessions leave that role out. If the confirmation page isn't recognized, **I submitted it · next** logs the role as Applied. The
 banner under the header shows where you are on every tab.
 
 ## Add it to the Dock (opens like a Mac app)

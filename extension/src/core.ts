@@ -110,7 +110,7 @@ export function looksSubmitted(url: string, text: string, formPresent: boolean):
   if (/greenhouse\.io$/.test(u.hostname) && /\/confirmation\/?$/.test(u.pathname)) return true
   if (/lever\.co$/.test(u.hostname) && /\/thanks\/?$/.test(u.pathname)) return true
   if (formPresent) return false
-  return /thank you for (applying|your application|your interest)|application (was |has been )?(successfully )?(submitted|received)|we('ve| have) received your application/i.test(
+  return /thank(s| you) for (applying|your application|your interest|submitting)|application (was |has been )?(successfully )?(submitted|received|sent|complete)|we('ve| have) received your application|you('ve| have) (successfully )?applied|successfully submitted/i.test(
     text.slice(0, 20000),
   )
 }

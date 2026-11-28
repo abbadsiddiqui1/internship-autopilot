@@ -56,5 +56,7 @@ describe('summary and confirmation pages', () => {
     expect(looksSubmitted('https://job-boards.greenhouse.io/acme/jobs/1', 'Thank you for applying!', true)).toBe(false)
     expect(looksSubmitted('https://jobs.ashbyhq.com/acme/1/application', 'Your application was successfully submitted.', false)).toBe(true)
     expect(looksSubmitted('https://jobs.lever.co/acme/x/apply', 'Apply for this job', false)).toBe(false)
+    expect(looksSubmitted('https://jobs.ashbyhq.com/acme/1/application', 'Thanks for applying! We will be in touch.', false)).toBe(true)
+    expect(looksSubmitted('https://jobs.ashbyhq.com/acme/1/application', 'Thanks for applying!', true)).toBe(false)
   })
 })

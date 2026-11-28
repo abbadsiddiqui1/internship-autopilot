@@ -66,7 +66,7 @@ async function render() {
     ${inSession ? `<div class="session"><p class="small"><strong>Apply session</strong> ${inSession.position + 1} of ${inSession.total} · ${inSession.left} left</p>
       <div class="row">${st.submitted
         ? `<button id="next-role" class="primary">${inSession.left ? `Next role (${inSession.left} left)` : 'Finish session'}</button>`
-        : `<button id="skip-role">Skip this role</button>`}<button id="stop-session">Stop session</button></div></div>` : ''}
+        : `<button id="applied-role" class="primary" title="Use this if you submitted but the confirmation wasn't recognized: logs it as Applied">I submitted it · next</button><button id="skip-role">Skip this role</button>`}<button id="stop-session">Stop session</button></div></div>` : ''}
     ${st.error ? `<p class="warn">${esc(st.error)}</p>` : ''}
     <p><strong>${esc(st.summary)}</strong>${st.resume?.path ? `<br><span class="small muted" title="${esc(st.resume.reason ?? '')}">Resume: ${esc(st.resume.label)}${st.resume.reason ? ` · ${esc(st.resume.reason)}` : ''}</span>` : ''}</p>
     <p class="small muted">Nothing is submitted for you. Review every field, then click the form's own Submit.</p>
@@ -79,14 +79,15 @@ async function render() {
     ${section('Drafting', pending)}
     ${drafts(st)}
   `
-  const sessionAct = async (type: string, skip = false) => {
+  const sessionAct = async (type: string, skip = false, applied = false) => {
     if (!inSession) return
-    const res = await chrome.runtime.sendMessage({ type, id: inSession.id, skip })
+    const res = await chrome.runtime.sendMessage({ type, id: inSession.id, skip, applied, tabId, role_id: st.roleId })
     if (res?.error) root.insertAdjacentHTML('afterbegin', `<p class="warn">${esc(res.error)}</p>`)
     void render()
   }
   document.getElementById('next-role')?.addEventListener('click', () => sessionAct('session-next'))
   document.getElementById('skip-role')?.addEventListener('click', () => sessionAct('session-next', true))
+  document.getElementById('applied-role')?.addEventListener('click', () => sessionAct('session-next', false, true))
   document.getElementById('stop-session')?.addEventListener('click', () => sessionAct('session-stop'))
   document.getElementById('capture')!.onclick = capture
   document.getElementById('refill')!.onclick = () => tabId != null && chrome.tabs.sendMessage(tabId, { type: 'refill' })

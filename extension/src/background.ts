@@ -118,9 +118,18 @@ async function handle(msg: Record<string, any>, sender: chrome.runtime.MessageSe
       return api('/api/ext/capture', { method: 'POST', body: JSON.stringify({ url: msg.url, html: msg.html }) })
     case 'session':
       return api('/api/sessions/current')
-    case 'session-next':
+    case 'session-next': {
       // Opens the next role in a new tab (the app opens it, like Apply); skip = move on without applying.
-      return api(`/api/sessions/${msg.id}/next`, { method: 'POST', body: JSON.stringify({ skip: !!msg.skip }) })
+      // applied = I say I submitted it (its confirmation page wasn't recognized): log it with what I sent.
+      if (msg.applied && tabId != null) {
+        const snap = (await chrome.storage.session.get(snapKey(tabId)))[snapKey(tabId)] as { role_id: string | null; values: unknown[] } | undefined
+        if (snap?.role_id && snap.role_id === msg.role_id) {
+          await api('/api/ext/submitted', { method: 'POST', body: JSON.stringify({ role_id: snap.role_id, values: snap.values, url: msg.url ?? '' }) })
+          await chrome.storage.session.remove(snapKey(tabId))
+        }
+      }
+      return api(`/api/sessions/${msg.id}/next`, { method: 'POST', body: JSON.stringify({ skip: !!msg.skip, applied: !!msg.applied }) })
+    }
     case 'session-stop':
       return api(`/api/sessions/${msg.id}/stop`, { method: 'POST' })
     case 'open-app': {

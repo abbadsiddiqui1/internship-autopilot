@@ -37,12 +37,22 @@ def get(conn: sqlite3.Connection, sid: int) -> dict[str, Any] | None:
     return _row(conn, conn.execute("SELECT * FROM apply_sessions WHERE id = ?", (sid,)).fetchone())
 
 
+def skipped_before(conn: sqlite3.Connection, besides: int | None = None) -> set[str]:
+    """Roles I skipped in an earlier session: later sessions leave them out (Apply on the Roles tab still works)."""
+    out: set[str] = set()
+    for (o,) in conn.execute("SELECT outcomes FROM apply_sessions WHERE id IS NOT ?", (besides,)):
+        out |= {k for k, v in json.loads(o).items() if v == "skipped"}
+    return out
+
+
 def create(conn: sqlite3.Connection, role_ids: list[str], now: datetime | None = None) -> dict[str, Any]:
     """A new session (stopping any active one) over open roles I haven't applied to, in the given order."""
     known = {r["id"]: r for r in roles.all_roles(conn)}
-    ids = [i for i in dict.fromkeys(role_ids) if i in known and known[i]["is_open"] and not known[i]["application_id"]]
+    skipped = skipped_before(conn)
+    ids = [i for i in dict.fromkeys(role_ids)
+           if i in known and known[i]["is_open"] and not known[i]["application_id"] and i not in skipped]
     if not ids:
-        raise SessionError("None of those roles are open and not yet applied to")
+        raise SessionError("None of those roles are open, not yet applied to and not skipped in an earlier session")
     with transaction(conn):
         conn.execute("UPDATE apply_sessions SET status = 'stopped', updated_at = ? WHERE status = 'active'", (now_iso(now),))
         sid = conn.execute("INSERT INTO apply_sessions (created_at, updated_at, role_ids, status) VALUES (?, ?, ?, 'active')",
@@ -60,9 +70,16 @@ def advance(conn: sqlite3.Connection, sid: int, skip: bool = False, now: datetim
     applied = conn.execute("SELECT 1 FROM applications WHERE role_id = ?", (cur,)).fetchone() is not None
     outcomes[cur] = "skipped" if skip or not applied else "applied"
     # Roles I applied to some other way while the session ran are passed over.
+    # So are roles I skipped in an earlier session.
+    skipped = skipped_before(conn, besides=sid)
     nxt = pos + 1
-    while nxt < len(ids) and conn.execute("SELECT 1 FROM applications WHERE role_id = ?", (ids[nxt],)).fetchone():
-        outcomes[ids[nxt]] = "applied"
+    while nxt < len(ids):
+        if conn.execute("SELECT 1 FROM applications WHERE role_id = ?", (ids[nxt],)).fetchone():
+            outcomes[ids[nxt]] = "applied"
+        elif ids[nxt] in skipped:
+            outcomes[ids[nxt]] = "skipped"
+        else:
+            break
         nxt += 1
     status = "active" if nxt < len(ids) else "done"
     conn.execute("UPDATE apply_sessions SET position = ?, outcomes = ?, status = ?, updated_at = ? WHERE id = ?",

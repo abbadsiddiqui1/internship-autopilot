@@ -129,6 +129,24 @@ def test_session_skips_roles_i_applied_to_meanwhile_and_match_prefers_its_role(p
         sessions.create(conn, ["s2"])  # already applied
 
 
+def test_i_submitted_it_logs_the_role_when_the_confirmation_page_was_missed(project, conn, three):
+    c = api_client(project)
+    s = c.post("/api/sessions", json={"role_ids": ["s1", "s2"]}).json()["session"]
+    s = c.post(f"/api/sessions/{s['id']}/next", json={"applied": True}).json()["session"]
+    assert (s["current"]["id"], s["applied"], s["skipped"]) == ("s2", 1, 0)
+    app = conn.execute("SELECT status FROM applications WHERE role_id = 's1'").fetchone()
+    assert app["status"] == "Applied"
+    # So a later session never offers it again.
+    with pytest.raises(sessions.SessionError):
+        sessions.create(conn, ["s1"])
+
+
+def test_a_role_skipped_in_one_session_is_left_out_of_later_ones(project, conn, three):
+    s = sessions.create(conn, ["s1", "s2"])
+    sessions.advance(conn, s["id"], skip=True)
+    assert [r["id"] for r in sessions.create(conn, ["s1", "s2", "s3"])["roles"]] == ["s2", "s3"]
+
+
 def test_session_from_today_ready_list(project, conn, three):
     for rid in ("s3", "s1"):
         conn.execute("INSERT INTO prep (role_id, created_at) VALUES (?, 'now')", (rid,))
