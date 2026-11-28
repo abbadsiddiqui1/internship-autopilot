@@ -1,4 +1,8 @@
 """Which application system a link uses, and which section (tier) that puts the role in (SPEC §5)."""
+import json
+import re
+import sqlite3
+from typing import Any
 from urllib.parse import urlparse
 
 from .config import Config
@@ -72,3 +76,32 @@ def tier_of(system: str, cfg: Config) -> tuple[str, str]:
 def classify(url: str, cfg: Config) -> tuple[str, str, str]:
     system = system_of(url)
     return (system, *tier_of(system, cfg))
+
+
+# A required question asking for a video or a project made for the application (a YouTube "Creative
+# Project", a Loom video, a take-home) is real work, not a quick apply: the role moves to Everything else.
+EXTRA_WORK = re.compile(r"youtube|\bloom\b|\bvideos?\b|creative project|take[- ]home|record (a |yourself)", re.I)
+EXTRA_WORK_TYPES = {"text", "textarea", "file"}
+
+
+def extra_work(questions: list[dict[str, Any]]) -> str | None:
+    """tier_reason for a form that asks for extra work, or None."""
+    for q in questions:
+        text = f"{q.get('label') or ''} {q.get('description') or ''}"
+        if q.get("required") and q.get("type") in EXTRA_WORK_TYPES and EXTRA_WORK.search(text):
+            label = " ".join(str(q.get("label") or "").split())
+            return f"Asks for extra work: “{label[:90]}{'…' if len(label) > 90 else ''}”"
+    return None
+
+
+def extra_work_roles(conn: sqlite3.Connection) -> dict[str, str]:
+    """{role_id: tier_reason} for prepared roles whose form asks for extra work."""
+    out = {}
+    for rid, qs in conn.execute("SELECT role_id, questions_json FROM prep"):
+        if reason := extra_work(json.loads(qs or "[]")):
+            out[rid] = reason
+    return out
+
+
+def demote(conn: sqlite3.Connection, role_id: str, reason: str) -> None:
+    conn.execute("UPDATE roles SET tier = 'Everything else', tier_reason = ? WHERE id = ?", (reason, role_id))

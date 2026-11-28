@@ -13,7 +13,7 @@ from functools import cache
 from typing import Any
 
 from . import companies, simplify
-from .classify import classify
+from .classify import classify, extra_work_roles
 from .config import Config
 from .db import now_iso, transaction
 from .seed import ROLES_JSON, has_roles, import_seed
@@ -87,8 +87,11 @@ def apply_listings(conn: sqlite3.Connection, run_id: int, listings: list[Listing
     params = ", ".join(f":{c}" for c in ROLE_COLUMNS)
     sets = ", ".join(f"{c} = :{c}" for c in ROLE_COLUMNS if c != "id")
 
+    extra = extra_work_roles(conn)
     for l in open_now:
         rec = role_record(l, rules, cls, on_list)
+        if rec["id"] in extra:
+            rec |= {"tier": "Everything else", "tier_reason": extra[rec["id"]]}
         old = existing.get(rec["id"])
         if old is None:
             conn.execute(

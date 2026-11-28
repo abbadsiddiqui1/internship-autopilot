@@ -15,7 +15,7 @@ from urllib.parse import parse_qs, urlparse
 
 from selectolax.lexbor import LexborHTMLParser
 
-from . import ats, profile
+from . import ats, classify, profile
 from .classify import COMPANY_SITE, system_of
 from .config import Config
 from .db import now_iso
@@ -713,6 +713,8 @@ def run_prep(cfg: Config, conn: sqlite3.Connection, role: dict[str, Any], postin
            VALUES (?, ?, ?, ?, ?, ?)""",
         (role["id"], result["created_at"], result["model"], json.dumps([asdict(q) for q in posting.questions]),
          json.dumps(result), json.dumps(result["missing"])))
+    if reason := classify.extra_work([asdict(q) for q in posting.questions]):
+        classify.demote(conn, role["id"], reason)
     return result
 
 
