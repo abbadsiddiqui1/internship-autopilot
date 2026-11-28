@@ -59,7 +59,10 @@ export function SessionBanner() {
       </span>
       <span className="text-xs text-zinc-500">{s.applied} applied · {s.skipped} skipped · {s.left} left</span>
       <span className="ml-auto flex gap-2">
-        <button type="button" className={cx(primaryBtnCls)} onClick={() => act('next')}>{s.left ? 'Next role' : 'Finish'}</button>
+        {/* Pressing it means I applied: sites the extension doesn't run on (Avature, iCIMS…) can't tell the app. */}
+        <button type="button" className={cx(primaryBtnCls)} title="Logs this role as Applied, then moves on" onClick={() => act('next', { applied: true })}>
+          {s.left ? 'Applied · next role' : 'Applied · finish'}
+        </button>
         <button type="button" className={btnCls} onClick={() => act('next', { skip: true })}>Skip</button>
         <button type="button" className={btnCls} onClick={() => act('stop')}>Stop</button>
       </span>

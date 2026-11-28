@@ -256,3 +256,14 @@ def test_a_company_site_that_draws_its_own_greenhouse_form_applies_on_greenhouse
 def test_accented_labels_match_like_plain_ones():
     q = prep.Question(id="q", label="Résumé", required=True, type="file")
     assert prep.standard_key(q) == "documents.resume"
+
+
+@pytest.mark.parametrize("label", ["Zip", "Zip Code", "Zip/Postal Code", "ZIP code *", "Postal Code"])
+def test_zip_code_labels(label):
+    assert prep.standard_key(prep.Question(id="q", label=label, required=True, type="text")) == "contact.postal_code"
+
+
+@pytest.mark.parametrize("label", ["How did you hear about this role?", "How did you hear about us?",
+                                   "How did you learn about this opportunity?", "Where did you hear about this job?"])
+def test_how_heard_labels(label):
+    assert prep.standard_key(prep.Question(id="q", label=label, required=True, type="text")) == "answers.how_heard"

@@ -293,7 +293,7 @@ STANDARD_RULES: list[tuple[str, str]] = [
     (r"\b18\b|years of age|your age|over the age", "eligibility.age_18_or_over"),
     (r"^country( of (residence|citizenship))?$|^(current )?country$", "contact.country"),
     (r"^city$", "contact.city"), (r"^state(/province)?$|^province$", "contact.state"),
-    (r"^(street )?address( line 1)?$", "contact.address"), (r"^(postal|zip)( code)?$|^postcode$", "contact.postal_code"),
+    (r"^(street )?address( line 1)?$", "contact.address"), (r"^(postal|zip)\b|^postcode", "contact.postal_code"),
     (r"(currently|presently)? ?(based|located|living|reside) in the (united states|u\.?s\.?a?\.?)\b|^(do|are) you (currently )?(live|reside) in the (us|united states)",
      "contact.in_us"),
     (r"^location$|current location|(?<!mail )(?<!e-mail )\baddress|where are you (located|based)|\bcity\b", "location"),
