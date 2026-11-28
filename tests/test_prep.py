@@ -244,3 +244,15 @@ def test_portfolio_questions_get_the_github_link_when_there_is_no_portfolio():
     assert (a["value"], a["source"]) == ("https://github.com/test-person", "contact.github")
     prof["contact"]["portfolio"] = "https://test-person.dev"
     assert prep.standard_answer("contact.portfolio", q, prof, {})["value"] == "https://test-person.dev"
+
+
+def test_a_company_site_that_draws_its_own_greenhouse_form_applies_on_greenhouses_copy():
+    role = {"company": "Nintendo", "url": "https://careers.nintendo.com/?gh_jid=4469778009"}
+    assert prep.greenhouse_token_guesses(role)[0] == "nintendo"
+    role = {"company": "Waymo", "url": "https://careers.withwaymo.com/jobs?gh_jid=1"}
+    assert "waymo" in prep.greenhouse_token_guesses(role)
+
+
+def test_accented_labels_match_like_plain_ones():
+    q = prep.Question(id="q", label="Résumé", required=True, type="file")
+    assert prep.standard_key(q) == "documents.resume"

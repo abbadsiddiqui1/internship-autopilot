@@ -50,6 +50,8 @@ ROLES = [
      "https://jobs.lever.co/waabi/480d9d41-33d0-429a-8883-7f9ec305a30f/apply", "Lever"),
     ("e2e-abridge", "Abridge", "Software Engineering Intern", "Software Engineering",
      "https://jobs.ashbyhq.com/abridge/aab11857-7ed3-4fc5-aab3-35256601117e/application?embed=true", "Ashby"),
+    ("e2e-overland", "Overland AI", "Software Engineering Intern", "Software Engineering",
+     "https://ats.rippling.com/overland-ai/jobs/37dd9f44-cdb1-4e2e-98c5-800b9b8cb40e", "Rippling"),
     ("e2e-healthpeak", "Healthpeak Properties", "Forward Deployed Software Engineer Internship", "Software Engineering",
      "https://healthpeak.applytojob.com/apply/ss4v1Qi95q/Forward-Deployed-Software-Engineer-Internship", "JazzHR"),
 ]

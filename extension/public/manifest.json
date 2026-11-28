@@ -32,7 +32,9 @@
     "https://*.teamtailor.com/*",
     "https://*.breezy.hr/*",
     "https://*.myworkdayjobs.com/*",
-    "https://*.myworkdaysite.com/*"
+    "https://*.myworkdaysite.com/*",
+    "https://simplify.jobs/*",
+    "https://*.simplify.jobs/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -101,6 +103,27 @@
       ],
       "all_frames": true,
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://simplify.jobs/*",
+        "https://*.simplify.jobs/*"
+      ],
+      "js": [
+        "simplify-main.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://simplify.jobs/*",
+        "https://*.simplify.jobs/*"
+      ],
+      "js": [
+        "simplify.js"
+      ],
+      "run_at": "document_start"
     }
   ],
   "optional_host_permissions": [

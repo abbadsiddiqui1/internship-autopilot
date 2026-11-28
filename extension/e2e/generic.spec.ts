@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { expect, test, tripwire } from './fixtures'
+import { expect, FORMS, test, tripwire } from './fixtures'
 
 const JAZZHR = 'https://healthpeak.applytojob.com/apply/ss4v1Qi95q/Forward-Deployed-Software-Engineer-Internship'
 
@@ -69,4 +69,16 @@ test('Save this form works where no form was recognized, and keeps fields inside
   expect(html).toContain('name="firstName"')
   expect(html).toContain('<label for="em">Email</label>')
   expect(html).not.toContain('Typed Name') // values never saved
+})
+
+test('on Rippling the "Résumé" field gets the resume the role calls for', async ({ context, worker }) => {
+  void worker
+  const page = await context.newPage()
+  await page.goto(readFileSync(resolve(FORMS, 'rippling-overland.url'), 'utf8').trim())
+  await expect(page.locator('#autopilot-pill')).toContainText(/SWE resume attached/, { timeout: 45_000 })
+  // Rippling takes the file and clears its input; the box then shows it.
+  await expect(page.locator('[data-testid="field"]').first()).toContainText('Total 1 file selected')
+  const wire = await tripwire(page)
+  expect(wire.clicks).toEqual([])
+  expect(wire.submits).toBe(0)
 })

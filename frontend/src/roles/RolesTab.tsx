@@ -357,7 +357,7 @@ export function RolesTab({ reloadToken, onApply, onPrep, onFiltersChange }: Role
                   )}
                 >
                   <span className="truncate font-medium" title={r.company}>{r.company}</span>
-                  <a href={r.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="truncate hover:underline" title={r.title}>
+                  <a href={r.apply_url || r.url} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="truncate hover:underline" title={r.title}>
                     {r.title}
                   </a>
                   <span className="truncate text-zinc-600 dark:text-zinc-400" title={r.locations.join(' · ')}>

@@ -5,7 +5,7 @@ import { build } from 'esbuild'
 rmSync('dist', { recursive: true, force: true })
 mkdirSync('dist')
 await build({
-  entryPoints: ['src/background.ts', 'src/content.ts', 'src/page.ts', 'src/sidepanel.ts', 'src/setup.ts'],
+  entryPoints: ['src/background.ts', 'src/content.ts', 'src/page.ts', 'src/sidepanel.ts', 'src/setup.ts', 'src/simplify.ts', 'src/simplify-main.ts'],
   outdir: 'dist',
   bundle: true,
   format: 'iife',

@@ -132,6 +132,9 @@ async function handle(msg: Record<string, any>, sender: chrome.runtime.MessageSe
       return api('/api/ext/workday-account', { method: 'POST', body: JSON.stringify({ url: msg.url, company: msg.company }) })
     case 'capture':
       return api('/api/ext/capture', { method: 'POST', body: JSON.stringify({ url: msg.url, html: msg.html }) })
+    case 'simplify':
+      // My Simplify tracker's text: the app marks the jobs it lists as applied.
+      return api('/api/ext/simplify', { method: 'POST', body: JSON.stringify({ url: msg.url, text: msg.text, json: msg.json, source_url: msg.source_url }) })
     case 'session':
       return api('/api/sessions/current')
     case 'already-applied':

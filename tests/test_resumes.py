@@ -152,6 +152,10 @@ ALL_SIX = {v: f"profile/resumes/{v}.pdf" for v in profile.RESUME_VARIANTS}
     ("Data Scientist Intern", "Acme", "Data Science, AI & Machine Learning", "ai_ml"),
     ("Software Engineer Intern", "Commonwealth Fusion Systems", "Software Engineering", "software"),  # not "wealth"
     ("Software Engineer Intern", "Great American Insurance Company", "Software Engineering", "software"),
+    ("Software Engineering Intern", "Overland AI", "Software Engineering", "ai_ml"),  # an AI company
+    ("Software Engineer Intern", "OpenAI", "Software Engineering", "ai_ml"),
+    ("Security Engineer Intern", "Scale AI", "Software Engineering", "security"),  # the job still comes first
+    ("Software Engineer Intern", "Airbnb", "Software Engineering", "software"),  # "ai" inside a word isn't AI
 ])
 def test_the_chooser_picks_a_resume_from_title_then_company_then_category(title, company, category, want):
     role = {"title": title, "company": company, "category": category}

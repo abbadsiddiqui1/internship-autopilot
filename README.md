@@ -120,6 +120,18 @@ own servers straight away (Lever also reads it to pre-fill fields; the extension
 The local API now needs a token: the app's page gets it as a cookie, the extension by pairing. If an
 old tab shows "Not authorized", reload it.
 
+### Simplify tracker
+
+If you also track applications in Simplify, open your tracker at simplify.jobs: the extension reads the
+tracker's own job list (read-only, in your signed-in browser) and marks each job Simplify lists as Applied
+in the app, matched by Simplify's job ID. Saved-only jobs are left alone.
+
+### Company sites with their own Greenhouse form
+
+Some companies (Nintendo, Roku, Waymo) draw a Greenhouse form on their own site, where the extension doesn't
+run. Prep finds the company's Greenhouse board through Greenhouse's public API, and **Apply** opens
+Greenhouse's own copy of the form instead, which the extension fills.
+
 ### Which resume each role gets
 
 Upload one resume per kind of role in **Profile → Documents**: SWE, AI / ML, Product / TPM, Security &
@@ -127,7 +139,7 @@ Identity, Platform Engineering and Fintech / Banks (plus a default). Each role g
 this order:
 1. **The job title:** security and identity work, product or program management, platform, infra,
    cloud and SRE, or AI, ML and data.
-2. **The company:** banks, trading firms, payments and other fintech.
+2. **The company:** banks, trading firms, payments and other fintech; then AI companies.
 3. **The list's category.**
 4. **Otherwise the SWE resume.**
 

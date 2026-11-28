@@ -7,6 +7,7 @@ import difflib
 import json
 import re
 import sqlite3
+import unicodedata
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime, timedelta
 from html import unescape
@@ -160,6 +161,7 @@ class Posting:
     description_url: str
     company_texts: list[tuple[str, str]] = field(default_factory=list)  # (url, text)
     note: str = ""
+    apply_url: str = ""  # where Apply opens, when it isn't the role's own link
 
 
 def greenhouse_ids(url: str) -> tuple[str | None, str | None]:
@@ -175,15 +177,41 @@ def greenhouse_ids(url: str) -> tuple[str | None, str | None]:
     return None, None
 
 
+GH_HOST_NOISE = {"www", "careers", "career", "jobs", "job", "com", "org", "io", "ai", "co", "net"}
+
+
+def greenhouse_token_guesses(role: dict[str, Any]) -> list[str]:
+    """Board names to try for a company site that builds its own Greenhouse form (Nintendo, Roku, Waymo):
+    usually the company's name, sometimes a word of its site's address."""
+    out: list[str] = []
+    name = re.sub(r"[^a-z0-9 ]+", "", role["company"].lower())
+    out += [name.replace(" ", ""), name.split(" ")[0] if name else ""]
+    for label in (urlparse(role["url"]).hostname or "").lower().split("."):
+        if label not in GH_HOST_NOISE:
+            out += [label, label.removeprefix("with").removeprefix("we").removesuffix("careers")]
+    return [t for t in dict.fromkeys(out) if len(t) >= 2]
+
+
 async def fetch_posting(http: PoliteClient, conn: sqlite3.Connection, role: dict[str, Any]) -> Posting:
     url = role["url"]
     system = role["system"]
     if system == "Greenhouse":
         token, job_id = greenhouse_ids(url)
+        apply_url = ""
         if job_id and not token:
             page = await http.fetch_page(url)
             boards = [b for b in ats.detect_boards(page.body) if b.system == "Greenhouse"]
             token = boards[0].token if boards else None
+            if not token:
+                # The site draws its own form, which the extension can't fill: find the board through
+                # Greenhouse's public API, and apply on Greenhouse's own copy of the form instead.
+                for guess in greenhouse_token_guesses(role):
+                    st, _ = await http.get_json(f"https://boards-api.greenhouse.io/v1/boards/{guess}/jobs/{job_id}")
+                    if st == 200:
+                        token = guess
+                        break
+            if token:
+                apply_url = f"https://job-boards.greenhouse.io/embed/job_app?for={token}&token={job_id}"
         if token and job_id:
             status, job = await http.get_json(f"https://boards-api.greenhouse.io/v1/boards/{token}/jobs/{job_id}?questions=true")
             if status == 200 and isinstance(job, dict):
@@ -192,7 +220,7 @@ async def fetch_posting(http: PoliteClient, conn: sqlite3.Connection, role: dict
                 if isinstance(board, dict) and board.get("content"):
                     texts.append((f"https://job-boards.greenhouse.io/{token}", html_to_text(board["content"])))
                 return Posting("greenhouse", parse_greenhouse(job), html_to_text(job.get("content", "")),
-                               job.get("absolute_url") or url, texts)
+                               job.get("absolute_url") or url, texts, apply_url=apply_url)
             note = f"Greenhouse API returned HTTP {status} for this job (it may have closed)"
         else:
             note = "Couldn't find the Greenhouse board for this link"
@@ -304,8 +332,13 @@ KNOWN_RULES: list[tuple[str, str]] = [
 ]
 
 
+def plain(label: str) -> str:
+    """Lowercase without accents, so "Résumé" matches the rules for "resume"."""
+    return "".join(c for c in unicodedata.normalize("NFKD", label) if not unicodedata.combining(c)).lower().strip()
+
+
 def standard_key(q: Question) -> str | None:
-    text = q.label.lower().strip()
+    text = plain(q.label)
     for pattern, key in STANDARD_RULES:
         if re.search(pattern, text):
             if key == "eligibility.availability" and (q.type == "textarea" or re.match(r"how (many|long)|are you", text)
@@ -318,7 +351,7 @@ def standard_key(q: Question) -> str | None:
 
 
 def known_key(q: Question) -> str | None:
-    text = q.label.lower()
+    text = plain(q.label)
     return next((key for pattern, key in KNOWN_RULES if re.search(pattern, text)), None)
 
 
@@ -705,7 +738,7 @@ def run_prep(cfg: Config, conn: sqlite3.Connection, role: dict[str, Any], postin
 
     result = {
         "role_id": role["id"], "company": role["company"], "title": role["title"], "url": role["url"],
-        "source": posting.source, "note": posting.note, "regenerate_note": note,
+        "source": posting.source, "note": posting.note, "regenerate_note": note, "apply_url": posting.apply_url,
         "created_at": now_iso(now), "model": llm.model if llm else None,
         "resume": {"variant": variant, "label": profile.resume_label(variant), "path": resume_path,
                    "reason": choice["reason"]},

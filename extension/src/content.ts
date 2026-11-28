@@ -223,10 +223,18 @@ function tag(el: HTMLElement, key: string) {
 
 const NOT_A_LABEL = /^(attach|svgs not supported.*|file[-_ ]?input|textbox|input|search|choose file)$/i
 
+// Status text that some sites list among a field's labels (Rippling: "Total 0 file selected").
+const LABEL_NOISE = /^total \d+ files? selected$|^no file chosen$/i
+
 function labelFor(el: HTMLElement, adapter: Adapter): string {
-  const byIds = el.getAttribute('aria-labelledby')
+  // The field's own labels, or those of the <label> wrapped around it (Rippling's upload box).
+  const byIds = el.getAttribute('aria-labelledby') ?? el.closest('label[aria-labelledby]')?.getAttribute('aria-labelledby')
   if (byIds) {
-    const t = byIds.split(/\s+/).map((id) => text(document.getElementById(id))).join(' ')
+    const t = byIds
+      .split(/\s+/)
+      .map((id) => text(document.getElementById(id)))
+      .filter((x) => x && !LABEL_NOISE.test(x))
+      .join(' ')
     if (t) return t
   }
   const aria = el.getAttribute('aria-label')

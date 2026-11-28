@@ -14,7 +14,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import applications, auth, autoprep, companies, ext, notify, prep, resumes, roles, sessions, today
+from . import applications, auth, autoprep, companies, ext, notify, prep, resumes, roles, sessions, simplify_tracker, today
 from . import profile as profile_mod
 from .config import PROJECT_ROOT, Config, load_config
 from .db import connect, now_iso
@@ -163,7 +163,7 @@ def create_app(cfg: Config | None = None) -> FastAPI:
         role = roles.get_role(conn, role_id)
         if role is None:
             raise HTTPException(404, f"No role {role_id}")
-        note = open_url(cfg, role["url"])
+        note = open_url(cfg, roles.apply_url(conn, role_id) or role["url"])
         roles.set_state(conn, role_id, opened_at=now_iso())
         return {**roles.get_role(conn, role_id), "open_note": note}
 
@@ -392,6 +392,11 @@ def create_app(cfg: Config | None = None) -> FastAPI:
             raise HTTPException(400, str(e)) from e
         return {"saved": str(path.relative_to(cfg.root))}
 
+    @app.post("/api/ext/simplify")
+    def ext_simplify(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
+        return simplify_tracker.import_tracker(cfg, conn, str(body.get("url") or ""), str(body.get("text") or "")[:2_000_000],
+                                               str(body.get("json") or "")[:8_000_000], str(body.get("source_url") or ""))
+
     @app.post("/api/ext/submitted")
     def ext_submitted(body: dict[str, Any], conn: sqlite3.Connection = Depends(db)) -> dict[str, Any]:
         try:
@@ -420,7 +425,7 @@ def create_app(cfg: Config | None = None) -> FastAPI:
 
     def open_current(conn: sqlite3.Connection, s: dict[str, Any] | None) -> dict[str, Any] | None:
         if s and s["current"]:
-            note = open_url(cfg, s["current"]["url"])
+            note = open_url(cfg, roles.apply_url(conn, s["current"]["id"]) or s["current"]["url"])
             roles.set_state(conn, s["current"]["id"], opened_at=now_iso())
             return {**s, "open_note": note}
         return s

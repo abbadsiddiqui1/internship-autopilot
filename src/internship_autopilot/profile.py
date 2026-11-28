@@ -171,6 +171,16 @@ FINTECH_COMPANIES = {
     "lazard", "evercore", "jefferies", "raymond james", "edward jones", "lpl financial", "t. rowe price",
     "invesco", "franklin templeton", "nuveen", "tiaa", "wealthfront", "betterment", "jpmorgan chase", "icapital", "icapital network", "addepar",
 }
+# AI companies: "AI" in the name (Overland AI, Scale AI, C3.ai) or a known AI lab. A general engineering role
+# there is AI work, so it gets the AI / ML resume.
+AI_COMPANY_WORDS = r"\bai\b|\.ai\b|artificial intelligence|machine learning|\bautonomy\b|\bautonomous\b"
+AI_COMPANIES = {
+    "openai", "anthropic", "deepmind", "google deepmind", "cohere", "hugging face", "huggingface", "perplexity",
+    "mistral", "character.ai", "runway", "midjourney", "stability ai", "databricks", "scale", "scale ai",
+    "anyscale", "together ai", "glean", "harvey", "cognition", "sierra", "adept", "inflection", "xai", "x.ai",
+    "nuro", "aurora", "waymo", "zoox", "applied intuition", "skild ai", "physical intelligence", "figure",
+    "abridge", "hebbia", "writer", "jasper", "weights & biases", "pinecone", "labelbox", "snorkel ai",
+}
 CATEGORY_RESUME = {"Software Engineering": "software", "Data Science, AI & Machine Learning": "ai_ml",
                    "Product Management": "product", "Quantitative Finance": "fintech"}
 
@@ -182,6 +192,12 @@ def is_fintech(company: str) -> bool:
         return True
     # Longer names also match inside a fuller one ("JPMorgan Chase & Co."); short ones (ICE, TD) only exactly.
     return any(len(n) >= 5 and re.search(rf"(^|\W){re.escape(n)}(\W|$)", c) for n in FINTECH_COMPANIES)
+
+
+def is_ai_company(company: str) -> bool:
+    c = re.sub(r"\s+", " ", (company or "").lower()).strip()
+    c = re.sub(r",? (inc|llc|corp|corporation|co|ltd)\.?$", "", c)
+    return c in AI_COMPANIES or bool(re.search(AI_COMPANY_WORDS, c))
 
 
 def resume_candidates(role: dict[str, Any] | str | None) -> list[tuple[str, str]]:
@@ -197,6 +213,8 @@ def resume_candidates(role: dict[str, Any] | str | None) -> list[tuple[str, str]
             out.append((variant, f"the title mentions {why}"))
     if is_fintech(role.get("company") or ""):
         out.append(("fintech", f"{role.get('company')} is a bank or fintech company"))
+    if is_ai_company(role.get("company") or ""):
+        out.append(("ai_ml", f"{role.get('company')} is an AI company"))
     if v := CATEGORY_RESUME.get(role.get("category") or ""):
         out.append((v, f"it's listed under {role.get('category')}"))
     out.append(("software", "it's the general resume for engineering roles"))

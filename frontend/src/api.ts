@@ -10,6 +10,7 @@ export interface Role {
   degrees: string[]
   sponsorship: string
   url: string
+  apply_url?: string | null // where Apply opens, when it isn't url (a site the extension can't fill)
   simplify_url: string
   system: string
   tier: Tier

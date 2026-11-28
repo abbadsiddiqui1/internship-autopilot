@@ -8,7 +8,8 @@ from typing import Any
 
 ROLE_SQL = """
 SELECT r.*, s.priority, s.notes, s.skipped, s.opened_at, s.resume_variant,
-       a.id AS application_id, a.status AS application_status
+       a.id AS application_id, a.status AS application_status,
+       (SELECT json_extract(drafts_json, '$.apply_url') FROM prep WHERE role_id = r.id) AS apply_url
 FROM roles r
 LEFT JOIN role_state s ON s.role_id = r.id
 LEFT JOIN applications a ON a.id = (SELECT MAX(id) FROM applications WHERE role_id = r.id)
@@ -80,6 +81,12 @@ def all_roles(conn: sqlite3.Connection) -> list[dict[str, Any]]:
     rows = conn.execute(ROLE_SQL + " WHERE r.is_open = 1 OR s.priority > 0 OR a.id IS NOT NULL"
                         " ORDER BY r.date_posted DESC, r.company")
     return [_row(r) for r in rows]
+
+
+def apply_url(conn: sqlite3.Connection, role_id: str) -> str | None:
+    """Where Apply opens: the role's link, or the form prep found for a site the extension can't fill."""
+    r = get_role(conn, role_id)
+    return (r.get("apply_url") or r["url"]) if r else None
 
 
 def get_role(conn: sqlite3.Connection, role_id: str) -> dict[str, Any] | None:
